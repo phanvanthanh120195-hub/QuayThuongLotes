@@ -772,6 +772,28 @@ a:hover {
     border-color: #cfd2dc;
 }
 
+/* Admin › Giao diện › Bố cục màn chiếu: thẻ chọn có hình thu nhỏ (wwwroot/images/layouts/{key}.svg) */
+.layout-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    margin-bottom: 12px;
+}
+
+.layout-preview {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.layout-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #f1f2f6;
+}
+
 .choice input {
     position: absolute;
     opacity: 0;

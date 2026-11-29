@@ -1,0 +1,6 @@
+@model Event
+@* Tên sự kiện + dòng phụ tiếng Trung (cỡ 70% tiêu đề). Bắt buộc: #eventTitle, #eventTitleZh (draw.js cập nhật) *@
+<div class="title-banner">
+    <h1 class="event-title gold-text title-3d" id="eventTitle" data-text="@LocalizedName.Get(Model)">@LocalizedName.Get(Model)</h1>
+    <div class="title-zh" id="eventTitleZh" lang="zh-Hant">@LocalizedName.Zh(Model)</div>
+</div>

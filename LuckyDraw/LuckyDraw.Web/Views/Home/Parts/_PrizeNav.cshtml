@@ -1,0 +1,10 @@
+@* Tên giải + phần thưởng thật (vd. Xe máy Wave, cỡ 70% tên giải) + nút giải trước / sau.
+   Bắt buộc: #prev, #next, #prizeName, #prizeReward *@
+<div class="prize-nav">
+    <button class="nav-btn" id="prev" type="button" aria-label="@L["Giải trước"]"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="prize-name-wrap">
+        <div class="prize-name gold-text" id="prizeName"></div>
+        <div class="prize-reward" id="prizeReward"></div>
+    </div>
+    <button class="nav-btn" id="next" type="button" aria-label="@L["Giải sau"]"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>

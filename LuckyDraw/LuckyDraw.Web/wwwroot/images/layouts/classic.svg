@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90">
+  <!-- Bố cục "Cổ điển": tiêu đề, tên giải, ảnh giải, hàng ô quay, nút – xếp giữa màn hình -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8b0a1a"/><stop offset="1" stop-color="#3e0209"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="90" rx="6" fill="url(#bg)"/>
+  <rect x="44" y="7" width="72" height="13" rx="2" fill="#a8122a" stroke="#f2c65a" stroke-width="1"/>
+  <rect x="52" y="11" width="56" height="5" rx="1" fill="#ffd86b"/>
+  <rect x="62" y="25" width="36" height="4" rx="1" fill="#ffe2a6"/>
+  <rect x="70" y="32" width="20" height="14" rx="2" fill="#fff" stroke="#ffd86b" stroke-width="1"/>
+  <g fill="#c42436" stroke="#ffdee6" stroke-width=".8">
+    <rect x="33" y="51" width="11" height="11" rx="2"/><rect x="47" y="51" width="11" height="11" rx="2"/>
+    <rect x="61" y="51" width="11" height="11" rx="2"/><rect x="75" y="51" width="11" height="11" rx="2"/>
+    <rect x="89" y="51" width="11" height="11" rx="2"/><rect x="103" y="51" width="11" height="11" rx="2"/>
+    <rect x="117" y="51" width="11" height="11" rx="2"/>
+  </g>
+  <rect x="62" y="68" width="36" height="7" rx="3.5" fill="#f6c445"/>
+  <rect x="50" y="80" width="60" height="5" rx="2.5" fill="#000" opacity=".35"/>
+</svg>

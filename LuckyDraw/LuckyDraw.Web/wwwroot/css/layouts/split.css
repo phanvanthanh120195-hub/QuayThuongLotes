@@ -1,0 +1,196 @@
+/* =====================================================================
+   Bố cục "Hai khung" (body.layout-split) – Views/Home/Layouts/split.cshtml
+   Tiêu đề (như Cổ điển) ở trên; khung trái = thông tin + ảnh giải lớn; khung phải = ô quay số + nút.
+   Chỉ ghi đè phần khác với stage.css. Mọi quy tắc bắt đầu bằng body.layout-split.
+   Biến từ draw.js: --split-left (độ rộng khung trái, Admin), --pill-top (mép trên thanh công cụ).
+   ===================================================================== */
+
+/* Khu chính chiếm đủ chiều cao, đáy dừng trên thanh công cụ (vị trí thanh đo bằng JS → --pill-top) */
+body.layout-split .split-main {
+    height: 100%;
+    padding-bottom: calc(100vh - var(--pill-top, calc(100vh - 80px)) + 1.4vh);
+    gap: 1.6vh;
+}
+
+body.layout-split .split-body {
+    flex: 1;
+    min-height: 0;
+    width: min(100%, 90vw);              /* hai khung chiếm ~90% chiều ngang màn hình */
+    display: grid;
+    grid-template-columns: var(--split-left, 36%) minmax(0, 1fr);
+    gap: 1.6vw;
+}
+
+/* ---------- Khung (thẻ kính tối viền vàng nhạt) ---------- */
+body.layout-split .split-card {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2.2vh 1.8vw;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(70, 4, 14, .62), rgba(30, 0, 6, .7));
+    border: 1px solid rgba(255, 216, 107, .2);
+    box-shadow: 0 18px 50px rgba(20, 0, 4, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
+    backdrop-filter: blur(6px);
+    text-align: center;
+    overflow: hidden;
+}
+
+/* ---------- Khung trái: giải thưởng ---------- */
+body.layout-split .split-kicker,
+body.layout-split .split-draw-head {
+    align-self: flex-start;
+    font: 800 clamp(11px, .8vw, 16px) var(--ui);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(255, 226, 166, .8);
+}
+
+body.layout-split .split-draw-head {
+    text-transform: none;
+    letter-spacing: .02em;
+    font-size: clamp(13px, .95vw, 19px);
+    color: #ffd86b;
+}
+
+body.layout-split .split-prize-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .8vw;
+    margin-top: 1vh;
+}
+
+body.layout-split .split-nav {
+    border-color: rgba(255, 216, 107, .35);
+    background: rgba(0, 0, 0, .18);
+}
+
+body.layout-split .split-prize-title .prize-name {
+    font-family: var(--ui), var(--cjk);
+    font-weight: 800;
+    font-size: clamp(22px, min(2.2vw, 4.2vh), 48px);
+}
+
+body.layout-split .split-prize-zh {
+    font: 700 clamp(13px, min(1vw, 2vh), 22px) var(--cjk);
+    letter-spacing: .1em;
+    color: #ffe2a6;
+    margin-top: .3vh;
+}
+
+body.layout-split .split-prize-zh:empty {
+    display: none;
+}
+
+/* Ảnh giải phóng to tối đa trong phần còn lại của khung trái (giữ tỉ lệ, không cắt) */
+body.layout-split .split-image {
+    flex: 1;
+    min-height: 0;
+    margin: 1.6vh 0 1.4vh;
+    padding: 1.6vh;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, .28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.layout-split .prize-badge {
+    --badge: min(24vh, 16vw);            /* cỡ huy hiệu khi giải chưa có ảnh */
+    width: 100%;
+    height: 100%;
+}
+
+body.layout-split .prize-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+body.layout-split .split-reward {
+    font: 800 clamp(16px, min(1.5vw, 3vh), 34px) var(--ui), var(--cjk);
+    color: #fff;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+body.layout-split .split-reward:empty {
+    display: none;
+}
+
+body.layout-split .split-meta {
+    margin-top: .6vh;
+    font: 700 clamp(12px, .85vw, 17px) var(--ui);
+    color: #ffe2a6;
+}
+
+body.layout-split .split-progress {
+    margin-top: 1.8vh;
+    text-align: left;
+}
+
+body.split-no-progress .split-progress {
+    display: none;
+}
+
+body.layout-split .split-progress-row {
+    display: flex;
+    justify-content: space-between;
+    font: 700 clamp(12px, .8vw, 16px) var(--ui);
+    color: rgba(255, 228, 232, .75);
+}
+
+body.layout-split .split-progress-row b {
+    color: #ffd86b;
+}
+
+body.layout-split .split-bar {
+    height: 6px;
+    margin-top: .8vh;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .1);
+    overflow: hidden;
+}
+
+body.layout-split .split-bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #ffd86b, #ff9a3c);
+    transition: width .6s ease;
+}
+
+/* ---------- Khung phải: ô quay số + nút ---------- */
+body.layout-split .split-draw-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* safe: thiếu chỗ thì dồn từ trên xuống (không tràn lên đè tiêu đề khung) → draw.js đo được để thu nhỏ ô */
+    justify-content: safe center;
+    gap: 1.4vh;
+}
+
+body.layout-split .split-draw .controls {
+    margin-top: 3vh;
+}
+
+/* Tiến độ đã hiện ở khung trái (thanh "Đã trao") */
+body.layout-split .split-draw .progress-txt {
+    display: none;
+}
+
+/* ---------- Màn hẹp: hai khung xếp dọc ---------- */
+@media (max-width: 900px) {
+    body.layout-split .split-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}

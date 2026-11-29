@@ -205,7 +205,11 @@
         $('#eventTitle').textContent = ev.name;
         $('#eventTitle').setAttribute('data-text', ev.name);   // lớp mặt chữ vàng của tiêu đề 3D (::after)
         $('#eventTitleZh').textContent = ev.nameZh || '';       // dòng phụ tiếng Trung (trống = ẩn)
-        body.classList.toggle('no-title-banner', t.titleBanner === false);   // bảng hiệu đỏ viền vàng sau tiêu đề
+        body.classList.toggle('no-title-banner', t.titleBanner === false);
+        // Cấu hình riêng bố cục Hai khung (Admin › Giao diện › Bố cục)
+        var sp = (t.layouts && t.layouts.split) || {};
+        root.setProperty('--split-left', Math.min(50, Math.max(25, sp.leftWidth || 36)) + '%');
+        body.classList.toggle('split-no-progress', sp.showProgress === false);   // bảng hiệu đỏ viền vàng sau tiêu đề
         document.title = ev.name + ' · LuckyDraw';
         StageFx.setSpeed(t.fireworksSpeed || 100);
         StageFx.setAmbient(t.stageEffect);
@@ -217,6 +221,9 @@
     function loadAll() {
         return api('/api/view/event').then(function (ev) {
             if (state.ev && state.ev.eventId !== ev.eventId) { location.reload(); return; }
+            // Admin đổi bố cục màn chiếu → khung HTML khác hẳn (Views/Home/Layouts/{key}) → tải lại trang
+            // (đang xem trước bằng /?layout=… thì giữ nguyên bố cục xem trước)
+            if (!LD.layoutPreview && ((ev.theme && ev.theme.layout) || 'classic') !== (LD.layout || 'classic')) { location.reload(); return; }
             state.ev = ev;
             applyTheme();
             Sound.configure(ev.sound);
@@ -270,6 +277,7 @@
     // Số dãy ô trên mỗi hàng: 2–4 người → 2 cột (4 người = 2 hàng × 2), nhiều hơn thì gần vuông
     function slotCols(n) {
         if (n <= 1) return 1;
+        if (LD.layout === 'split') return n <= 4 ? 1 : 2;      // Hai khung: khung phải hẹp → xếp hàng dọc
         if (n <= 4) return 2;
         return Math.min(n, Math.round(Math.sqrt(n * 1.8)));
     }
@@ -277,14 +285,23 @@
     function sizeSlots() {
         var n = state.slotCount, len = state.ev ? state.ev.codeLength : 4;
         var side = document.body.classList.contains('pos-bottom') ? 0 : 0.27;
-        var availW = window.innerWidth * (0.9 - side);
+        // Chiều rộng cho hàng ô: tối đa 90% màn hình, và không vượt khung chứa ô số của bố cục (vd. khung phải)
+        var availW = window.innerWidth * (0.9 - side), host = $('#slots') && $('#slots').parentElement;
+        if (host) {
+            var hs = getComputedStyle(host);
+            availW = Math.min(availW, host.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight));
+        }
         var cols = slotCols(n);
         var drum = digitStyle() === 'drum';                  // trống 3D: ô rộng hơn + khung vàng dày
         var extra = drum ? 1 : n === 1 ? 0 : 0.75;           // khung + khoảng cách giữa các dãy ô
         var wBox = availW / (cols * (len * (drum ? 1.16 : 1.1) + extra));
         var hi = Math.floor(Math.max(22, Math.min(wBox, n === 1 ? 180 : 150))), lo = 22;
-        var rootStyle = document.documentElement.style, main = document.querySelector('.stage-main');
+        // Vùng phải vừa màn hình: bố cục đánh dấu bằng data-fit-root, mặc định là .stage-main
+        var rootStyle = document.documentElement.style,
+            main = document.querySelector('[data-fit-root]') || document.querySelector('.stage-main');
         var pill = document.querySelector('.pill');
+        // Mép trên thanh công cụ → CSS bố cục dừng khung trên thanh này (vd. Hai khung)
+        if (pill && pill.offsetHeight) rootStyle.setProperty('--pill-top', pill.getBoundingClientRect().top + 'px');
         function fits(b) {
             rootStyle.setProperty('--box', b + 'px');
             if (!main) return true;
@@ -704,6 +721,20 @@
         if (state.ev) sizeSlots();   // bảng kết quả đổi chiều cao → tính lại cỡ ô cho vừa màn hình
     }
 
+    // Chi tiết tuỳ chọn của bố cục (Hai khung…): phần tử nào không có trong bố cục thì bỏ qua
+    function renderLayoutExtras(p) {
+        function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text || ''; }
+        var name = p ? p.name : '';
+        if (name && (LD.culture || '').indexOf('vi') === 0) name = name.charAt(0).toLowerCase() + name.slice(1);   // "Quay giải đặc biệt"
+        set('prizeKicker', p ? T('nowDrawing') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
+        set('prizeNameZh', p && p.nameZh);
+        set('prizeMeta', p ? T('prizeMeta', p.quantity, p.drawPerTurn) : '');
+        set('prizeBarTxt', p ? T('prizeBarTxt', p.won, p.quantity) : '');
+        set('drawHead', p ? T('drawHead', name) : '');
+        var bar = document.getElementById('prizeBar');
+        if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
+    }
+
     function renderPrize() {
         debugger
         var p = cur(), idle = state.phase === 'idle';
@@ -713,6 +744,7 @@
         if (!p) {
             $('#prizeName').textContent = T('noPrizes');
             $('#prizeReward').textContent = '';
+            renderLayoutExtras(null);
             img.hidden = true;
             medal.hidden = true;
             $('#progressTxt').textContent = '';
@@ -721,6 +753,7 @@
         }
         $('#prizeName').textContent = p.name;
         $('#prizeReward').textContent = p.reward || '';         // phần thưởng thật (vd. Xe máy Wave)
+        renderLayoutExtras(p);
         // Có ảnh phần thưởng thì hiện ảnh, không thì hiện huy hiệu ghi số suất của giải
         if (p.imagePath) { img.src = p.imagePath; img.hidden = false; medal.hidden = true; }
         else { img.hidden = true; medal.hidden = false; $('#medalNum').textContent = p.quantity; }

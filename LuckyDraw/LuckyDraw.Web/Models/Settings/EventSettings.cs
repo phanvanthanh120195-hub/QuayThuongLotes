@@ -15,6 +15,10 @@ public class LocalizedText
 /// <summary>Cấu hình giao diện màn chiếu – lưu ở cột event.theme_json.</summary>
 public class ThemeSettings
 {
+    /// <summary>Bố cục màn chiếu (Key trong LayoutRegistry). Đổi bố cục thì màn chiếu tự tải lại trang.</summary>
+    public string Layout { get; set; } = LayoutRegistry.Default;
+    /// <summary>Cấu hình riêng của từng bố cục.</summary>
+    public LayoutOptions Layouts { get; set; } = new();
     public string ThemeKey { get; set; } = "tet-binh-ngo";
     public string? BackgroundPath { get; set; }
     public int BackgroundBlur { get; set; }
@@ -33,6 +37,7 @@ public class ThemeSettings
     public LocalizedText CongratsTitle { get; set; } = new() { Vi = "Chúc mừng", ZhTW = "恭喜", ZhCN = "恭喜", En = "Congratulations" };
     public DigitBoxSettings DigitBox { get; set; } = new();
     public StartButtonSettings StartButton { get; set; } = new();
+    /// <summary>Không còn dùng (màn chiếu đã bỏ bảng kết quả) – giữ để đọc được JSON cũ.</summary>
     public string ResultPanelPosition { get; set; } = "bottom";
     public string CongratsEffect { get; set; } = "confetti";
     /// <summary>Con trỏ chuột trên màn chiếu: gold | wand (đũa thần + tia pháo bông) | blossom | lantern | coin | rose | scepter (quyền trượng + hào quang) | dragon (rồng vờn ngọc) | system.</summary>

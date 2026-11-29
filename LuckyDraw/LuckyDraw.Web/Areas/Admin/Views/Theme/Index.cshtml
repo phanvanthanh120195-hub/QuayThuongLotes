@@ -20,6 +20,31 @@
         <div class="col-xl-7">
             <div class="card-ld">
                 <div class="form-section">
+                    <h3>@L["Bố cục màn chiếu"]</h3>
+                    <p class="hint">@L["Cách sắp xếp tiêu đề, giải thưởng và ô quay số. Đổi bố cục thì màn chiếu đang mở tự tải lại trang."]</p>
+                    <div class="choice-grid layout-grid">
+                        @foreach (var l in LayoutRegistry.All)
+                        {
+                            <label class="choice">
+                                <input type="radio" name="Theme.Layout" value="@l.Key" checked="@(t.Layout == l.Key)" />
+                                <img class="layout-thumb" src="~/images/layouts/@(l.Key).svg" alt="" />
+                                <div class="t">@L[l.Label]</div>
+                                <div class="d">@L[l.Description]</div>
+                                @* Xem trước trên màn chiếu (tab mới) mà không lưu – chỉ Admin *@
+                                <a class="layout-preview" href="/?layout=@l.Key" target="_blank" rel="noopener">@L["Xem trước"] ↗</a>
+                            </label>
+                        }
+                    </div>
+                    @* Ô cấu hình riêng của từng bố cục: chỉ hiện khối của bố cục đang chọn *@
+                    @foreach (var l in LayoutRegistry.All)
+                    {
+                        <div data-show-when="Theme.Layout=@l.Key">
+                            <partial name="@($"~/Areas/Admin/Views/Theme/Layouts/{l.Key}.cshtml")" model="Model" />
+                        </div>
+                    }
+                </div>
+
+                <div class="form-section">
                     <h3>@L["Chủ đề có sẵn"]</h3>
                     <p class="hint">@L["Màu nền và màu nhấn mặc định của màn chiếu."]</p>
                     <div class="choice-grid">
@@ -216,12 +241,6 @@
                             <label class="form-label">@L["Hiệu ứng chúc mừng"]</label>
                             <select class="form-select" name="Theme.CongratsEffect">
                                 @foreach (var x in ThemeOptions.CongratsEffects) { <option value="@x.Key" selected="@(t.CongratsEffect == x.Key)">@L[x.Label]</option> }
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">@L["Vị trí bảng kết quả"]</label>
-                            <select class="form-select" name="Theme.ResultPanelPosition">
-                                @foreach (var x in ThemeOptions.ResultPositions) { <option value="@x.Key" selected="@(t.ResultPanelPosition == x.Key)">@L[x.Label]</option> }
                             </select>
                         </div>
                         <div class="col-md-6">

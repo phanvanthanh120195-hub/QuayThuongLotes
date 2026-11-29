@@ -1,0 +1,15 @@
+@{
+    var canDraw = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Operator);
+}
+@* Hàng ô quay số + nút Bắt đầu + tiến độ + cảnh báo thiếu người.
+   Bắt buộc: #slots, #btnStart, #progressTxt, #warn (draw.js) *@
+<div class="slots glass" id="slots" aria-live="polite"></div>
+<div class="controls">
+    <div class="start-wrap"><button class="start-btn s2" id="btnStart" type="button" hidden></button></div>
+    @if (!canDraw)
+    {
+        <span class="view-note">@L["Chế độ xem – đăng nhập MC để quay"]</span>
+    }
+</div>
+<div class="progress-txt" id="progressTxt"></div>
+<div class="warn" id="warn" style="visibility:hidden">&nbsp;</div>

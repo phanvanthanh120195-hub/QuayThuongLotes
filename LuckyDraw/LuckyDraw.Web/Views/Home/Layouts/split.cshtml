@@ -1,0 +1,37 @@
+@model Event
+@* Bố cục "Hai khung": tiêu đề (như Cổ điển) ở trên; khung trái = thông tin + ảnh giải lớn, khung phải = ô quay số + nút.
+   Khung phải (.split-draw, data-fit-root) là vùng draw.js co cỡ ô số cho vừa. CSS: css/layouts/split.css
+   Phần tử tuỳ chọn (draw.js có thì điền): #prizeKicker, #prizeNameZh, #prizeMeta, #prizeBar, #prizeBarTxt, #drawHead *@
+<main class="stage-main split-main">
+    <partial name="~/Views/Home/Parts/_Title.cshtml" model="Model" />
+
+    <div class="split-body">
+        <section class="split-card split-prize" aria-label="@L["Giải thưởng"]">
+            <div class="split-kicker" id="prizeKicker"></div>
+            <div class="split-prize-head">
+                <button class="nav-btn split-nav" id="prev" type="button" aria-label="@L["Giải trước"]"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <div class="split-prize-title">
+                    <div class="prize-name gold-text" id="prizeName"></div>
+                    <div class="split-prize-zh" id="prizeNameZh" lang="zh-Hant"></div>
+                </div>
+                <button class="nav-btn split-nav" id="next" type="button" aria-label="@L["Giải sau"]"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+            <div class="split-image">
+                <partial name="~/Views/Home/Parts/_PrizeBadge.cshtml" />
+            </div>
+            <div class="split-reward" id="prizeReward"></div>
+            <div class="split-meta" id="prizeMeta"></div>
+            <div class="split-progress">
+                <div class="split-progress-row"><span>@L["Đã trao"]</span><b id="prizeBarTxt"></b></div>
+                <div class="split-bar"><i id="prizeBar"></i></div>
+            </div>
+        </section>
+
+        <section class="split-card split-draw" data-fit-root>
+            <div class="split-draw-head" id="drawHead"></div>
+            <div class="split-draw-body">
+                <partial name="~/Views/Home/Parts/_Draw.cshtml" />
+            </div>
+        </section>
+    </div>
+</main>
