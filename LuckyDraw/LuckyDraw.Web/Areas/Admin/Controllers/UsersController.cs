@@ -89,6 +89,29 @@ public class UsersController : AdminControllerBase
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Bật/tắt (khoá) tài khoản ngay trên danh sách. active = trạng thái muốn đặt (công tắc bỏ tick → không gửi → false).</summary>
+    [HttpPost]
+    public async Task<IActionResult> ToggleActive(int id, bool active)
+    {
+        var u = await _users.GetAsync(id);
+        if (u is null) return NotFound();
+        if (u.IsActive == active) return RedirectToAction(nameof(Index));
+
+        // Cùng quy tắc như trang Sửa: không tự khoá mình, không khoá Admin hoạt động cuối cùng
+        if (!active && id == CurrentUserId)
+            Error(L["Không thể tự hạ quyền hoặc khoá tài khoản của chính mình."]);
+        else if (!active && u.Role == Roles.Admin && await _users.CountActiveAdminsAsync() <= 1)
+            Error(L["Phải còn ít nhất một Admin đang hoạt động."]);
+        else
+        {
+            u.IsActive = active;
+            await _users.UpdateAsync(u);
+            await Audit.LogAsync(AuditActions.UserUpdate, null, "app_user", id, new { u.UserName, u.Role, u.IsActive });
+            Success(active ? L["Đã mở khoá tài khoản {0}.", u.UserName] : L["Đã khoá tài khoản {0}.", u.UserName]);
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
     [HttpGet]
     public async Task<IActionResult> Password(int id)
     {

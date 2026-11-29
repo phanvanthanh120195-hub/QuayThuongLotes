@@ -271,16 +271,29 @@
             <div class="card-ld preview-sticky">
                 <div class="card-head"><h2>@Html.Icon("eye") @L["Xem trước"]</h2><span class="small-note">16:9</span></div>
                 <div class="card-body">
-                    <div class="stage-preview" id="stage">
+                    @* class layout-{key}: xem trước đổi theo bố cục đang chọn (CSS trong admin.css) *@
+                    <div class="stage-preview layout-@t.Layout@(t.Layouts.Split.ShowProgress ? "" : " no-progress")" id="stage"
+                         style="--pv-left:@(t.Layouts.Split.LeftWidth)%">
                         <div class="bg" id="stageBg" style="@(t.BackgroundPath != null ? $"background-image:url('{t.BackgroundPath}')" : "")"></div>
                         <div class="dim" id="stageDim"></div>
                         <img class="logo" id="stageLogo" src="@t.LogoPath" alt="" hidden="@(t.LogoPath is null)" />
                         <div class="title" id="stageTitle">@LocalizedName.Get(ev)</div>
-                        <div class="prize">@L["Giải nhất"]</div>
-                        <div class="boxes" id="stageBoxes">
-                            @for (var i = 0; i < 5; i++) { <span>@t.DigitBox.Placeholder</span> }
+                        <div class="pv-body">
+                            @* Khung trái của bố cục "Hai khung" (ẩn ở Cổ điển) *@
+                            <div class="pv-card pv-prize">
+                                <div class="pv-kicker">@L["Giải đang quay"]</div>
+                                <div class="pv-name">@L["Giải nhất"]</div>
+                                <div class="pv-img"><img src="~/images/award.png" alt="" /></div>
+                                <div class="pv-bar"><i></i></div>
+                            </div>
+                            <div class="pv-draw">
+                                <div class="prize">@L["Giải nhất"]</div>
+                                <div class="boxes" id="stageBoxes">
+                                    @for (var i = 0; i < 5; i++) { <span>@t.DigitBox.Placeholder</span> }
+                                </div>
+                                <button type="button" class="start" id="stageStart">@LocalizedName.Get(t.StartButton.Label)</button>
+                            </div>
                         </div>
-                        <button type="button" class="start" id="stageStart">@LocalizedName.Get(t.StartButton.Label)</button>
                     </div>
                     <p class="small-note mt-3 mb-0">@L["Bản xem trước gần đúng; màn chiếu thật sẽ có hiệu ứng động và bảng kết quả."]</p>
                 </div>
@@ -326,6 +339,11 @@
                 });
                 var style = form.querySelector('input[name="Theme.StartButton.Style"]:checked');
                 start.className = 'start s' + (style ? style.value : 2);
+                // Bố cục: đổi khung xem trước theo bố cục đang chọn + cấu hình riêng của bố cục
+                var lay = form.querySelector('input[name="Theme.Layout"]:checked');
+                var prog = document.getElementById('splitProgress');
+                stage.className = 'stage-preview layout-' + (lay ? lay.value : 'classic') + (prog && !prog.checked ? ' no-progress' : '');
+                stage.style.setProperty('--pv-left', (val('Theme.Layouts.Split.LeftWidth') || 36) + '%');
                 var cur = form.querySelector('input[name="Theme.Cursor"]:checked');
                 stage.style.cursor = cur ? cur.getAttribute('data-cursor') : '';
                 start.textContent = val('Theme.StartButton.Label.' + labelField) || val('Theme.StartButton.Label.Vi');
