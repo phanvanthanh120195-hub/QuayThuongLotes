@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using LuckyDraw.Web.Data;
 using LuckyDraw.Web.Data.Repositories;
 using LuckyDraw.Web.Models.Entities;
+using LuckyDraw.Web.Models.Settings;
 
 namespace LuckyDraw.Web.Services;
 
@@ -104,20 +105,26 @@ public class DrawService
             // Quay lại người vắng mặt thì chỉ còn 1 suất → chỉ quay 1 người
             take = Math.Min(prize.DrawPerTurn, remaining);
             var pool = await _draws.GetPoolAsync(conn, tx, prize);
-            poolSize = pool.Count;
-            if (pool.Count < take)
+
+            // Tỉ lệ theo thâm niên: chia pool thành nhóm; nhóm 0% không được quay nên không tính vào pool
+            var weights = SettingsJson.Read<DrawWeightSettings>(prize.DrawJson);
+            var groups = weights.IsActive ? GroupBySeniority(pool, weights.Tiers, prize.EventDate) : null;
+            poolSize = groups?.Where(g => g.Percent > 0).Sum(g => g.Members.Count) ?? pool.Count;
+            if (poolSize < take)
             {
                 await tx.RollbackAsync();
                 return new(DrawStatus.NotEnoughPeople, Guid.Empty, Array.Empty<DrawResultRow>(), prize.Quantity, active, poolSize, take);
             }
 
-            var chosen = PickRandom(pool, take);
+            var chosen = groups is null ? PickRandom(pool, take) : PickByGroupPercent(groups, take);
             await _draws.InsertResultsAsync(conn, tx, prize, chosen.Select(c => c.ParticipantId).ToList(), batchId, _audit.CurrentUser);
             await _auditRepo.InsertAsync(_audit.Build(AuditActions.Draw, prize.EventId, "prize", prizeId, new
             {
                 batch = batchId,
                 codes = chosen.Select(c => c.EmployeeCode),
-                pool = poolSize
+                pool = poolSize,
+                // Ghi lại tỉ lệ đã dùng để đối soát (chỉ Admin xem được nhật ký)
+                weights = groups?.Select(g => new { from = g.FromMonths, percent = g.Percent, people = g.Members.Count })
             }), conn, tx);
             await tx.CommitAsync();
             wonAfter = active + take;
@@ -126,6 +133,55 @@ public class DrawService
         await _realtime.ResultChanged(prize.EventId, prizeId);
         var winners = await _results.ListBatchAsync(batchId);
         return new(DrawStatus.Ok, batchId, winners, prize.Quantity, wonAfter, poolSize, take);
+    }
+
+    public sealed record SeniorityGroup(int FromMonths, int Percent, List<PoolMember> Members);
+
+    /// <summary>
+    /// Xếp mỗi người vào nhóm thâm niên cao nhất mà họ đủ: join_date ≤ ngày sự kiện − FromMonths tháng
+    /// (cùng cách tính với điều kiện thâm niên của giải trong SQL).
+    /// </summary>
+    public static List<SeniorityGroup> GroupBySeniority(IReadOnlyList<PoolMember> pool, IReadOnlyList<SeniorityTier> tiers, DateTime eventDate)
+    {
+        var groups = tiers.OrderBy(t => t.FromMonths)
+            .Select(t => new SeniorityGroup(t.FromMonths, Math.Max(0, t.Percent), new List<PoolMember>()))
+            .ToList();
+        foreach (var m in pool)
+        {
+            // Mốc đầu luôn là 0 (form bắt buộc) – nếu dữ liệu cũ thiếu thì người chưa đủ mốc nào vào nhóm đầu
+            var g = groups.FindLast(g => m.JoinDate.Date <= eventDate.Date.AddMonths(-g.FromMonths)) ?? groups[0];
+            g.Members.Add(m);
+        }
+        return groups;
+    }
+
+    /// <summary>
+    /// Rút k người không trùng. Mỗi lần rút: chọn 1 nhóm theo % (chỉ tính các nhóm còn người, % &gt; 0 – nhóm hết người
+    /// thì % của nó chia lại theo tỉ lệ cho các nhóm còn lại), rồi chọn ngẫu nhiên đều 1 người trong nhóm đó.
+    /// Gọi khi tổng số người ở các nhóm % &gt; 0 đã ≥ k.
+    /// </summary>
+    public static List<PoolMember> PickByGroupPercent(IReadOnlyList<SeniorityGroup> groups, int k)
+    {
+        var left = groups.Where(g => g.Percent > 0 && g.Members.Count > 0)
+            .Select(g => (g.Percent, Members: g.Members.ToList()))
+            .ToList();
+        if (k < 0 || k > left.Sum(g => g.Members.Count)) throw new ArgumentOutOfRangeException(nameof(k));
+
+        var chosen = new List<PoolMember>(k);
+        for (var n = 0; n < k; n++)
+        {
+            var r = RandomNumberGenerator.GetInt32(left.Sum(g => g.Percent));
+            var gi = 0;
+            while (r >= left[gi].Percent) r -= left[gi++].Percent;
+
+            var members = left[gi].Members;
+            var mi = RandomNumberGenerator.GetInt32(members.Count);
+            chosen.Add(members[mi]);
+            members[mi] = members[^1];
+            members.RemoveAt(members.Count - 1);
+            if (members.Count == 0) left.RemoveAt(gi);
+        }
+        return chosen;
     }
 
     /// <summary>Chọn k người không trùng: Fisher–Yates dừng sau k bước, số ngẫu nhiên mật mã.</summary>

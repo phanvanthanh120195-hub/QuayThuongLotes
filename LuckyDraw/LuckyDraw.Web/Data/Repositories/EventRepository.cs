@@ -91,6 +91,22 @@ public class EventRepository
             new { eventId, soundJson }) == 1;
     }
 
+    /// <summary>Tỉ lệ trúng theo thâm niên (event.draw_json). Không nằm trong Columns để không lọt ra màn chiếu.</summary>
+    public async Task<string?> GetDrawJsonAsync(int eventId)
+    {
+        await using var conn = await _db.OpenAsync();
+        return await conn.ExecuteScalarAsync<string?>(
+            "SELECT draw_json::text FROM luckydraw.event WHERE event_id = @eventId", new { eventId });
+    }
+
+    public async Task<bool> UpdateDrawJsonAsync(int eventId, string drawJson)
+    {
+        await using var conn = await _db.OpenAsync();
+        return await conn.ExecuteAsync(
+            "UPDATE luckydraw.event SET draw_json = @drawJson::jsonb, updated_at = now() WHERE event_id = @eventId",
+            new { eventId, drawJson }) == 1;
+    }
+
     /// <summary>Đặt sự kiện đang chiếu: tắt sự kiện cũ rồi bật sự kiện mới trong cùng transaction.</summary>
     public async Task<bool> SetActiveAsync(int eventId)
     {

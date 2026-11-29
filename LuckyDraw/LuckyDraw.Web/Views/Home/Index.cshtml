@@ -121,10 +121,16 @@
         <main class="stage-main">
             <div class="title-banner">
                 <h1 class="event-title gold-text title-3d" id="eventTitle" data-text="@LocalizedName.Get(Model)">@LocalizedName.Get(Model)</h1>
+                @* Dòng phụ tiếng Trung, cỡ = 70% tiêu đề (draw.js cập nhật theo ev.nameZh) *@
+                <div class="title-zh" id="eventTitleZh" lang="zh-Hant">@LocalizedName.Zh(Model)</div>
             </div>
             <div class="prize-nav">
                 <button class="nav-btn" id="prev" type="button" aria-label="@L["Giải trước"]"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-                <div class="prize-name gold-text" id="prizeName"></div>
+                <div class="prize-name-wrap">
+                    <div class="prize-name gold-text" id="prizeName"></div>
+                    @* Phần thưởng thật của giải (vd. Xe máy Wave), cỡ = 70% tên giải *@
+                    <div class="prize-reward" id="prizeReward"></div>
+                </div>
                 <button class="nav-btn" id="next" type="button" aria-label="@L["Giải sau"]"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
             <div class="prize-badge">
@@ -156,31 +162,6 @@
                         data-title-on="@L["Vinh danh"] (V)" data-title-off="@L["Mở được khi đã quay xong tất cả các giải"]"><svg><use href="#s-star"/></svg><span class="lbl">@L["Vinh danh"]</span></button>
             </nav>
         </main>
-
-        <section class="results" aria-labelledby="resultsTitle">
-            <div class="results-head">
-                <h2 id="resultsTitle">@L["Danh sách trúng giải"]</h2>
-                @if (canDraw)
-                {
-                    <a class="dl-btn" href="/api/results/export"><svg><use href="#s-download"/></svg>@L["Tải kết quả"]</a>
-                }
-            </div>
-            <div class="tabs" id="resultTabs" role="tablist"></div>
-            <div class="table-wrap">
-                <table class="rtable">
-                    <thead>
-                        <tr>
-                            <th>@L["STT"]</th>
-                            <th>@L["Mã trúng thưởng"]</th>
-                            <th>@L["Họ và tên"]</th>
-                            <th>@L["Bộ phận"]</th>
-                            @if (canDraw) { <th></th> }
-                        </tr>
-                    </thead>
-                    <tbody id="resultsBody"></tbody>
-                </table>
-            </div>
-        </section>
 
         <div class="corner left">
             <button class="corner-btn" id="btnFull" type="button" title="@L["Toàn màn hình"] (F)"><svg><use href="#s-full"/></svg></button>

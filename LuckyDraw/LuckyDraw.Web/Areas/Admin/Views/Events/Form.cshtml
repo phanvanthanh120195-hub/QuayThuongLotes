@@ -39,6 +39,53 @@
                     </div>
                 </div>
             </div>
+            <div class="form-section">
+                <h3>@L["Tỉ lệ trúng theo thâm niên"]</h3>
+                <p class="hint">@L["Chỉ dùng khi quay, không hiển thị trên màn chiếu. Mỗi % là phần cơ hội của cả nhóm trong mỗi lần rút 1 người, tổng phải bằng 100%. Nhóm 0% không bao giờ trúng; nhóm hết người thì % của nhóm đó chia lại cho các nhóm còn lại."]</p>
+                <div class="choice-grid mb-3" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+                    <label class="choice">
+                        <input type="radio" name="WeightEnabled" value="false" checked="@(!Model.WeightEnabled)" />
+                        <div class="t">@Html.Icon("users") @L["Như nhau"]</div>
+                        <div class="d">@L["Mọi người có cơ hội trúng bằng nhau"]</div>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="WeightEnabled" value="true" checked="@Model.WeightEnabled" />
+                        <div class="t">@Html.Icon("clock") @L["Theo thâm niên"]</div>
+                        <div class="d">@L["Chia % cơ hội cho từng nhóm thâm niên"]</div>
+                    </label>
+                </div>
+                <div data-show-when="WeightEnabled=true">
+                    <span asp-validation-for="Tiers" class="d-block mb-2"></span>
+                    <table class="table table-sm align-middle mb-2" id="tierTable">
+                        <thead>
+                            <tr>
+                                <th style="width:30%">@L["Từ (tháng)"]</th>
+                                <th>@L["Nhóm"]</th>
+                                <th style="width:24%">@L["% cơ hội"]</th>
+                                <th style="width:1%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.Tiers.Count; i++)
+                            {
+                                <tr>
+                                    <td><input class="form-control form-control-sm" type="number" min="0" max="600" name="Tiers[@i].FromMonths" value="@Model.Tiers[i].FromMonths" data-tier-from /></td>
+                                    <td class="text-muted small" data-tier-label></td>
+                                    <td><input class="form-control form-control-sm" type="number" min="0" max="100" name="Tiers[@i].Percent" value="@Model.Tiers[i].Percent" data-tier-percent /></td>
+                                    <td><button type="button" class="btn btn-sm btn-light" data-tier-remove title="@L["Xoá"]">&times;</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2"><button type="button" class="btn btn-sm btn-light" id="tierAdd">+ @L["Thêm mức"]</button></td>
+                                <td colspan="2" class="fw-semibold">@L["Tổng"]: <span id="tierTotal">0</span>%</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="form-text">@L["Thâm niên tính đến ngày diễn ra sự kiện, mức đầu tiên phải từ 0 tháng. Ví dụ: 0 → 20%, 6 → 30%, 12 → 50% nghĩa là dưới 6 tháng 20%, 6–12 tháng 30%, từ 12 tháng 50%."]</div>
+                </div>
+            </div>
             <div class="form-foot">
                 <a class="btn btn-light" asp-action="Index">@L["Huỷ"]</a>
                 <button type="submit" class="btn btn-primary">@Html.Icon("check") @(isNew ? L["Tạo sự kiện"] : L["Lưu"])</button>
@@ -63,4 +110,63 @@
         </div>
     </div>
 </div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var t = {
+                below: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["dưới {0} tháng"].Value)),
+                range: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["{0}–{1} tháng"].Value)),
+                from: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["từ {0} tháng"].Value)),
+                all: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Tất cả"].Value))
+            };
+            var f = function (s) { var a = arguments; return s.replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); };
+            var body = document.querySelector('#tierTable tbody');
+            if (!body) return;
+            var num = function (el) { var v = parseInt(el.value, 10); return isNaN(v) ? null : v; };
+
+            function update() {
+                var rows = Array.prototype.slice.call(body.rows);
+                // Đánh lại chỉ số Tiers[i] cho model binding sau khi thêm/xoá dòng
+                rows.forEach(function (tr, i) {
+                    tr.querySelector('[data-tier-from]').name = 'Tiers[' + i + '].FromMonths';
+                    tr.querySelector('[data-tier-percent]').name = 'Tiers[' + i + '].Percent';
+                });
+                var froms = rows.map(function (tr) { return num(tr.querySelector('[data-tier-from]')); })
+                    .filter(function (v) { return v != null; }).sort(function (a, b) { return a - b; });
+                var total = 0;
+                rows.forEach(function (tr) {
+                    var from = num(tr.querySelector('[data-tier-from]')), pct = num(tr.querySelector('[data-tier-percent]'));
+                    total += pct || 0;
+                    var next = from == null ? null : froms.filter(function (v) { return v > from; })[0];
+                    tr.querySelector('[data-tier-label]').textContent =
+                        from == null ? '' : next == null ? (from === 0 ? t.all : f(t.from, from))
+                        : from === 0 ? f(t.below, next) : f(t.range, from, next);
+                });
+                var el = document.getElementById('tierTotal');
+                el.textContent = total;
+                el.parentNode.classList.toggle('text-danger', total !== 100);
+                el.parentNode.classList.toggle('text-success', total === 100);
+            }
+
+            document.getElementById('tierAdd').addEventListener('click', function () {
+                var tr = body.rows[0] ? body.rows[0].cloneNode(true) : null;
+                if (!tr) return;
+                tr.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+                body.appendChild(tr);
+                update();
+                tr.querySelector('[data-tier-from]').focus();
+            });
+            body.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-tier-remove]');
+                if (!btn) return;
+                var tr = btn.closest('tr');
+                if (body.rows.length > 1) tr.remove();
+                else tr.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+                update();
+            });
+            body.addEventListener('input', update);
+            update();
+        })();
+    </script>
+}

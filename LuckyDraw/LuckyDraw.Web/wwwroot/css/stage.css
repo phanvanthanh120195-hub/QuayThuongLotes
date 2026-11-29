@@ -135,9 +135,18 @@ body.pos-right {
 }
 
 @keyframes bgBlink {
-    0% { scale: 1 0; }
-    45%, 60% { scale: 1 1; }
-    100% { scale: 1 0; }
+    0% {
+        scale: 1 0;
+    }
+
+    45%,
+    60% {
+        scale: 1 1;
+    }
+
+    100% {
+        scale: 1 0;
+    }
 }
 
 #fxAmbient,
@@ -177,9 +186,11 @@ body.pos-right {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: safe center;
+    /* nội dung dồn sát lên trên (không căn giữa theo chiều dọc) */
+    justify-content: flex-start;
     gap: 1.4vh;
-    padding: 2.6vh 3vw 1.4vh;
+    /* đáy chừa chỗ cho thanh công cụ .pill (cố định ở đáy màn hình, ngang hàng các nút góc) */
+    padding: 2.2vh 3vw calc(16px + 44px + 1.4vh);
     text-align: center;
     overflow: hidden;
 }
@@ -208,9 +219,15 @@ body.light .gold-text {
     justify-content: center;
     align-items: center;
     max-width: 96vw;
-    font-size: max(26px, calc(var(--title-size) * 100vw / 1920));
+    font-size: max(24px, min(calc(var(--title-size) * 100vw / 1920), calc(var(--title-size) * 100vh / 1080)));
+    /* co theo cả chiều rộng lẫn chiều cao (cửa sổ chưa toàn màn hình) */
     padding: .34em 1.38em .4em;
     margin: 0 0 .4vh;
+}
+
+/* Tiêu đề + dòng phụ tiếng Trung xếp dọc trong bảng hiệu */
+.title-banner {
+    flex-direction: column;
 }
 
 .title-banner .event-title {
@@ -317,7 +334,8 @@ body.light .event-title.title-3d {
     padding: .24em .1em .24em;
     margin: -.14em 0 calc(.4vh - .24em);
     font-family: var(--title-font), var(--cjk);
-    font-size: max(26px, calc(var(--title-size) * 100vw / 1920));
+    font-size: max(24px, min(calc(var(--title-size) * 100vw / 1920), calc(var(--title-size) * 100vh / 1080)));
+    /* co theo cả chiều rộng lẫn chiều cao (cửa sổ chưa toàn màn hình) */
     line-height: 1.12;
     letter-spacing: .5px;
     max-width: 80vw;
@@ -381,13 +399,56 @@ body.light .event-title.title-3d {
 
 .prize-name {
     font-family: var(--title-font), var(--cjk);
-    font-size: clamp(24px, 2.4vw, 50px);
+    font-size: clamp(22px, min(2.4vw, 4.3vh), 50px);
     line-height: 1.15;
     padding: .14em .1em .24em;
     /* chỗ cho dấu và chân chữ (xem .event-title) */
     margin: -.14em 0 -.24em;
     min-width: 0;
     overflow-wrap: anywhere;
+}
+
+/* ---------- Dòng phụ tiếng Trung dưới tiêu đề: cỡ = 70% tiêu đề ---------- */
+.title-zh {
+    font-family: var(--cjk);
+    font-size: max(12px, .7em);
+    /* trong .title-banner: em = cỡ chữ tiêu đề */
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .08em;
+    margin-top: .05em;
+    color: color-mix(in srgb, #fff 45%, var(--title-color));
+    text-shadow: 0 1px 2px rgba(60, 0, 0, .6);
+    position: relative;
+    z-index: 1;
+}
+
+.title-zh:empty {
+    display: none;
+}
+
+.prize-name-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+/* Phần thưởng thật của giải (vd. Xe máy Wave) dưới tên giải: cỡ = 70% tên giải */
+.prize-reward {
+    font-family: var(--ui);
+    font-size: calc(clamp(22px, min(2.4vw, 4.3vh), 50px) * .7);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-top: .1em;
+    color: #ffe2a6;
+    /* bóng đậm để chữ nổi trên nền chữ LOTES vàng phía sau */
+    text-shadow: 0 2px 3px rgba(60, 0, 0, .85), 0 0 14px rgba(60, 0, 0, .7);
+    overflow-wrap: anywhere;
+}
+
+.prize-reward:empty {
+    display: none;
 }
 
 /* Tên giải: vàng kem nhạt, dịu hơn tiêu đề sự kiện */
@@ -400,7 +461,9 @@ body.light .event-title.title-3d {
 
 /* Huy hiệu số lượng giải (hoặc ảnh phần thưởng nếu có) */
 .prize-badge {
-    --badge: clamp(52px, 7.2vh, 100px);
+    /* ảnh phần thưởng (hoặc huy hiệu) – to gấp đôi trước (7.2vh) cho dễ nhìn trên màn chiếu */
+    --badge: clamp(60px, calc(30vh - 160px), 200px);
+    /* 1080 cao ≈ 164px; màn thấp co nhanh hơn để nhường chỗ cho ô số */
     height: var(--badge);
     display: flex;
     align-items: center;
@@ -450,12 +513,19 @@ body.light .event-title.title-3d {
 /* ---------- Ô quay số ---------- */
 .slots {
     transition: opacity .25s ease;
+    /* các hàng .slot-row xếp dọc; số dãy mỗi hàng do draw.js (slotCols) quyết định */
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: calc(var(--box) * .3) calc(var(--box) * .45);
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--box) * .3);
     max-width: 94vw;
     margin: .6vh 0;
+}
+
+.slot-row {
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--box) * .45);
 }
 
 .slot {
@@ -680,6 +750,8 @@ body.light .event-title.title-3d {
     align-items: center;
     justify-content: center;
     min-height: 52px;
+    /* đẩy nút Bắt đầu xuống thêm, cách xa hàng ô quay số */
+    margin-top: 5.4vh;
 }
 
 .start-wrap {
@@ -734,8 +806,14 @@ body.btn-idle .start-btn:not(:hover) {
     /* mờ dần chậm, hiện lại nhanh */
 }
 
-/* Hàng ô quay số cũng mờ theo – trừ lúc đang quay (body.drawing) để khán giả luôn thấy số chạy */
-body.btn-idle:not(.drawing) .slots {
+/* Hàng ô quay số + ảnh phần thưởng cũng mờ theo – trừ lúc đang quay (body.drawing) để khán giả luôn thấy số chạy */
+.prize-badge {
+    transition: opacity .25s ease;
+    /* hiện lại nhanh khi động chuột */
+}
+
+body.btn-idle:not(.drawing) .slots,
+body.btn-idle:not(.drawing) .prize-badge {
     opacity: .22;
     transition: opacity 1.2s ease;
 }
@@ -880,7 +958,12 @@ body.light .warn {
     justify-content: center;
     gap: 2px;
     padding: 4px;
-    margin-top: 1vh;
+    /* Cố định ở đáy màn hình, giữa, ngang hàng các nút góc (.corner: bottom 16px) */
+    position: fixed;
+    left: 50%;
+    bottom: 80px;
+    transform: translateX(-50%);
+    z-index: 40;
     border-radius: 14px;
     background: var(--panel);
     border: 1px solid var(--panel-line);
@@ -2264,6 +2347,12 @@ body.idle {
     min-width: 0;
 }
 
+/* Tên / phần thưởng tiếng Trung trong ngoặc (popup Thông tin giải thưởng) */
+.dm-zh {
+    font-family: var(--cjk);
+    font-weight: 700;
+}
+
 /* Phần thưởng của giải (vd. "20 triệu tiền mặt") dưới tên giải */
 .dm-reward {
     font-size: .88em;
@@ -2335,6 +2424,92 @@ body.idle {
     height: 100%;
     border-radius: inherit;
     background: linear-gradient(90deg, #ffd86b, #ff9a3c);
+}
+
+/* ---------- Popup "Thông tin giải thưởng": to hơn các popup khác (ảnh + chữ lớn để đọc trên màn chiếu) ---------- */
+#prizeModal .dmodal {
+    width: min(1600px, 100%);
+    max-height: 92vh;
+}
+
+#prizeModal .dm-head h2 {
+    font-size: 27px;
+}
+
+#prizeModal .dm-head p,
+#prizeModal .dm-total {
+    font-size: 16px;
+}
+
+#prizeModal .dm-x {
+    width: 40px;
+    height: 40px;
+    font-size: 21px;
+}
+
+#prizeModal .dm-table table {
+    font-size: 18px;
+}
+
+#prizeModal .dm-table th {
+    padding: 15px 20px;
+    font-size: 14px;
+}
+
+#prizeModal .dm-table td {
+    padding: 13px 20px;
+}
+
+/* Ảnh giải co theo chiều cao màn hình để 6–7 giải vẫn vừa popup không phải cuộn */
+#prizeModal .dm-prize {
+    gap: 16px;
+}
+
+#prizeModal .dm-prize img {
+    width: clamp(52px, 7vh, 76px);
+    height: clamp(52px, 7vh, 76px);
+    border-radius: 14px;
+}
+
+#prizeModal .dm-medal {
+    width: clamp(50px, 6.6vh, 72px);
+    height: clamp(52px, 7vh, 76px);
+    padding-top: clamp(11px, 1.5vh, 16px);
+    font-size: 18px;
+}
+
+#prizeModal .dm-prize b {
+    font-size: 21px;
+}
+
+#prizeModal .dm-reward {
+    font-size: 17px;
+}
+
+#prizeModal .dm-num {
+    min-width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+#prizeModal .dm-code,
+#prizeModal .dm-tag {
+    padding: 6px 13px;
+    font-size: 17px;
+}
+
+#prizeModal .dm-prog-txt {
+    font-size: 17px;
+}
+
+#prizeModal .dm-progress {
+    height: 8px;
+    margin-top: 8px;
+}
+
+#prizeModal .dm-btn {
+    font-size: 17px;
 }
 
 .dm-empty,
@@ -2836,7 +3011,8 @@ body.idle {
 .honor {
     position: fixed;
     inset: 0;
-    z-index: 71;                 /* trên màn chúc mừng (70), dưới pháo chúc mừng (72) */
+    z-index: 71;
+    /* trên màn chúc mừng (70), dưới pháo chúc mừng (72) */
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     background: #2a0006;
@@ -3080,7 +3256,8 @@ body.idle .honor-x {
     left: 50%;
     top: 12px;
     transform: translateX(-50%);
-    z-index: 120;               /* trên cả màn chúc mừng và popup */
+    z-index: 120;
+    /* trên cả màn chúc mừng và popup */
     display: flex;
     align-items: center;
     gap: 8px;
@@ -3118,11 +3295,15 @@ body.idle .honor-x {
 }
 
 @keyframes conn-blink {
-    50% { opacity: .2; }
+    50% {
+        opacity: .2;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .conn-status.bad::before { animation: none; }
+    .conn-status.bad::before {
+        animation: none;
+    }
 }
 
 /* ---------- Chưa có sự kiện ---------- */

@@ -129,7 +129,7 @@ public static class BuiltInSounds
         new() { Id = "sys-quay-so", Name = "Quay số", Path = "/mp3/QuaySoP2.mp3" },
         new() { Id = RollerLoop, Name = "Vòng quay (lặp)", Path = "/mp3/sm-roller-loop.mp3" },
         new() { Id = DotKich, Name = "Nhạc Đột Kích", Path = "/mp3/nhac-dot-kich.mp3" },
-        new() { Id = RollerLoop2, Name = "Vòng quay 2 (lặp)", Path = "/mp3/sm-roller-loop-1.mp3" },
+        new() { Id = RollerLoop2, Name = "Vòng quay 2 (lặp)", Path = "/mp3/sm-roller-loop-2.mp3" },
         new() { Id = SpinTick, Name = "Tiếng chốt số", Path = "/mp3/sm-spin.mp3" },
         new() { Id = SpinTick2, Name = "Tiếng chốt số 2", Path = "/mp3/sm-spin-1.mp3" },
         new() { Id = JackpotComing, Name = "Hồi hộp chờ kết quả", Path = "/mp3/game-sm-jackpot-coming.mp3" },
@@ -144,6 +144,35 @@ public static class BuiltInSounds
 
     /// <summary>Thư viện sự kiện + âm thanh có sẵn (dùng cho hiệu ứng).</summary>
     public static IEnumerable<SoundTrack> WithLibrary(IEnumerable<SoundTrack> tracks) => tracks.Concat(All);
+}
+
+/// <summary>
+/// Tỉ lệ trúng theo thâm niên – lưu ở cột event.draw_json, CHỈ server đọc khi quay (không gửi xuống màn chiếu).
+/// Mỗi lần rút 1 người: chọn nhóm theo % (tính lại trên các nhóm còn người), rồi chọn ngẫu nhiên đều trong nhóm.
+/// </summary>
+public class DrawWeightSettings
+{
+    public bool Enabled { get; set; }
+    /// <summary>Sắp theo FromMonths tăng dần, mốc đầu = 0. Nhóm i: FromMonths[i] ≤ thâm niên &lt; FromMonths[i+1].</summary>
+    public List<SeniorityTier> Tiers { get; set; } = new();
+
+    public bool IsActive => Enabled && Tiers.Count > 0;
+
+    /// <summary>Mặc định gợi ý khi chưa cấu hình.</summary>
+    public static List<SeniorityTier> Sample() => new()
+    {
+        new() { FromMonths = 0, Percent = 20 },
+        new() { FromMonths = 6, Percent = 30 },
+        new() { FromMonths = 12, Percent = 50 }
+    };
+}
+
+public class SeniorityTier
+{
+    /// <summary>Thâm niên từ bao nhiêu tháng (tính đến ngày diễn ra sự kiện).</summary>
+    public int FromMonths { get; set; }
+    /// <summary>Phần cơ hội của cả nhóm (%). 0 = nhóm này không bao giờ trúng.</summary>
+    public int Percent { get; set; }
 }
 
 public static class SettingsJson

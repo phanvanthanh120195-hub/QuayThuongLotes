@@ -14,12 +14,15 @@ public class LockedPrize
     public int? MinSeniorityMonths { get; set; }
     public int? MaxSeniorityMonths { get; set; }
     public DateTime EventDate { get; set; }
+    /// <summary>event.draw_json – tỉ lệ trúng theo thâm niên (DrawWeightSettings).</summary>
+    public string DrawJson { get; set; } = "{}";
 }
 
 public class PoolMember
 {
     public int ParticipantId { get; set; }
     public string EmployeeCode { get; set; } = "";
+    public DateTime JoinDate { get; set; }
 }
 
 /// <summary>SQL của logic quay (mục 5.2 thiết kế). Mọi hàm chạy trong transaction do DrawService mở.</summary>
@@ -29,7 +32,8 @@ public class DrawRepository
     public Task<LockedPrize?> LockPrizeAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int prizeId)
         => conn.QuerySingleOrDefaultAsync<LockedPrize>(@"
             SELECT p.prize_id, p.event_id, p.quantity, p.draw_per_turn,
-                   p.min_seniority_months, p.max_seniority_months, e.event_date
+                   p.min_seniority_months, p.max_seniority_months, e.event_date,
+                   e.draw_json::text AS draw_json
             FROM luckydraw.prize p
             JOIN luckydraw.event e ON e.event_id = p.event_id
             WHERE p.prize_id = @prizeId AND p.is_active AND e.is_active
@@ -43,7 +47,7 @@ public class DrawRepository
     /// <summary>Bước 5: pool người hợp lệ (có mặt, đúng thâm niên, chưa trúng giải nào của sự kiện).</summary>
     public async Task<List<PoolMember>> GetPoolAsync(NpgsqlConnection conn, NpgsqlTransaction tx, LockedPrize p)
         => (await conn.QueryAsync<PoolMember>(@"
-            SELECT pa.participant_id, pa.employee_code
+            SELECT pa.participant_id, pa.employee_code, pa.join_date
             FROM luckydraw.participant pa
             WHERE pa.event_id = @EventId
               AND NOT pa.is_absent

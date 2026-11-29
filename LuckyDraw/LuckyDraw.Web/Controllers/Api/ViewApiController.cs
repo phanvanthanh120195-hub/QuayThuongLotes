@@ -60,7 +60,8 @@ public class ViewApiController : ControllerBase
             new ThemePresetDto(preset.Bg, preset.Accent, preset.Key == "minimal-light"),
             ToView(SettingsJson.Read<SoundSettings>(ev.SoundJson)),
             CanDraw,
-            User.Identity?.Name));
+            User.Identity?.Name,
+            LocalizedName.Zh(ev)));
     }
 
     [HttpGet("prizes")]
@@ -76,7 +77,8 @@ public class ViewApiController : ControllerBase
                 var remaining = Math.Max(0, p.Quantity - p.WonCount);
                 return new PrizeViewDto(p.PrizeId, i + 1, LocalizedName.Get(p), p.ImagePath, p.Quantity, p.DrawPerTurn,
                     p.DrawType, p.SpinSeconds, p.StopSeconds, p.WonCount, remaining, p.EligibleCount,
-                    Math.Min(p.DrawPerTurn, remaining), p.MinSeniorityMonths, p.MaxSeniorityMonths, LocalizedName.Reward(p));
+                    Math.Min(p.DrawPerTurn, remaining), p.MinSeniorityMonths, p.MaxSeniorityMonths, LocalizedName.Reward(p),
+                    LocalizedName.Zh(p), LocalizedName.Zh(p.RewardZhTw, p.RewardZhCn));
             })
             .ToList();
         return Ok(list);

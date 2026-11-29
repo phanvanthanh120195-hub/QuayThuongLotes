@@ -38,6 +38,7 @@ CREATE TABLE luckydraw.event (
     is_active   BOOLEAN      NOT NULL DEFAULT FALSE,
     theme_json  JSONB        NOT NULL DEFAULT '{}'::jsonb,
     sound_json  JSONB        NOT NULL DEFAULT '{}'::jsonb,
+    draw_json   JSONB        NOT NULL DEFAULT '{}'::jsonb,   -- tỉ lệ trúng theo thâm niên (06_draw_weight.sql)
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
