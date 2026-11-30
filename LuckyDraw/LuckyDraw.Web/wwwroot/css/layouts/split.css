@@ -1,6 +1,6 @@
 /* =====================================================================
    Bố cục "Hai khung" (body.layout-split) – Views/Home/Layouts/split.cshtml
-   Tiêu đề (như Cổ điển) ở trên; khung trái = thông tin + ảnh giải lớn; khung phải = ô quay số + nút.
+   Tiêu đề chữ phẳng có gạch vàng hai bên ở trên; khung trái = thông tin + ảnh giải lớn; khung phải = ô quay số + nút.
    Chỉ ghi đè phần khác với stage.css. Mọi quy tắc bắt đầu bằng body.layout-split.
    Biến từ draw.js: --split-left (độ rộng khung trái, Admin), --pill-top (mép trên thanh công cụ).
    ===================================================================== */
@@ -8,14 +8,81 @@
 /* Khu chính chiếm đủ chiều cao, đáy dừng trên thanh công cụ (vị trí thanh đo bằng JS → --pill-top) */
 body.layout-split .split-main {
     height: 100%;
-    padding-bottom: calc(100vh - var(--pill-top, calc(100vh - 80px)) + 1.4vh);
+    padding: 2.2vh 2vw calc(100vh - var(--pill-top, calc(100vh - 62px)) + 1.4vh);
     gap: 1.6vh;
+}
+
+/* ---------- Tiêu đề: chữ vàng phẳng + gạch mảnh hai bên (không bảng hiệu → nhường chỗ cho hai khung) ---------- */
+body.layout-split .title-banner {
+    padding: 0;
+    margin: 0;
+    max-width: 100%;
+    font-size: max(22px, min(calc(var(--title-size) * 78vw / 1920), calc(var(--title-size) * 78vh / 1080)));
+}
+
+body.layout-split .title-banner::before,
+body.layout-split .title-banner::after {
+    display: none;
+}
+
+body.layout-split .title-banner .event-title {
+    position: relative;
+    margin: 0;
+    padding: .04em .1em .1em;
+    max-width: calc(96vw - 7em);
+    line-height: 1.15;
+    background: none;
+    color: var(--title-color);
+    filter: none;
+    text-shadow: 0 2px 0 rgba(60, 0, 6, .55), 0 0 .5em color-mix(in srgb, var(--title-color) 30%, transparent);
+}
+
+body.light.layout-split .title-banner .event-title {
+    text-shadow: none;
+}
+
+body.layout-split .title-banner .event-title::before,
+body.layout-split .title-banner .event-title::after {
+    content: "";
+    position: absolute;
+    inset: auto;
+    top: 50%;
+    width: 2.6em;
+    height: max(1px, .03em);
+    padding: 0;
+    -webkit-text-stroke: 0;
+}
+
+body.layout-split .title-banner .event-title::before {
+    right: calc(100% + .55em);
+    background: linear-gradient(90deg, transparent, var(--title-color));
+}
+
+body.layout-split .title-banner .event-title::after {
+    left: calc(100% + .55em);
+    background: linear-gradient(270deg, transparent, var(--title-color));
+}
+
+body.layout-split .title-zh {
+    font: 700 clamp(12px, min(1.05vw, 2.2vh), 22px) var(--ui);
+    letter-spacing: .3em;
+    margin: .4vh -.3em 0 0;              /* bù khoảng giãn chữ cuối cho cân giữa */
+    text-transform: uppercase;
+}
+
+/* ---------- Thanh công cụ: hạ xuống đáy, bên trái cạnh nút toàn màn hình ---------- */
+body.layout-split .pill {
+    left: 72px;
+    bottom: 14px;
+    transform: none;
+    justify-content: flex-start;
+    max-width: calc(100vw - 430px);      /* không đè nhóm nút góc phải */
 }
 
 body.layout-split .split-body {
     flex: 1;
     min-height: 0;
-    width: min(100%, 90vw);              /* hai khung chiếm ~90% chiều ngang màn hình */
+    width: 100%;
     display: grid;
     grid-template-columns: var(--split-left, 36%) minmax(0, 1fr);
     gap: 1.6vw;
@@ -27,7 +94,7 @@ body.layout-split .split-card {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 2.2vh 1.8vw;
+    padding: 1.8vh 1.5vw;
     border-radius: 18px;
     background: linear-gradient(180deg, rgba(70, 4, 14, .62), rgba(30, 0, 6, .7));
     border: 1px solid rgba(255, 216, 107, .2);
@@ -88,8 +155,8 @@ body.layout-split .split-prize-zh:empty {
 body.layout-split .split-image {
     flex: 1;
     min-height: 0;
-    margin: 1.6vh 0 1.4vh;
-    padding: 1.6vh;
+    margin: 1.2vh 0;
+    padding: 1vh;
     border-radius: 16px;
     background: rgba(0, 0, 0, .28);
     display: flex;
@@ -175,11 +242,68 @@ body.layout-split .split-draw-body {
     align-items: center;
     /* safe: thiếu chỗ thì dồn từ trên xuống (không tràn lên đè tiêu đề khung) → draw.js đo được để thu nhỏ ô */
     justify-content: safe center;
-    gap: 1.4vh;
+    gap: 1.2vh;
+}
+
+/* Ô số luôn ở giữa phần còn lại của khung (1, 2, 3… người), nút nằm sát đáy khung */
+body.layout-split .split-draw .slots {
+    margin: auto 0;
+    row-gap: calc(var(--box) * .16);
+}
+
+body.layout-split .split-draw .warn {
+    order: 1;
 }
 
 body.layout-split .split-draw .controls {
-    margin-top: 3vh;
+    order: 2;
+}
+
+/* Nút viên thuốc (mọi kiểu nút) */
+body.layout-split .split-draw .start-btn {
+    clip-path: none;
+    border-radius: 999px;
+    padding: clamp(10px, 1.6vh, 22px) clamp(40px, 3.6vw, 80px);
+}
+
+/* Mỗi người một dải nền; kiểu Trống xoay giữ khung riêng của nó */
+body.layout-split .slots:not(.drum) .slot {
+    padding: calc(var(--box) * .12) calc(var(--box) * .14);
+    border-radius: calc(var(--box) * .2);
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid transparent;
+}
+
+body.layout-split .slots:not(.drum) .slot:has(.box.spin) {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: rgba(255, 255, 255, .07);
+}
+
+/* Kiểu Kính: chờ = ô mờ, đang quay = đỏ chữ trắng, đã chốt = tấm kem chữ đỏ */
+body.layout-split .slots.glass .box {
+    width: calc(var(--box) * .84);
+    color: color-mix(in srgb, var(--accent) 65%, transparent);
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+    box-shadow: none;
+    text-shadow: none;
+}
+
+body.layout-split .slots.glass .box.spin {
+    color: #fff;
+    background: linear-gradient(180deg, #c2182f, #8c0a1e);
+    border-color: rgba(255, 190, 200, .3);
+}
+
+body.layout-split .slots.glass .box.locked {
+    color: #7d0a19;
+    background: linear-gradient(180deg, #fffaf0, #f4e2b8);
+    border-color: transparent;
+    box-shadow: 0 calc(var(--box) * .05) calc(var(--box) * .12) rgba(0, 0, 0, .3);
+}
+
+body.layout-split .slots.glass .box.hit {
+    box-shadow: 0 0 calc(var(--box) * .4) color-mix(in srgb, var(--accent) 85%, transparent);
 }
 
 /* Tiến độ đã hiện ở khung trái (thanh "Đã trao") */

@@ -177,7 +177,8 @@ public class ThemeController : AdminControllerBase
             ResultPanelPosition = Pick(t.ResultPanelPosition, ThemeOptions.ResultPositions.Select(p => p.Key), "bottom"),
             CongratsEffect = Pick(t.CongratsEffect, ThemeOptions.CongratsEffects.Select(p => p.Key), "confetti"),
             Cursor = Pick(t.Cursor, ThemeOptions.Cursors.Select(c => c.Key), d.Cursor),
-            CursorSize = t.CursorSize <= 0 ? d.CursorSize : Math.Clamp(t.CursorSize, 80, 250)
+            CursorSize = t.CursorSize <= 0 ? d.CursorSize : Math.Clamp(t.CursorSize, 80, 250),
+            DimOnIdle = t.DimOnIdle
         };
     }
 

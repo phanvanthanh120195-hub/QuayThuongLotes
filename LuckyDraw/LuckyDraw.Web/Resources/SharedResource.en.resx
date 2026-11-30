@@ -655,4 +655,6 @@
   <data name="Phần thưởng (简体中文)" xml:space="preserve"><value>Reward (Simplified Chinese)</value></data>
   <data name="Phần thưởng (English)" xml:space="preserve"><value>Reward (English)</value></data>
   <data name="Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {0} phút." xml:space="preserve"><value>Too many failed sign-in attempts. Please try again in {0} minute(s).</value></data>
+  <data name="Làm mờ khi không di chuột" xml:space="preserve"><value>Dim when the mouse is idle</value></data>
+  <data name="Để yên chuột 10 giây thì nút bắt đầu, ô quay số, ảnh giải và thanh công cụ mờ đi; động chuột là rõ lại. Tắt = luôn hiện rõ." xml:space="preserve"><value>After 10 seconds without mouse movement, the start button, number boxes, prize image and toolbar fade; moving the mouse restores them. Off = always fully visible.</value></data>
 </root>

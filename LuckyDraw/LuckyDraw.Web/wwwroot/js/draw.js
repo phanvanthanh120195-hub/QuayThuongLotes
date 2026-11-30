@@ -190,6 +190,17 @@
     }
     var fontVar = function (f) { return '"' + String(f || 'Anton').replace(/"/g, '') + '"'; };
 
+    /** Năm âm lịch (can chi): lấy năm ghi trong tên sự kiện ("… 2027"), không có thì lấy năm của ngày sự kiện. */
+    function lunarYear(ev) {
+        var m = /(?:^|\D)((?:19|20)\d\d)(?!\d)/.exec(ev.name || '') || /(\d{4})\s*$/.exec(ev.date || '');
+        if (!m) return '';
+        var can = (+m[1] - 4) % 10, chi = (+m[1] - 4) % 12, c = LD.culture || 'vi-VN';
+        if (/^zh/.test(c)) return '甲乙丙丁戊己庚辛壬癸'.charAt(can) + '子丑寅卯辰巳午未申酉戌亥'.charAt(chi) + '年';
+        if (/^en/.test(c)) return 'Year of the ' + ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'][chi];
+        return 'Năm ' + ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'][can] + ' ' +
+            ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'][chi];
+    }
+
     function applyTheme() {
         var ev = state.ev, t = ev.theme, p = ev.preset, root = document.documentElement.style, body = document.body;
         root.setProperty('--bg', p.bg);
@@ -216,7 +227,8 @@
         $('#btnStart').classList.add('s' + ((t.startButton && t.startButton.style) || 2));
         $('#eventTitle').textContent = ev.name;
         $('#eventTitle').setAttribute('data-text', ev.name);   // lớp mặt chữ vàng của tiêu đề 3D (::after)
-        $('#eventTitleZh').textContent = ev.nameZh || '';       // dòng phụ tiếng Trung (trống = ẩn)
+        // dòng phụ tiếng Trung (trống = ẩn); bố cục Hai khung thêm năm âm lịch: "2027年尾牙 · Năm Đinh Mùi"
+        $('#eventTitleZh').textContent = (LD.layout === 'split' ? [ev.nameZh, lunarYear(ev)] : [ev.nameZh]).filter(Boolean).join(' · ');
         body.classList.toggle('no-title-banner', t.titleBanner === false);
         // Cấu hình riêng bố cục Hai khung (Admin › Giao diện › Bố cục)
         var sp = (t.layouts && t.layouts.split) || {};
@@ -225,6 +237,7 @@
         document.title = ev.name + ' · LuckyDraw';
         StageFx.setSpeed(t.fireworksSpeed || 100);
         StageFx.setAmbient(t.stageEffect);
+        poke();   // bật / tắt "Làm mờ khi không di chuột" có tác dụng ngay
     }
 
     // ------------------------------------------------------------------ Dữ liệu
@@ -306,8 +319,14 @@
         var cols = slotCols(n);
         var drum = digitStyle() === 'drum';                  // trống 3D: ô rộng hơn + khung vàng dày
         var extra = drum ? 1 : n === 1 ? 0 : 0.75;           // khung + khoảng cách giữa các dãy ô
-        var wBox = availW / (cols * (len * (drum ? 1.16 : 1.1) + extra));
-        var hi = Math.floor(Math.max(22, Math.min(wBox, n === 1 ? 180 : 150))), lo = 22;
+        var per = drum ? 1.16 : 1.1, cap = n === 1 ? 180 : 150;
+        if (LD.layout === 'split') {                         // Hai khung: mỗi dãy có dải nền; ô kính hẹp hơn cao → phóng to được
+            if (digitStyle() === 'glass') per = 0.94;
+            if (!drum) extra = cols > 1 ? 0.75 : 0.32;
+            cap = 220;
+        }
+        var wBox = availW / (cols * (len * per + extra));
+        var hi = Math.floor(Math.max(22, Math.min(wBox, cap))), lo = 22;
         // Vùng phải vừa màn hình: bố cục đánh dấu bằng data-fit-root, mặc định là .stage-main
         var rootStyle = document.documentElement.style,
             main = document.querySelector('[data-fit-root]') || document.querySelector('.stage-main');
@@ -318,6 +337,8 @@
             rootStyle.setProperty('--box', b + 'px');
             if (!main) return true;
             if (main.scrollHeight > main.clientHeight + 1) return false;
+            // khung chứa ô số (vd. khung phải) cũng không được tràn, kẻo nút lấn vào lề dưới của khung
+            if (host && host.scrollHeight > host.clientHeight + 1) return false;
             // Thanh công cụ .pill cố định ở đáy (nằm ngoài luồng) → nội dung không được lấn xuống dưới mép trên của nó
             // (cửa sổ chưa toàn màn hình thì chiều cao ít, dễ bị đè)
             if (!pill || !pill.offsetHeight) return true;
@@ -1521,9 +1542,10 @@
         document.body.classList.remove('idle', 'btn-idle');
         clearTimeout(idleTimer);
         if (document.fullscreenElement) idleTimer = setTimeout(function () { document.body.classList.add('idle'); }, 2800);
-        // nút Bắt đầu: không động chuột 10 giây thì mờ đi (cả khi không toàn màn hình)
+        // nút Bắt đầu, ô quay…: không động chuột 10 giây thì mờ đi (cả khi không toàn màn hình)
+        // – chỉ khi bật "Làm mờ khi không di chuột" (Admin › Giao diện)
         clearTimeout(btnIdleTimer);
-        btnIdleTimer = setTimeout(function () { document.body.classList.add('btn-idle'); }, 10000);
+        if (state.ev && state.ev.theme.dimOnIdle) btnIdleTimer = setTimeout(function () { document.body.classList.add('btn-idle'); }, 10000);
     }
 
     // ------------------------------------------------------------------ Realtime (SignalR)

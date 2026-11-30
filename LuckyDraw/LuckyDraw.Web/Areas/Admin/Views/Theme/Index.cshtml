@@ -251,6 +251,13 @@
                             <div class="form-text">@L["100% = tốc độ thật. Kéo nhỏ để pháo bay và nổ chậm lại (quay chậm), kéo lớn để nhanh hơn."]</div>
                         </div>
                     </div>
+                    <div class="form-check form-switch mt-3">
+                        @* checkbox trước, hidden "false" sau: model binding lấy giá trị đầu tiên *@
+                        <input class="form-check-input" type="checkbox" role="switch" id="dimOnIdle" name="Theme.DimOnIdle" value="true" checked="@t.DimOnIdle" />
+                        <input type="hidden" name="Theme.DimOnIdle" value="false" />
+                        <label class="form-check-label" for="dimOnIdle">@L["Làm mờ khi không di chuột"]</label>
+                        <div class="form-text">@L["Để yên chuột 10 giây thì nút bắt đầu, ô quay số, ảnh giải và thanh công cụ mờ đi; động chuột là rõ lại. Tắt = luôn hiện rõ."]</div>
+                    </div>
                     <label class="form-label mt-3">@L["Lời chúc mừng"]</label>
                     <div class="row g-2">
                         <div class="col-md-3 col-6"><div class="input-group"><span class="input-group-text lang-flag m-0">VI</span><input class="form-control" name="Theme.CongratsTitle.Vi" value="@t.CongratsTitle.Vi" maxlength="60" /></div></div>
