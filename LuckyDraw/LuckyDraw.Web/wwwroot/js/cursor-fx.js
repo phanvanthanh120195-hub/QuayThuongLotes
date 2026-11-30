@@ -313,8 +313,9 @@
 
     function btnVisible() {
         if (!btnSpark || document.hidden) return null;
-        var b = document.getElementById('btnStart'), bl = document.body.classList;
-        if (!b || b.hidden || !b.offsetParent || bl.contains('btn-idle') || bl.contains('idle')) return null;
+        var b = document.getElementById('btnStart');
+        // Luôn chạy khi nút đang hiện (không tắt khi để yên chuột) – bật / tắt ở Admin › Giao diện › Nút bắt đầu
+        if (!b || b.hidden || !b.offsetParent) return null;
         // Nút bị che bởi lớp phủ toàn màn hình (chúc mừng / xác nhận / vinh danh) → không vẽ pháo bông quanh nút
         var overlays = ['congrats', 'confirmModal', 'honor'];
         for (var j = 0; j < overlays.length; j++) {

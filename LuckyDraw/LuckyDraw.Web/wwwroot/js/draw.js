@@ -223,6 +223,9 @@
         body.classList.add('pos-bottom');
         applyCursor(t.cursor, t.cursorSize);
         if (window.CursorFx) CursorFx.setButtonSparkler(!t.startButton || t.startButton.sparkler !== false);
+        // Tắt "Làm mờ khi không di chuột" (Admin › Giao diện) → thanh công cụ và nút góc luôn rõ, kể cả khi toàn màn hình
+        body.classList.toggle('no-dim', !t.dimOnIdle);
+        if (!t.dimOnIdle) body.classList.remove('btn-idle');
         $('#btnStart').classList.remove('s1', 's2', 's3', 's4', 's5', 's6');
         $('#btnStart').classList.add('s' + ((t.startButton && t.startButton.style) || 2));
         $('#eventTitle').textContent = ev.name;
@@ -310,8 +313,10 @@
     function sizeSlots() {
         var n = state.slotCount, len = state.ev ? state.ev.codeLength : 4;
         var side = document.body.classList.contains('pos-bottom') ? 0 : 0.27;
-        // Chiều rộng cho hàng ô: tối đa 90% màn hình, và không vượt khung chứa ô số của bố cục (vd. khung phải)
-        var availW = window.innerWidth * (0.9 - side), host = $('#slots') && $('#slots').parentElement;
+        // Chiều rộng cho hàng ô: tối đa 90% màn hình (Cổ điển + bảng kết quả ở dưới: 96%),
+        // và không vượt khung chứa ô số của bố cục (vd. khung phải)
+        var wide = LD.layout === 'classic' && !side ? 0.96 : 0.9;
+        var availW = window.innerWidth * (wide - side), host = $('#slots') && $('#slots').parentElement;
         if (host) {
             var hs = getComputedStyle(host);
             availW = Math.min(availW, host.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight));
@@ -320,8 +325,15 @@
         var drum = digitStyle() === 'drum';                  // trống 3D: ô rộng hơn + khung vàng dày
         var extra = drum ? 1 : n === 1 ? 0 : 0.75;           // khung + khoảng cách giữa các dãy ô
         var per = drum ? 1.16 : 1.1, cap = n === 1 ? 180 : 150;
-        if (LD.layout === 'split') {                         // Hai khung: mỗi dãy có dải nền; ô kính hẹp hơn cao → phóng to được
-            if (digitStyle() === 'glass') per = 0.94;
+        if (LD.layout === 'classic' && !drum) {              // Cổ điển: khoảng hở thu gọn trong classic.css → ô to hơn
+            per = 1.08;
+            if (n > 1) extra = 0.6;
+            cap = n === 1 ? 200 : 170;
+        }
+        if (LD.layout === 'split') {                         // Hai khung: mỗi dãy có dải nền
+            // Ô tự giãn ngang lấp đầy khung (split.css) → per chỉ giới hạn chiều cao: ô không cao hơn bề ngang của nó
+            // (1 ô + khoảng cách 0,16 ô ≈ 1,14)
+            if (!drum) per = 1.14;
             if (!drum) extra = cols > 1 ? 0.75 : 0.32;
             cap = 220;
         }

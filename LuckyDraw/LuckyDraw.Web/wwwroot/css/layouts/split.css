@@ -70,13 +70,10 @@ body.layout-split .title-zh {
     text-transform: uppercase;
 }
 
-/* ---------- Thanh công cụ: hạ xuống đáy, bên trái cạnh nút toàn màn hình ---------- */
+/* ---------- Thanh công cụ: hạ xuống đáy, căn giữa màn hình (left/transform giữ như stage.css) ---------- */
 body.layout-split .pill {
-    left: 72px;
     bottom: 14px;
-    transform: none;
-    justify-content: flex-start;
-    max-width: calc(100vw - 430px);      /* không đè nhóm nút góc phải */
+    max-width: calc(100vw - 560px);      /* chừa đủ hai bên: không đè nút toàn màn hình (trái) và nhóm âm thanh / ngôn ngữ (phải) */
 }
 
 body.layout-split .split-body {
@@ -119,6 +116,7 @@ body.layout-split .split-draw-head {
     letter-spacing: .02em;
     font-size: clamp(13px, .95vw, 19px);
     color: #ffd86b;
+    margin-bottom: clamp(12px, 2.6vh, 32px);   /* tách tiêu đề khung khỏi dãy ô số (nhiều dãy thì ô vẫn tự co cho vừa) */
 }
 
 body.layout-split .split-prize-head {
@@ -248,7 +246,29 @@ body.layout-split .split-draw-body {
 /* Ô số luôn ở giữa phần còn lại của khung (1, 2, 3… người), nút nằm sát đáy khung */
 body.layout-split .split-draw .slots {
     margin: auto 0;
-    row-gap: calc(var(--box) * .16);
+    row-gap: calc(var(--box) * .12);
+}
+
+/* Dãy ô giãn ngang lấp đầy bề rộng khung phải (kiểu Kính / Vàng…; Trống xoay giữ cỡ riêng):
+   chiều cao ô = --box (draw.js tính cho vừa chiều cao khung), chiều ngang các ô chia đều phần còn lại */
+body.layout-split .split-draw .slots:not(.drum) {
+    align-self: stretch;
+    align-items: stretch;
+}
+
+body.layout-split .split-draw .slots:not(.drum) .slot-row {
+    width: 100%;
+}
+
+body.layout-split .split-draw .slots:not(.drum) .slot {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+body.layout-split .split-draw .slots:not(.drum) .box {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
 }
 
 body.layout-split .split-draw .warn {
@@ -268,7 +288,8 @@ body.layout-split .split-draw .start-btn {
 
 /* Mỗi người một dải nền; kiểu Trống xoay giữ khung riêng của nó */
 body.layout-split .slots:not(.drum) .slot {
-    padding: calc(var(--box) * .12) calc(var(--box) * .14);
+    padding: calc(var(--box) * .09) calc(var(--box) * .14);
+    gap: calc(var(--box) * .16);         /* giãn các ô trong dãy → dãy trải rộng sát hai bên khung */
     border-radius: calc(var(--box) * .2);
     background: rgba(255, 255, 255, .045);
     border: 1px solid transparent;
@@ -279,15 +300,9 @@ body.layout-split .slots:not(.drum) .slot:has(.box.spin) {
     background: rgba(255, 255, 255, .07);
 }
 
-/* Kiểu Kính: chờ = ô mờ, đang quay = đỏ chữ trắng, đã chốt = tấm kem chữ đỏ */
-body.layout-split .slots.glass .box {
-    width: calc(var(--box) * .84);
-    color: color-mix(in srgb, var(--accent) 65%, transparent);
-    background: rgba(255, 255, 255, .06);
-    border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
-    box-shadow: none;
-    text-shadow: none;
-}
+/* Kiểu Kính: chờ = ô đỏ đặc viền hồng chữ trắng (giữ style gốc ở stage.css, giống khung xem trước trong Admin),
+   đang quay = đỏ sáng, đã chốt = tấm kem chữ đỏ */
+/* (bề ngang ô kiểu Kính: tự giãn lấp đầy dãy – xem khối "Dãy ô giãn ngang" ở trên) */
 
 body.layout-split .slots.glass .box.spin {
     color: #fff;

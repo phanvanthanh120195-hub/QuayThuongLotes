@@ -7,3 +7,27 @@
    Bố cục khác (css/layouts/{key}.css) chỉ ghi đè phần khác biệt, mọi quy tắc bắt đầu bằng body.layout-{key}.
    Chỉnh riêng cho Cổ điển mà không ảnh hưởng bố cục khác: viết ở đây với tiền tố body.layout-classic.
    ===================================================================== */
+
+/* ---------- Ô quay số to hơn: thu khoảng hở để dãy ô dùng gần hết bề ngang màn hình ----------
+   draw.js (sizeSlots) tính cỡ ô theo đúng các tỉ lệ này: ô + khoảng cách 0,08 ô ≈ 1,08; khung dãy + hở giữa cột ≈ 0,6 ô */
+body.layout-classic .slot-row {
+    gap: calc(var(--box) * .3);          /* hở giữa hai cột (gốc 0,45) */
+}
+
+body.layout-classic .slots:not(.drum) .slot {
+    gap: calc(var(--box) * .08);         /* khoảng cách giữa các ô (gốc 0,1) */
+}
+
+body.layout-classic .slots:not(.drum) .slot.multi {
+    padding: calc(var(--box) * .1);      /* lề trong dải nền mỗi người (gốc 0,14) */
+}
+
+/* Chiều cao màn hình mới là giới hạn chính của ô (tiêu đề + tên giải + ảnh + ô + nút xếp dọc)
+   → thu khoảng trống dọc, phần dư dành cho ô to hơn */
+body.layout-classic .slots:not(.drum) {
+    gap: calc(var(--box) * .18);         /* khoảng cách giữa các hàng ô (gốc 0,3) */
+}
+
+body.layout-classic .controls {
+    margin-top: 2.4vh;                   /* nút Bắt đầu cách hàng ô (gốc 5,4vh) */
+}

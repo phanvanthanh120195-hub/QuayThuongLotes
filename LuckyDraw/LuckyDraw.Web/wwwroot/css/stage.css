@@ -1444,6 +1444,15 @@ body.idle .corner {
     pointer-events: none;
 }
 
+/* Tắt "Làm mờ khi không di chuột" (draw.js gắn body.no-dim): thanh công cụ và nút góc luôn rõ –
+   không mờ 80% lúc thường, không ẩn khi toàn màn hình (con trỏ chuột vẫn tự ẩn cho gọn) */
+body.no-dim .pill,
+body.no-dim.idle .pill,
+body.no-dim.idle .corner {
+    opacity: 1;
+    pointer-events: auto;
+}
+
 /* Mọi chỗ trên màn chiếu dùng con trỏ vàng; nút / link / select dùng con trỏ "bấm được".
    Ô nhập chữ (tìm kiếm) giữ con trỏ chữ I mặc định. */
 body.stage {
