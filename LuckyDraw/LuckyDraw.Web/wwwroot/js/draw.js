@@ -730,8 +730,9 @@
         $('#prizeName').textContent = p.name;
         setSub('#prizeNameSub', p.nameSub);            // tên giải tiếng Trung chữ nhỏ
         // "GIẢI ĐANG QUAY · 4/6" (giải thứ mấy / tổng số giải) và "Quay giải khuyến khích"
+        debugger
         $('#prizeKicker').textContent = T('nowDrawing') + ' · ' + (state.idx + 1) + '/' + state.prizes.length;
-        $('#drawKicker').textContent = T('drawPrize', /^vi/.test(LD.culture) ? p.name.toLocaleLowerCase('vi') : p.name);
+        $('#drawKicker').textContent = T('drawPrize', /^vi/.test(LD.culture) ? p.name.toLocaleLowerCase('vi') : p.name) + (p.nameSub != null ? ' '+ "("+p.nameSub+")" : "");
         // Có ảnh phần thưởng thì hiện ảnh, không thì hiện huy hiệu ghi số suất của giải
         if (p.imagePath) { img.src = p.imagePath; img.hidden = false; medal.hidden = true; }
         else { img.hidden = true; medal.hidden = false; $('#medalNum').textContent = p.quantity; }

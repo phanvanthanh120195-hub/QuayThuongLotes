@@ -3021,13 +3021,15 @@ body.light .card {
     opacity: .85;
 }
 
-.card-kicker.accent {
-    letter-spacing: .04em;
-    text-transform: none;
-    font-size: clamp(12px, .9vw, 17px);
-    color: var(--accent);
-    opacity: 1;
-}
+    .card-kicker.accent {
+        letter-spacing: .04em;
+        text-transform: none;
+        font-size: clamp(12px, .9vw, 17px);
+        color: var(--accent);
+        opacity: 1;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
 
 /* ---------- Thẻ trái: giải đang quay ---------- */
 .prize-card {
@@ -3298,7 +3300,7 @@ body.light .prize-name {
 /* ---------- Thanh công cụ (dưới, bên trái cạnh nút toàn màn hình) ---------- */
 .stage-main > .pill {
     grid-column: 1 / -1;
-    justify-self: start;
+    justify-self: center;
     margin: 0 0 0 52px;
 }
 
