@@ -313,10 +313,10 @@
     function sizeSlots() {
         var n = state.slotCount, len = state.ev ? state.ev.codeLength : 4;
         var side = document.body.classList.contains('pos-bottom') ? 0 : 0.27;
+        var classic = LD.layout === 'classic' && digitStyle() !== 'drum';
         // Chiều rộng cho hàng ô: tối đa 90% màn hình (Cổ điển + bảng kết quả ở dưới: 96%),
         // và không vượt khung chứa ô số của bố cục (vd. khung phải)
-        var wide = LD.layout === 'classic' && !side ? 0.96 : 0.9;
-        var availW = window.innerWidth * (wide - side), host = $('#slots') && $('#slots').parentElement;
+        var availW = window.innerWidth * ((classic && !side ? 0.96 : 0.9) - side), host = $('#slots') && $('#slots').parentElement;
         if (host) {
             var hs = getComputedStyle(host);
             availW = Math.min(availW, host.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight));
@@ -325,10 +325,12 @@
         var drum = digitStyle() === 'drum';                  // trống 3D: ô rộng hơn + khung vàng dày
         var extra = drum ? 1 : n === 1 ? 0 : 0.75;           // khung + khoảng cách giữa các dãy ô
         var per = drum ? 1.16 : 1.1, cap = n === 1 ? 180 : 150;
-        if (LD.layout === 'classic' && !drum) {              // Cổ điển: khoảng hở thu gọn trong classic.css → ô to hơn
-            per = 1.08;
+        if (classic) {
+            // Cổ điển (classic.css): ô hẹp 0,9 + khoảng cách 0,08 ô ≈ 0,98 mỗi ô; khung dãy + hở giữa cột ≈ 0,6 ô
+            per = 0.98;
             if (n > 1) extra = 0.6;
-            cap = n === 1 ? 200 : 170;
+            // 1 người: ô không quá to (trước 180); nhiều người (xếp 2 cột, 16 ô/hàng): cho phép cao tới 170
+            cap = n === 1 ? 140 : 170;
         }
         if (LD.layout === 'split') {                         // Hai khung: mỗi dãy có dải nền
             // Ô tự giãn ngang lấp đầy khung (split.css) → per chỉ giới hạn chiều cao: ô không cao hơn bề ngang của nó
@@ -363,12 +365,30 @@
             return bottom <= limit;
         }
         // Tìm cỡ ô LỚN NHẤT mà toàn bộ khu chính vẫn vừa màn hình (bảng kết quả có chiều cao cố định)
-        if (fits(hi)) return;
-        while (hi - lo > 1) {
-            var mid = (lo + hi) >> 1;
-            if (fits(mid)) lo = mid; else hi = mid;
+        var top = hi;
+        function best() {
+            var h = top, l = lo;
+            if (fits(h)) return h;
+            while (h - l > 1) {
+                var mid = (l + h) >> 1;
+                if (fits(mid)) l = mid; else h = mid;
+            }
+            fits(l);
+            return l;
         }
-        fits(lo);
+        // Cổ điển: ảnh giải to (classic.css) tranh chiều cao với ô số. Giải nhiều người (2 hàng ô) mà ô bị chiều cao
+        // ép nhỏ hơn hẳn cỡ bề ngang cho phép → thu nhỏ ảnh từng bước (tối thiểu 90px) cho tới khi ô đạt cỡ bề ngang.
+        var badge = classic && document.querySelector('.prize-badge');
+        if (badge) badge.style.removeProperty('--badge');
+        var b = best();
+        if (badge && b < top * 0.92) {
+            var size = badge.getBoundingClientRect().height;
+            while (b < top * 0.92 && size > 90) {
+                size = Math.max(90, Math.round(size * 0.85));
+                badge.style.setProperty('--badge', size + 'px');
+                b = best();
+            }
+        }
     }
 
     function buildSlots(n) {

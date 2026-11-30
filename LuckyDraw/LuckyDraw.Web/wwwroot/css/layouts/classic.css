@@ -18,6 +18,25 @@ body.layout-classic .slots:not(.drum) .slot {
     gap: calc(var(--box) * .08);         /* khoảng cách giữa các ô (gốc 0,1) */
 }
 
+/* Ô hơi hẹp ngang (0,9): 4 người xếp 2 cột = 16 ô/hàng → cùng bề ngang nhưng ô cao hơn, chữ số to hơn.
+   draw.js (sizeSlots, nhánh classic) tính theo đúng tỉ lệ này: 0,9 + khoảng cách 0,08 ≈ 0,98 */
+body.layout-classic .slots:not(.drum) .box {
+    width: calc(var(--box) * .9);
+}
+
+/* ---------- Ảnh giải to hơn (chỉ bố cục Cổ điển; Hai khung có cỡ riêng trong split.css) ----------
+   1080p ≈ 270px (gốc ≈ 164px). Màn thấp co lại; nếu thiếu chỗ, draw.js thu nhỏ ô số chứ không để tràn. */
+body.layout-classic .prize-badge {
+    --badge: clamp(80px, calc(42vh - 180px), 280px);
+}
+
+/* Hiện trọn ảnh theo đúng tỉ lệ (gốc cắt vuông – ảnh tivi, xe bị mất hai bên) */
+body.layout-classic .prize-img {
+    width: auto;
+    max-width: min(42vw, calc(var(--badge) * 1.9));
+    object-fit: contain;
+}
+
 body.layout-classic .slots:not(.drum) .slot.multi {
     padding: calc(var(--box) * .1);      /* lề trong dải nền mỗi người (gốc 0,14) */
 }
