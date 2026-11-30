@@ -795,13 +795,12 @@
         set('prizeNameZh', p && p.nameZh);
         set('prizeMeta', p ? T('prizeMeta', p.quantity, p.drawPerTurn) : '');
         set('prizeBarTxt', p ? T('prizeBarTxt', p.won, p.quantity) : '');
-        set('drawHead', p ? T('drawHead', name) : '');
+        set('drawHead', p ? T('drawHead', name + (p.nameZh != null ? "(" + p.nameZh + ")" : '')) : '');
         var bar = document.getElementById('prizeBar');
         if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
     }
 
     function renderPrize() {
-        debugger
         var p = cur(), idle = state.phase === 'idle';
         $('#prev').disabled = !idle || state.idx <= 0;
         $('#next').disabled = !idle || state.idx >= state.prizes.length - 1;

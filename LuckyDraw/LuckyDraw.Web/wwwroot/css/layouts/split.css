@@ -112,7 +112,7 @@ body.layout-split .split-draw-head {
 }
 
 body.layout-split .split-draw-head {
-    text-transform: none;
+    text-transform: uppercase;
     letter-spacing: .02em;
     font-size: clamp(13px, .95vw, 19px);
     color: #ffd86b;
