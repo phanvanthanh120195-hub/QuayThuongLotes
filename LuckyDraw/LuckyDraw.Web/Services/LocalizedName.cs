@@ -26,6 +26,18 @@ public static class LocalizedName
 
     public static string Get(IMultiLangName x) => Get(x.NameVi, x.NameZhTw, x.NameZhCn, x.NameEn);
 
+    /// <summary>
+    /// Dòng phụ tiếng Trung hiện dưới tên chính trên màn chiếu (tiêu đề sự kiện, tên giải): 繁體 → 简体.
+    /// Người xem đang chọn tiếng Trung (tên chính đã là tiếng Trung) hoặc chưa nhập → null (không hiện).
+    /// </summary>
+    public static string? Zh(string? zhTw, string? zhCn, CultureInfo? culture = null)
+    {
+        if ((culture ?? CultureInfo.CurrentUICulture).Name.StartsWith("zh")) return null;
+        return !string.IsNullOrWhiteSpace(zhTw) ? zhTw.Trim() : !string.IsNullOrWhiteSpace(zhCn) ? zhCn.Trim() : null;
+    }
+
+    public static string? Zh(IMultiLangName x) => Zh(x.NameZhTw, x.NameZhCn);
+
     /// <summary>Phần thưởng của giải theo ngôn ngữ người xem (cùng quy tắc dự phòng như tên); chưa nhập → null.</summary>
     public static string? Reward(Prize p)
     {

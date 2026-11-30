@@ -20,6 +20,31 @@
         <div class="col-xl-7">
             <div class="card-ld">
                 <div class="form-section">
+                    <h3>@L["Bố cục màn chiếu"]</h3>
+                    <p class="hint">@L["Cách sắp xếp tiêu đề, giải thưởng và ô quay số. Đổi bố cục thì màn chiếu đang mở tự tải lại trang."]</p>
+                    <div class="choice-grid layout-grid">
+                        @foreach (var l in LayoutRegistry.All)
+                        {
+                            <label class="choice">
+                                <input type="radio" name="Theme.Layout" value="@l.Key" checked="@(t.Layout == l.Key)" />
+                                <img class="layout-thumb" src="~/images/layouts/@(l.Key).svg" alt="" />
+                                <div class="t">@L[l.Label]</div>
+                                <div class="d">@L[l.Description]</div>
+                                @* Xem trước trên màn chiếu (tab mới) mà không lưu – chỉ Admin *@
+                                <a class="layout-preview" href="/?layout=@l.Key" target="_blank" rel="noopener">@L["Xem trước"] ↗</a>
+                            </label>
+                        }
+                    </div>
+                    @* Ô cấu hình riêng của từng bố cục: chỉ hiện khối của bố cục đang chọn *@
+                    @foreach (var l in LayoutRegistry.All)
+                    {
+                        <div data-show-when="Theme.Layout=@l.Key">
+                            <partial name="@($"~/Areas/Admin/Views/Theme/Layouts/{l.Key}.cshtml")" model="Model" />
+                        </div>
+                    }
+                </div>
+
+                <div class="form-section">
                     <h3>@L["Chủ đề có sẵn"]</h3>
                     <p class="hint">@L["Màu nền và màu nhấn mặc định của màn chiếu."]</p>
                     <div class="choice-grid">
@@ -219,12 +244,6 @@
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">@L["Vị trí bảng kết quả"]</label>
-                            <select class="form-select" name="Theme.ResultPanelPosition">
-                                @foreach (var x in ThemeOptions.ResultPositions) { <option value="@x.Key" selected="@(t.ResultPanelPosition == x.Key)">@L[x.Label]</option> }
-                            </select>
-                        </div>
-                        <div class="col-md-6">
                             <label class="form-label" for="fwSpeed">@L["Tốc độ bay của pháo hoa"] <span class="muted" data-out="fwspeed">@t.FireworksSpeed</span>%</label>
                             <input type="range" class="form-range" id="fwSpeed" min="30" max="200" step="10" name="Theme.FireworksSpeed" value="@t.FireworksSpeed"
                                    oninput="document.querySelector('[data-out=fwspeed]').textContent = this.value" list="fwSpeedMarks" />
@@ -252,16 +271,29 @@
             <div class="card-ld preview-sticky">
                 <div class="card-head"><h2>@Html.Icon("eye") @L["Xem trước"]</h2><span class="small-note">16:9</span></div>
                 <div class="card-body">
-                    <div class="stage-preview" id="stage">
+                    @* class layout-{key}: xem trước đổi theo bố cục đang chọn (CSS trong admin.css) *@
+                    <div class="stage-preview layout-@t.Layout@(t.Layouts.Split.ShowProgress ? "" : " no-progress")" id="stage"
+                         style="--pv-left:@(t.Layouts.Split.LeftWidth)%">
                         <div class="bg" id="stageBg" style="@(t.BackgroundPath != null ? $"background-image:url('{t.BackgroundPath}')" : "")"></div>
                         <div class="dim" id="stageDim"></div>
                         <img class="logo" id="stageLogo" src="@t.LogoPath" alt="" hidden="@(t.LogoPath is null)" />
                         <div class="title" id="stageTitle">@LocalizedName.Get(ev)</div>
-                        <div class="prize">@L["Giải nhất"]</div>
-                        <div class="boxes" id="stageBoxes">
-                            @for (var i = 0; i < 5; i++) { <span>@t.DigitBox.Placeholder</span> }
+                        <div class="pv-body">
+                            @* Khung trái của bố cục "Hai khung" (ẩn ở Cổ điển) *@
+                            <div class="pv-card pv-prize">
+                                <div class="pv-kicker">@L["Giải đang quay"]</div>
+                                <div class="pv-name">@L["Giải nhất"]</div>
+                                <div class="pv-img"><img src="~/images/award.png" alt="" /></div>
+                                <div class="pv-bar"><i></i></div>
+                            </div>
+                            <div class="pv-draw">
+                                <div class="prize">@L["Giải nhất"]</div>
+                                <div class="boxes" id="stageBoxes">
+                                    @for (var i = 0; i < 5; i++) { <span>@t.DigitBox.Placeholder</span> }
+                                </div>
+                                <button type="button" class="start" id="stageStart">@LocalizedName.Get(t.StartButton.Label)</button>
+                            </div>
                         </div>
-                        <button type="button" class="start" id="stageStart">@LocalizedName.Get(t.StartButton.Label)</button>
                     </div>
                     <p class="small-note mt-3 mb-0">@L["Bản xem trước gần đúng; màn chiếu thật sẽ có hiệu ứng động và bảng kết quả."]</p>
                 </div>
@@ -307,6 +339,11 @@
                 });
                 var style = form.querySelector('input[name="Theme.StartButton.Style"]:checked');
                 start.className = 'start s' + (style ? style.value : 2);
+                // Bố cục: đổi khung xem trước theo bố cục đang chọn + cấu hình riêng của bố cục
+                var lay = form.querySelector('input[name="Theme.Layout"]:checked');
+                var prog = document.getElementById('splitProgress');
+                stage.className = 'stage-preview layout-' + (lay ? lay.value : 'classic') + (prog && !prog.checked ? ' no-progress' : '');
+                stage.style.setProperty('--pv-left', (val('Theme.Layouts.Split.LeftWidth') || 36) + '%');
                 var cur = form.querySelector('input[name="Theme.Cursor"]:checked');
                 stage.style.cursor = cur ? cur.getAttribute('data-cursor') : '';
                 start.textContent = val('Theme.StartButton.Label.' + labelField) || val('Theme.StartButton.Label.Vi');

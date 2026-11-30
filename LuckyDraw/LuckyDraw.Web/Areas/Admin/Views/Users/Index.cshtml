@@ -21,20 +21,29 @@
                     <th>@L["Tên đăng nhập"]</th>
                     <th>@L["Tên hiển thị"]</th>
                     <th>@L["Vai trò"]</th>
-                    <th>@L["Trạng thái"]</th>
                     <th>@L["Đăng nhập gần nhất"]</th>
+                    <th>@L["Trạng thái"]</th>
                     <th></th>
                 </tr>
             </thead>
             <tbody>
             @foreach (var u in Model)
             {
-                <tr class="@(u.IsActive ? "" : "opacity-50")">
-                    <td class="mono fw-semibold">@u.UserName @if (u.UserId == currentId) { <span class="tag gold ms-1">@L["Bạn"]</span> }</td>
-                    <td>@u.DisplayName</td>
-                    <td><span class="tag @(u.Role == Roles.Admin ? "red" : "")">@u.Role</span></td>
-                    <td>@(u.IsActive ? L["Hoạt động"] : L["Đã khoá"])</td>
-                    <td class="small">@(u.LastLoginAt is null ? "—" : VnTime.Format(u.LastLoginAt))</td>
+                var dim = u.IsActive ? "" : "opacity-50";
+                <tr>
+                    <td class="mono fw-semibold @dim">@u.UserName @if (u.UserId == currentId) { <span class="tag gold ms-1">@L["Bạn"]</span> }</td>
+                    <td class="@dim">@u.DisplayName</td>
+                    <td class="@dim"><span class="tag @(u.Role == Roles.Admin ? "red" : "")">@u.Role</span></td>
+                    <td class="small @dim">@(u.LastLoginAt is null ? "—" : VnTime.Format(u.LastLoginAt))</td>
+                    <td>
+                        @* Công tắc bật/tắt trực tiếp: đổi là gửi form (data-autosubmit). Tài khoản của chính mình thì không khoá được. *@
+                        <form method="post" asp-action="ToggleActive" asp-route-id="@u.UserId" class="m-0">
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch" id="active-@u.UserId" name="active" value="true"
+                                       checked="@u.IsActive" disabled="@(u.UserId == currentId)" data-autosubmit />
+                            </div>
+                        </form>
+                    </td>
                     <td class="actions-cell">
                         <a class="btn btn-ghost btn-icon" asp-action="Password" asp-route-id="@u.UserId" title="@L["Đổi mật khẩu"]">@Html.Icon("key")</a>
                         <a class="btn btn-ghost btn-icon" asp-action="Edit" asp-route-id="@u.UserId" title="@L["Sửa"]">@Html.Icon("edit")</a>

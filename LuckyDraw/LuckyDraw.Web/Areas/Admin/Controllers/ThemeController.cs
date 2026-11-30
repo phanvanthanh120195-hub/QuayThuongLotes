@@ -119,7 +119,7 @@ public class ThemeController : AdminControllerBase
         await _events.UpdateThemeAsync(ev.EventId, SettingsJson.Write(t));
         if (old.BackgroundPath != t.BackgroundPath) _files.Delete(old.BackgroundPath);
         if (old.LogoPath != t.LogoPath) _files.Delete(old.LogoPath);
-        await Audit.LogAsync(AuditActions.ThemeUpdate, ev.EventId, "event", ev.EventId, new { t.ThemeKey, t.StageEffect });
+        await Audit.LogAsync(AuditActions.ThemeUpdate, ev.EventId, "event", ev.EventId, new { t.Layout, t.ThemeKey, t.StageEffect });
         await Realtime.ConfigChanged(ev.EventId);
         Success(L["Đã lưu giao diện."]);
         return RedirectToAction(nameof(Index));
@@ -139,6 +139,17 @@ public class ThemeController : AdminControllerBase
         var d = new ThemeSettings();
         return new ThemeSettings
         {
+            Layout = LayoutRegistry.Resolve(t.Layout),
+            Layouts = new LayoutOptions
+            {
+                // Cấu hình riêng từng bố cục – kẹp giá trị ở đây khi bố cục có tuỳ chọn
+                Classic = new ClassicLayoutSettings(),
+                Split = new SplitLayoutSettings
+                {
+                    LeftWidth = Math.Clamp(t.Layouts?.Split?.LeftWidth ?? 36, 25, 50),
+                    ShowProgress = t.Layouts?.Split?.ShowProgress ?? true
+                }
+            },
             ThemeKey = Pick(t.ThemeKey, ThemeOptions.Presets.Select(p => p.Key), d.ThemeKey),
             BackgroundBlur = Math.Clamp(t.BackgroundBlur, 0, 20),
             BackgroundDim = Math.Clamp(t.BackgroundDim, 0, 80),

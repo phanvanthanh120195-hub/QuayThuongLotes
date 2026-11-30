@@ -78,7 +78,7 @@ public abstract class MultiLangForm
     public string? NameEn { get; set; }
 }
 
-public class EventFormModel : MultiLangForm
+public class EventFormModel : MultiLangForm, IValidatableObject
 {
     public int EventId { get; set; }
 
@@ -90,6 +90,59 @@ public class EventFormModel : MultiLangForm
 
     public bool IsActive { get; set; }
     public bool HasResults { get; set; }
+
+    /// <summary>Bật tỉ lệ trúng theo thâm niên (false = mọi người cơ hội như nhau).</summary>
+    public bool WeightEnabled { get; set; }
+
+    /// <summary>Các mức thâm niên. Dòng để trống cả 2 ô thì bỏ qua.</summary>
+    public List<SeniorityTierInput> Tiers { get; set; } = new();
+
+    public class SeniorityTierInput
+    {
+        public int? FromMonths { get; set; }
+        public int? Percent { get; set; }
+    }
+
+    /// <summary>Các dòng đã nhập (bỏ dòng trống), sắp theo mốc tháng.</summary>
+    public List<SeniorityTier> CleanTiers() => Tiers
+        .Where(t => t.FromMonths.HasValue || t.Percent.HasValue)
+        .Select(t => new SeniorityTier { FromMonths = t.FromMonths ?? -1, Percent = t.Percent ?? -1 })
+        .OrderBy(t => t.FromMonths)
+        .ToList();
+
+    /// <summary>Đang tắt thì vẫn giữ các dòng hợp lệ để lần sau bật lại không phải nhập lại.</summary>
+    public DrawWeightSettings ToDrawWeight() => new()
+    {
+        Enabled = WeightEnabled,
+        Tiers = CleanTiers().Where(t => t.FromMonths >= 0 && t.Percent >= 0).ToList()
+    };
+
+    public void SetDrawWeight(DrawWeightSettings w)
+    {
+        WeightEnabled = w.Enabled;
+        Tiers = (w.Tiers.Count > 0 ? w.Tiers : DrawWeightSettings.Sample())
+            .Select(t => new SeniorityTierInput { FromMonths = t.FromMonths, Percent = t.Percent }).ToList();
+    }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (!WeightEnabled) yield break;
+        var L = validationContext.GetService(typeof(IStringLocalizer<SharedResource>)) as IStringLocalizer<SharedResource>;
+        string T(string s) => L?[s] ?? s;
+
+        var tiers = CleanTiers();
+        if (tiers.Count == 0)
+            yield return new ValidationResult(T("Nhập ít nhất 1 mức thâm niên."), new[] { nameof(Tiers) });
+        else if (tiers.Any(t => t.FromMonths < 0 || t.FromMonths > 600 || t.Percent < 0 || t.Percent > 100))
+            yield return new ValidationResult(T("Mỗi dòng phải có số tháng (0–600) và % (0–100)."), new[] { nameof(Tiers) });
+        else if (tiers[0].FromMonths != 0)
+            yield return new ValidationResult(T("Mức đầu tiên phải bắt đầu từ 0 tháng."), new[] { nameof(Tiers) });
+        else if (tiers.Select(t => t.FromMonths).Distinct().Count() != tiers.Count)
+            yield return new ValidationResult(T("Các mốc tháng không được trùng nhau."), new[] { nameof(Tiers) });
+        else if (tiers.Sum(t => t.Percent) != 100)
+            yield return new ValidationResult(T("Tổng % các mức phải bằng 100% (đang là {0}%).").Replace("{0}", tiers.Sum(t => t.Percent).ToString()),
+                new[] { nameof(Tiers) });
+    }
 
     public static EventFormModel From(Event e) => new()
     {

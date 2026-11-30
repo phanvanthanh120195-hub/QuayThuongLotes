@@ -1,0 +1,21 @@
+@model ThemeFormModel
+@{
+    var s = Model.Theme.Layouts.Split;
+}
+@* Ô cấu hình riêng của bố cục "Hai khung" (Theme.Layouts.Split.*) *@
+<div class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label" for="splitLeft">@L["Độ rộng khung trái"] <span class="muted" data-out="splitleft">@s.LeftWidth</span>%</label>
+        <input type="range" class="form-range" id="splitLeft" min="25" max="50" step="1" name="Theme.Layouts.Split.LeftWidth" value="@s.LeftWidth"
+               oninput="document.querySelector('[data-out=splitleft]').textContent = this.value" />
+        <div class="form-text">@L["Khung trái chứa tên và ảnh giải; phần còn lại là khung quay số."]</div>
+    </div>
+    <div class="col-md-6 d-flex align-items-center">
+        <div class="form-check form-switch">
+            @* checkbox trước, hidden "false" sau: model binding lấy giá trị đầu tiên (bỏ tick → chỉ còn "false") *@
+            <input class="form-check-input" type="checkbox" role="switch" id="splitProgress" name="Theme.Layouts.Split.ShowProgress" value="true" checked="@s.ShowProgress" />
+            <input type="hidden" name="Theme.Layouts.Split.ShowProgress" value="false" />
+            <label class="form-check-label" for="splitProgress">@L["Hiện thanh “Đã trao x / y suất”"]</label>
+        </div>
+    </div>
+</div>

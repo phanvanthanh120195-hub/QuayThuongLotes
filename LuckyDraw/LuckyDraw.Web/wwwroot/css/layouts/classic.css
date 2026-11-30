@@ -1,0 +1,9 @@
+/* =====================================================================
+   Bố cục "Cổ điển" (body.layout-classic) – Views/Home/Layouts/classic.cshtml
+   Tiêu đề → tên giải → ảnh giải → ô quay số → nút, xếp dọc giữa màn hình.
+
+   stage.css giữ phần CHUNG cho mọi bố cục và cũng là kiểu mặc định của bố cục Cổ điển
+   (tiêu đề bảng hiệu, tên giải, ảnh giải, ô quay số, nút…), nên file này hiện chưa cần quy tắc nào.
+   Bố cục khác (css/layouts/{key}.css) chỉ ghi đè phần khác biệt, mọi quy tắc bắt đầu bằng body.layout-{key}.
+   Chỉnh riêng cho Cổ điển mà không ảnh hưởng bố cục khác: viết ở đây với tiền tố body.layout-classic.
+   ===================================================================== */

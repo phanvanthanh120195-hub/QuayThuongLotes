@@ -772,6 +772,28 @@ a:hover {
     border-color: #cfd2dc;
 }
 
+/* Admin › Giao diện › Bố cục màn chiếu: thẻ chọn có hình thu nhỏ (wwwroot/images/layouts/{key}.svg) */
+.layout-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    margin-bottom: 12px;
+}
+
+.layout-preview {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.layout-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #f1f2f6;
+}
+
 .choice input {
     position: absolute;
     opacity: 0;
@@ -1217,6 +1239,115 @@ a:hover {
     border-right: 4px solid #c8902c;
     border-radius: 4px !important;
     box-shadow: 0 0 0 2px #5a3608, 0 6px 14px rgba(0, 0, 0, .4);
+}
+
+/* ---------- Xem trước theo bố cục ----------
+   Cổ điển: .pv-body/.pv-draw "trong suốt" (display: contents) → giữ nguyên sắp xếp cũ.
+   Hai khung: khung trái (tên + ảnh giải) | khung phải (ô số + nút), độ rộng trái = --pv-left. */
+.stage-preview .pv-body,
+.stage-preview .pv-draw {
+    display: contents;
+}
+
+.stage-preview .pv-prize {
+    display: none;
+}
+
+.stage-preview.layout-split {
+    justify-content: flex-start;
+    gap: 4%;
+    padding: 4% 0 5%;
+}
+
+.stage-preview.layout-split .pv-body {
+    flex: 1;
+    min-height: 0;
+    width: 90%;
+    display: grid;
+    grid-template-columns: var(--pv-left, 36%) minmax(0, 1fr);
+    gap: 2.5%;
+}
+
+.stage-preview.layout-split .pv-card,
+.stage-preview.layout-split .pv-draw {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 3% 3.5%;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(70, 4, 14, .62), rgba(30, 0, 6, .7));
+    border: 1px solid rgba(255, 216, 107, .25);
+    overflow: hidden;
+}
+
+.stage-preview.layout-split .pv-kicker {
+    align-self: flex-start;
+    font-size: clamp(6px, .55vw, 9px);
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255, 226, 166, .8);
+}
+
+.stage-preview.layout-split .pv-name {
+    margin-top: 3%;
+    font-size: clamp(10px, 1.1vw, 15px);
+    font-weight: 800;
+}
+
+.stage-preview.layout-split .pv-img {
+    flex: 1;
+    min-height: 0;
+    margin: 5% 0;
+    padding: 5%;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stage-preview.layout-split .pv-img img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.stage-preview.layout-split .pv-bar {
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .12);
+    overflow: hidden;
+}
+
+.stage-preview.layout-split .pv-bar i {
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, #ffd86b, #ff9a3c);
+}
+
+.stage-preview.layout-split.no-progress .pv-bar {
+    display: none;
+}
+
+.stage-preview.layout-split .pv-prize {
+    display: flex;
+}
+
+.stage-preview.layout-split .pv-draw {
+    align-items: center;
+    justify-content: center;
+    gap: 14%;
+}
+
+.stage-preview.layout-split .pv-draw .prize {
+    display: none;
+}
+
+.stage-preview.layout-split .boxes {
+    width: 92%;
 }
 
 .digit-sample {

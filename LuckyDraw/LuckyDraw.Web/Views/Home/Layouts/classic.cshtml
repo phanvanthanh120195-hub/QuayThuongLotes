@@ -1,0 +1,9 @@
+@model Event
+@* Bố cục "Cổ điển": tiêu đề → tên giải → ảnh giải → ô quay số → nút, xếp dọc giữa màn hình.
+   Khung .stage-main cũng là vùng draw.js co cỡ ô số cho vừa (sizeSlots). CSS: stage.css + css/layouts/classic.css *@
+<main class="stage-main">
+    <partial name="~/Views/Home/Parts/_Title.cshtml" model="Model" />
+    <partial name="~/Views/Home/Parts/_PrizeNav.cshtml" />
+    <partial name="~/Views/Home/Parts/_PrizeBadge.cshtml" />
+    <partial name="~/Views/Home/Parts/_Draw.cshtml" />
+</main>

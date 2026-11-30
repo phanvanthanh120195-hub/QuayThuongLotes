@@ -207,15 +207,21 @@
         if (window.BgScene) BgScene.apply(t.backgroundPath ? null : p.bg);
         var logo = $('#logo');
         if (t.logoPath) { logo.src = t.logoPath; logo.hidden = false; } else { logo.hidden = true; }
+        // Màn chiếu không còn bảng danh sách trúng giải → luôn bố cục 1 cột (cài đặt vị trí bảng không còn tác dụng)
         body.classList.remove('pos-bottom', 'pos-left', 'pos-right');
-        body.classList.add('pos-' + (t.resultPanelPosition || 'bottom'));
+        body.classList.add('pos-bottom');
         applyCursor(t.cursor, t.cursorSize);
         if (window.CursorFx) CursorFx.setButtonSparkler(!t.startButton || t.startButton.sparkler !== false);
         $('#btnStart').classList.remove('s1', 's2', 's3', 's4', 's5', 's6');
         $('#btnStart').classList.add('s' + ((t.startButton && t.startButton.style) || 2));
         $('#eventTitle').textContent = ev.name;
         $('#eventTitle').setAttribute('data-text', ev.name);   // lớp mặt chữ vàng của tiêu đề 3D (::after)
-        body.classList.toggle('no-title-banner', t.titleBanner === false);   // bảng hiệu đỏ viền vàng sau tiêu đề
+        $('#eventTitleZh').textContent = ev.nameZh || '';       // dòng phụ tiếng Trung (trống = ẩn)
+        body.classList.toggle('no-title-banner', t.titleBanner === false);
+        // Cấu hình riêng bố cục Hai khung (Admin › Giao diện › Bố cục)
+        var sp = (t.layouts && t.layouts.split) || {};
+        root.setProperty('--split-left', Math.min(50, Math.max(25, sp.leftWidth || 36)) + '%');
+        body.classList.toggle('split-no-progress', sp.showProgress === false);   // bảng hiệu đỏ viền vàng sau tiêu đề
         document.title = ev.name + ' · LuckyDraw';
         StageFx.setSpeed(t.fireworksSpeed || 100);
         StageFx.setAmbient(t.stageEffect);
@@ -227,6 +233,9 @@
     function loadAll() {
         return api('/api/view/event').then(function (ev) {
             if (state.ev && state.ev.eventId !== ev.eventId) { location.reload(); return; }
+            // Admin đổi bố cục màn chiếu → khung HTML khác hẳn (Views/Home/Layouts/{key}) → tải lại trang
+            // (đang xem trước bằng /?layout=… thì giữ nguyên bố cục xem trước)
+            if (!LD.layoutPreview && ((ev.theme && ev.theme.layout) || 'classic') !== (LD.layout || 'classic')) { location.reload(); return; }
             state.ev = ev;
             applyTheme();
             Sound.configure(ev.sound);
@@ -277,19 +286,48 @@
         return s === 'gold' || s === 'drum' ? s : 'glass';
     }
 
+    // Số dãy ô trên mỗi hàng: 2–4 người → 2 cột (4 người = 2 hàng × 2), nhiều hơn thì gần vuông
+    function slotCols(n) {
+        if (n <= 1) return 1;
+        if (LD.layout === 'split') return n <= 4 ? 1 : 2;      // Hai khung: khung phải hẹp → xếp hàng dọc
+        if (n <= 4) return 2;
+        return Math.min(n, Math.round(Math.sqrt(n * 1.8)));
+    }
+
     function sizeSlots() {
         var n = state.slotCount, len = state.ev ? state.ev.codeLength : 4;
         var side = document.body.classList.contains('pos-bottom') ? 0 : 0.27;
-        var availW = window.innerWidth * (0.86 - side);
-        var cols = n === 1 ? 1 : Math.min(n, Math.max(1, Math.round(Math.sqrt(n * 1.8))));
+        // Chiều rộng cho hàng ô: tối đa 90% màn hình, và không vượt khung chứa ô số của bố cục (vd. khung phải)
+        var availW = window.innerWidth * (0.9 - side), host = $('#slots') && $('#slots').parentElement;
+        if (host) {
+            var hs = getComputedStyle(host);
+            availW = Math.min(availW, host.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight));
+        }
+        var cols = slotCols(n);
         var drum = digitStyle() === 'drum';                  // trống 3D: ô rộng hơn + khung vàng dày
         var extra = drum ? 1 : n === 1 ? 0 : 0.75;           // khung + khoảng cách giữa các dãy ô
         var wBox = availW / (cols * (len * (drum ? 1.16 : 1.1) + extra));
-        var hi = Math.floor(Math.max(22, Math.min(wBox, n === 1 ? 180 : 110))), lo = 22;
-        var rootStyle = document.documentElement.style, main = document.querySelector('.stage-main');
+        var hi = Math.floor(Math.max(22, Math.min(wBox, n === 1 ? 180 : 150))), lo = 22;
+        // Vùng phải vừa màn hình: bố cục đánh dấu bằng data-fit-root, mặc định là .stage-main
+        var rootStyle = document.documentElement.style,
+            main = document.querySelector('[data-fit-root]') || document.querySelector('.stage-main');
+        var pill = document.querySelector('.pill');
+        // Mép trên thanh công cụ → CSS bố cục dừng khung trên thanh này (vd. Hai khung)
+        if (pill && pill.offsetHeight) rootStyle.setProperty('--pill-top', pill.getBoundingClientRect().top + 'px');
         function fits(b) {
             rootStyle.setProperty('--box', b + 'px');
-            return !main || main.scrollHeight <= main.clientHeight + 1;
+            if (!main) return true;
+            if (main.scrollHeight > main.clientHeight + 1) return false;
+            // Thanh công cụ .pill cố định ở đáy (nằm ngoài luồng) → nội dung không được lấn xuống dưới mép trên của nó
+            // (cửa sổ chưa toàn màn hình thì chiều cao ít, dễ bị đè)
+            if (!pill || !pill.offsetHeight) return true;
+            var limit = pill.getBoundingClientRect().top - 6, bottom = 0;
+            for (var c = main.firstElementChild; c; c = c.nextElementSibling) {
+                // bỏ qua phần tử ẩn (vd. dòng cảnh báo #warn chỉ giữ chỗ) – khi nó hiện, renderAll gọi lại sizeSlots
+                if (c === pill || !c.offsetHeight || getComputedStyle(c).visibility === 'hidden') continue;
+                bottom = Math.max(bottom, c.getBoundingClientRect().bottom);
+            }
+            return bottom <= limit;
         }
         // Tìm cỡ ô LỚN NHẤT mà toàn bộ khu chính vẫn vừa màn hình (bảng kết quả có chiều cao cố định)
         if (fits(hi)) return;
@@ -308,7 +346,10 @@
         wrap.innerHTML = '';
         state.drum = digitStyle() === 'drum';
         wrap.className = 'slots ' + digitStyle();
+        var cols = slotCols(n), row = null;
         for (var s = 0; s < n; s++) {
+            // Mỗi hàng 1 .slot-row (cố định số cột, hàng thiếu vẫn căn giữa)
+            if (s % cols === 0) row = wrap.appendChild(el('div', 'slot-row'));
             var slot = el('div', 'slot' + (n > 1 ? ' multi' : ''));
             for (var i = 0; i < len; i++) {
                 var b = el('div', 'box');
@@ -324,7 +365,7 @@
                 b.appendChild(r);
                 slot.appendChild(b);
             }
-            wrap.appendChild(slot);
+            row.appendChild(slot);
         }
         sizeSlots();
     }
@@ -692,6 +733,20 @@
         if (state.ev) sizeSlots();   // bảng kết quả đổi chiều cao → tính lại cỡ ô cho vừa màn hình
     }
 
+    // Chi tiết tuỳ chọn của bố cục (Hai khung…): phần tử nào không có trong bố cục thì bỏ qua
+    function renderLayoutExtras(p) {
+        function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text || ''; }
+        var name = p ? p.name : '';
+        if (name && (LD.culture || '').indexOf('vi') === 0) name = name.charAt(0).toLowerCase() + name.slice(1);   // "Quay giải đặc biệt"
+        set('prizeKicker', p ? T('nowDrawing') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
+        set('prizeNameZh', p && p.nameZh);
+        set('prizeMeta', p ? T('prizeMeta', p.quantity, p.drawPerTurn) : '');
+        set('prizeBarTxt', p ? T('prizeBarTxt', p.won, p.quantity) : '');
+        set('drawHead', p ? T('drawHead', name) : '');
+        var bar = document.getElementById('prizeBar');
+        if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
+    }
+
     function renderPrize() {
         debugger
         var p = cur(), idle = state.phase === 'idle';
@@ -700,6 +755,8 @@
         var img = $('#prizeImg'), medal = $('#medal');
         if (!p) {
             $('#prizeName').textContent = T('noPrizes');
+            $('#prizeReward').textContent = '';
+            renderLayoutExtras(null);
             img.hidden = true;
             medal.hidden = true;
             $('#progressTxt').textContent = '';
@@ -707,6 +764,8 @@
             return;
         }
         $('#prizeName').textContent = p.name;
+        $('#prizeReward').textContent = p.reward || '';         // phần thưởng thật (vd. Xe máy Wave)
+        renderLayoutExtras(p);
         // Có ảnh phần thưởng thì hiện ảnh, không thì hiện huy hiệu ghi số suất của giải
         if (p.imagePath) { img.src = p.imagePath; img.hidden = false; medal.hidden = true; }
         else { img.hidden = true; medal.hidden = false; $('#medalNum').textContent = p.quantity; }
@@ -787,6 +846,7 @@
     // Bảng "Danh sách trúng giải": mỗi giải 1 tab, STT theo thứ tự trúng (người trúng đầu tiên là 1)
     function renderResults() {
         var tabs = $('#resultTabs'), body = $('#resultsBody');
+        if (!tabs || !body) return;          // màn chiếu không còn bảng danh sách trúng giải (xem Kết quả tổng / Kết quả vừa quay)
         tabs.innerHTML = '';
         state.prizes.forEach(function (p) {
             var t = el('button', 'tab' + (p.prizeId === state.viewPrizeId ? ' active' : ''), p.name);
@@ -874,8 +934,13 @@
                 wrap.appendChild(el('span', 'dm-medal', String(p.quantity)));
             }
             var txt = el('div', 'dm-prize-text');
-            txt.appendChild(el('b', null, p.name));
-            if (p.reward) txt.appendChild(el('span', 'dm-reward', p.reward));   // vd. "20 triệu tiền mặt"
+            // Kèm tiếng Trung trong ngoặc: "Giải nhất (一等獎)" – người xem đang chọn tiếng Trung thì server trả null
+            var nm = txt.appendChild(el('b', null, p.name));
+            if (p.nameZh) nm.appendChild(el('span', 'dm-zh', ' (' + p.nameZh + ')'));
+            if (p.reward) {                                                     // vd. "20 triệu tiền mặt"
+                var rw = txt.appendChild(el('span', 'dm-reward', p.reward));
+                if (p.rewardZh) rw.appendChild(el('span', 'dm-zh', ' (' + p.rewardZh + ')'));
+            }
             wrap.appendChild(txt);
             name.appendChild(wrap);
             tr.appendChild(name);

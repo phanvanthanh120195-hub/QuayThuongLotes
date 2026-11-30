@@ -16,7 +16,9 @@ public record EventViewDto(
     ThemePresetDto Preset,
     SoundViewDto Sound,
     bool CanDraw,
-    string? UserName);
+    string? UserName,
+    // Dòng phụ tiếng Trung dưới tiêu đề (null = không hiện, xem LocalizedName.Zh)
+    string? NameZh);
 
 public record ThemePresetDto(string Bg, string Accent, bool Light);
 
@@ -48,7 +50,10 @@ public record PrizeViewDto(
     int? MinSeniorityMonths,
     int? MaxSeniorityMonths,
     // Phần thưởng theo ngôn ngữ người xem (vd. "20 triệu tiền mặt"); null = chưa nhập
-    string? Reward);
+    string? Reward,
+    // Tên giải / phần thưởng tiếng Trung, hiện trong ngoặc ở popup "Thông tin giải thưởng" (null = không hiện)
+    string? NameZh,
+    string? RewardZh);
 
 public record ResultViewDto(
     long ResultId,
