@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using LuckyDraw.Web.Data;
 using LuckyDraw.Web.Data.Repositories;
 using LuckyDraw.Web.Models.Entities;
-using LuckyDraw.Web.Models.Settings;
 
 namespace LuckyDraw.Web.Services;
 
@@ -106,17 +105,21 @@ public class DrawService
             take = Math.Min(prize.DrawPerTurn, remaining);
             var pool = await _draws.GetPoolAsync(conn, tx, prize);
 
-            // Tỉ lệ theo thâm niên: chia pool thành nhóm; nhóm 0% không được quay nên không tính vào pool
-            var weights = SettingsJson.Read<DrawWeightSettings>(prize.DrawJson);
-            var groups = weights.IsActive ? GroupBySeniority(pool, weights.Tiers, prize.EventDate) : null;
-            poolSize = groups?.Where(g => g.Percent > 0).Sum(g => g.Members.Count) ?? pool.Count;
+            // Tỉ lệ theo participant.percent: 100 = trúng luôn, 0 = loại, còn lại chia nhóm theo số %
+            var forced = pool.Where(m => m.Percent >= 100).ToList();
+            var normal = pool.Where(m => m.Percent is null or (> 0 and < 100)).ToList();
+            var groups = GroupByPercent(normal);
+            poolSize = forced.Count + normal.Count;
             if (poolSize < take)
             {
                 await tx.RollbackAsync();
                 return new(DrawStatus.NotEnoughPeople, Guid.Empty, Array.Empty<DrawResultRow>(), prize.Quantity, active, poolSize, take);
             }
 
-            var chosen = groups is null ? PickRandom(pool, take) : PickByGroupPercent(groups, take);
+            // Người 100% lấy trước (nhiều hơn số suất thì chọn ngẫu nhiên, người còn lại chờ lượt sau), thiếu mới rút theo nhóm
+            var chosen = PickRandom(forced, Math.Min(take, forced.Count));
+            var forcedCodes = chosen.Select(c => c.EmployeeCode).ToList();
+            chosen.AddRange(PickByGroupPercent(groups, take - chosen.Count));
             await _draws.InsertResultsAsync(conn, tx, prize, chosen.Select(c => c.ParticipantId).ToList(), batchId, _audit.CurrentUser);
             await _auditRepo.InsertAsync(_audit.Build(AuditActions.Draw, prize.EventId, "prize", prizeId, new
             {
@@ -124,7 +127,10 @@ public class DrawService
                 codes = chosen.Select(c => c.EmployeeCode),
                 pool = poolSize,
                 // Ghi lại tỉ lệ đã dùng để đối soát (chỉ Admin xem được nhật ký)
-                weights = groups?.Select(g => new { from = g.FromMonths, percent = g.Percent, people = g.Members.Count })
+                weights = groups.Select(g => new { percent = g.Percent, people = g.Members.Count }),
+                noPercent = normal.Count(m => m.Percent is null),
+                forced = forcedCodes,
+                excluded = pool.Where(m => m.Percent <= 0).Select(m => m.EmployeeCode)
             }), conn, tx);
             await tx.CommitAsync();
             wonAfter = active + take;
@@ -135,24 +141,19 @@ public class DrawService
         return new(DrawStatus.Ok, batchId, winners, prize.Quantity, wonAfter, poolSize, take);
     }
 
-    public sealed record SeniorityGroup(int FromMonths, int Percent, List<PoolMember> Members);
+    public sealed record PercentGroup(int Percent, List<PoolMember> Members);
 
     /// <summary>
-    /// Xếp mỗi người vào nhóm thâm niên cao nhất mà họ đủ: join_date ≤ ngày sự kiện − FromMonths tháng
-    /// (cùng cách tính với điều kiện thâm niên của giải trong SQL).
+    /// Người có cùng số % là một nhóm, cả nhóm chia nhau số % đó (300 người ghi 50 thì cả 300 người có 50%).
+    /// Người chưa điền % vào nhóm có % thấp nhất; nếu không ai có % thì tất cả là một nhóm (cơ hội như nhau).
     /// </summary>
-    public static List<SeniorityGroup> GroupBySeniority(IReadOnlyList<PoolMember> pool, IReadOnlyList<SeniorityTier> tiers, DateTime eventDate)
+    public static List<PercentGroup> GroupByPercent(IReadOnlyList<PoolMember> pool)
     {
-        var groups = tiers.OrderBy(t => t.FromMonths)
-            .Select(t => new SeniorityGroup(t.FromMonths, Math.Max(0, t.Percent), new List<PoolMember>()))
+        var lowest = pool.Min(m => m.Percent) ?? 1;
+        return pool.GroupBy(m => m.Percent ?? lowest)
+            .OrderBy(g => g.Key)
+            .Select(g => new PercentGroup(g.Key, g.ToList()))
             .ToList();
-        foreach (var m in pool)
-        {
-            // Mốc đầu luôn là 0 (form bắt buộc) – nếu dữ liệu cũ thiếu thì người chưa đủ mốc nào vào nhóm đầu
-            var g = groups.FindLast(g => m.JoinDate.Date <= eventDate.Date.AddMonths(-g.FromMonths)) ?? groups[0];
-            g.Members.Add(m);
-        }
-        return groups;
     }
 
     /// <summary>
@@ -160,7 +161,7 @@ public class DrawService
     /// thì % của nó chia lại theo tỉ lệ cho các nhóm còn lại), rồi chọn ngẫu nhiên đều 1 người trong nhóm đó.
     /// Gọi khi tổng số người ở các nhóm % &gt; 0 đã ≥ k.
     /// </summary>
-    public static List<PoolMember> PickByGroupPercent(IReadOnlyList<SeniorityGroup> groups, int k)
+    public static List<PoolMember> PickByGroupPercent(IReadOnlyList<PercentGroup> groups, int k)
     {
         var left = groups.Where(g => g.Percent > 0 && g.Members.Count > 0)
             .Select(g => (g.Percent, Members: g.Members.ToList()))

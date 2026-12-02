@@ -153,17 +153,13 @@ public static class BuiltInSounds
     public static IEnumerable<SoundTrack> WithLibrary(IEnumerable<SoundTrack> tracks) => tracks.Concat(All);
 }
 
-/// <summary>
-/// Tỉ lệ trúng theo thâm niên – lưu ở cột event.draw_json, CHỈ server đọc khi quay (không gửi xuống màn chiếu).
-/// Mỗi lần rút 1 người: chọn nhóm theo % (tính lại trên các nhóm còn người), rồi chọn ngẫu nhiên đều trong nhóm.
-/// </summary>
-public class DrawWeightSettings
+/// <summary>Một nhóm thâm niên trong bảng "Tỉ lệ trúng theo thâm niên" (Admin › Sự kiện › Sửa).</summary>
+public class SeniorityTier
 {
-    public bool Enabled { get; set; }
-    /// <summary>Sắp theo FromMonths tăng dần, mốc đầu = 0. Nhóm i: FromMonths[i] ≤ thâm niên &lt; FromMonths[i+1].</summary>
-    public List<SeniorityTier> Tiers { get; set; } = new();
-
-    public bool IsActive => Enabled && Tiers.Count > 0;
+    /// <summary>Thâm niên từ bao nhiêu tháng (tính đến ngày diễn ra sự kiện).</summary>
+    public int FromMonths { get; set; }
+    /// <summary>Phần cơ hội của cả nhóm (%), ghi vào participant.percent của từng người trong nhóm.</summary>
+    public int Percent { get; set; }
 
     /// <summary>Mặc định gợi ý khi chưa cấu hình.</summary>
     public static List<SeniorityTier> Sample() => new()
@@ -172,14 +168,6 @@ public class DrawWeightSettings
         new() { FromMonths = 6, Percent = 30 },
         new() { FromMonths = 12, Percent = 50 }
     };
-}
-
-public class SeniorityTier
-{
-    /// <summary>Thâm niên từ bao nhiêu tháng (tính đến ngày diễn ra sự kiện).</summary>
-    public int FromMonths { get; set; }
-    /// <summary>Phần cơ hội của cả nhóm (%). 0 = nhóm này không bao giờ trúng.</summary>
-    public int Percent { get; set; }
 }
 
 public static class SettingsJson

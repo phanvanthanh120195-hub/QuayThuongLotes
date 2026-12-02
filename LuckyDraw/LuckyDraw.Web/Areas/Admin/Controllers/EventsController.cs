@@ -11,7 +11,13 @@ namespace LuckyDraw.Web.Areas.Admin.Controllers;
 public class EventsController : AdminControllerBase
 {
     private readonly EventRepository _events;
-    public EventsController(EventRepository events) => _events = events;
+    private readonly ParticipantRepository _participants;
+
+    public EventsController(EventRepository events, ParticipantRepository participants)
+    {
+        _events = events;
+        _participants = participants;
+    }
 
     public async Task<IActionResult> Index()
     {
@@ -22,9 +28,7 @@ public class EventsController : AdminControllerBase
     [HttpGet]
     public IActionResult Create()
     {
-        var model = new EventFormModel { EventDate = DateTime.Today.AddDays(14) };
-        model.SetDrawWeight(new DrawWeightSettings());
-        return View("Form", model);
+        return View("Form", new EventFormModel { EventDate = DateTime.Today.AddDays(14) });
     }
 
     [HttpPost]
@@ -44,9 +48,7 @@ public class EventsController : AdminControllerBase
             SoundJson = SettingsJson.Write(new SoundSettings())
         };
         var id = await _events.InsertAsync(ev);
-        var weight = model.ToDrawWeight();
-        await _events.UpdateDrawJsonAsync(id, SettingsJson.Write(weight));
-        await Audit.LogAsync(AuditActions.EventCreate, id, "event", id, new { ev.NameVi, ev.EventDate, drawWeight = weight });
+        await Audit.LogAsync(AuditActions.EventCreate, id, "event", id, new { ev.NameVi, ev.EventDate });
         EventContext.Set(id);
         Success(L["Đã tạo sự kiện. Tiếp theo: thêm giải thưởng và người tham dự."]);
         return RedirectToAction("Index", "Dashboard");
@@ -59,7 +61,7 @@ public class EventsController : AdminControllerBase
         if (ev is null) return NotFound();
         var model = EventFormModel.From(ev);
         model.HasResults = await _events.CountResultsAsync(id) > 0;
-        model.SetDrawWeight(SettingsJson.Read<DrawWeightSettings>(await _events.GetDrawJsonAsync(id)));
+        model.SetTiers(PercentTiers.Infer(await _participants.ListPercentsAsync(id), ev.EventDate));
         return View("Form", model);
     }
 
@@ -82,9 +84,8 @@ public class EventsController : AdminControllerBase
         current.EventDate = model.EventDate!.Value.Date;
         current.Location = Clean(model.Location);
         await _events.UpdateAsync(current);
-        var weight = model.ToDrawWeight();
-        await _events.UpdateDrawJsonAsync(id, SettingsJson.Write(weight));
-        await Audit.LogAsync(AuditActions.EventUpdate, id, "event", id, new { current.NameVi, current.EventDate, drawWeight = weight });
+        var tiers = await SaveTiersAsync(id, model);
+        await Audit.LogAsync(AuditActions.EventUpdate, id, "event", id, new { current.NameVi, current.EventDate, tiers });
         await Realtime.ConfigChanged(id);
         Success(L["Đã lưu sự kiện."]);
         return RedirectToAction(nameof(Index));
@@ -149,6 +150,35 @@ public class EventsController : AdminControllerBase
         await Audit.LogAsync(AuditActions.EventDelete, id, "event", id, new { ev.NameVi });
         Success(L["Đã xoá sự kiện."]);
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Ghi % của từng nhóm thâm niên vào participant.percent (không đụng người đặt riêng 100 / 0).
+    /// Bảng không đổi thì chỉ điền cho người chưa có %.
+    /// </summary>
+    /// <returns>Bảng đã lưu (ghi nhật ký); null = như nhau.</returns>
+    private async Task<List<SeniorityTier>?> SaveTiersAsync(int eventId, EventFormModel model)
+    {
+        if (!model.WeightEnabled)
+        {
+            if (!model.WeightUnchanged) await _participants.ClearPercentAsync(eventId);
+            return null;
+        }
+
+        var tiers = model.CleanTiers();
+        if (model.WeightUnchanged)
+        {
+            if (PercentTiers.IsComplete(tiers)) await _participants.ApplyPercentAsync(eventId, tiers, onlyMissing: true);
+            return tiers;
+        }
+
+        await _participants.ApplyPercentAsync(eventId, tiers);
+        var used = (await _participants.ListPercentsAsync(eventId)).Select(r => r.Percent).ToHashSet();
+        var empty = tiers.Where(t => !used.Contains(t.Percent)).ToList();
+        if (empty.Count > 0)
+            Error(L["Nhóm chưa có người nào nên không được lưu: {0}. Hãy nhập lại sau khi có người.",
+                string.Join(", ", empty.Select(t => $"{L["từ {0} tháng", t.FromMonths].Value} ({t.Percent}%)"))]);
+        return tiers;
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

@@ -1,5 +1,6 @@
 using Dapper;
 using LuckyDraw.Web.Models.Entities;
+using LuckyDraw.Web.Models.Settings;
 using LuckyDraw.Web.Services;
 using Npgsql;
 
@@ -22,6 +23,13 @@ public class ParticipantStats
     public int Total { get; set; }
     public int Absent { get; set; }
     public int Won { get; set; }
+}
+
+/// <summary>% nhóm và ngày vào làm của một người (để suy ra bảng nhóm thâm niên – PercentTiers).</summary>
+public class PercentRow
+{
+    public int Percent { get; set; }
+    public DateTime JoinDate { get; set; }
 }
 
 public class ParticipantRepository
@@ -152,6 +160,57 @@ public class ParticipantRepository
                    photo_path = @PhotoPath, department_id = @DepartmentId,
                    join_date = @JoinDate::date, is_absent = @IsAbsent, updated_at = now()
              WHERE participant_id = @ParticipantId AND event_id = @EventId", p) == 1;
+    }
+
+    // ------------------------------------------------------------------ % trúng theo nhóm thâm niên (participant.percent)
+    // Người 100 (trúng luôn) và 0 (không trúng) đặt riêng trên DB: các hàm dưới đây không đọc và không ghi đè.
+
+    public async Task<IReadOnlyList<PercentRow>> ListPercentsAsync(int eventId)
+    {
+        await using var conn = await _db.OpenAsync();
+        return (await conn.QueryAsync<PercentRow>(@"
+            SELECT percent::int AS percent, join_date FROM luckydraw.participant
+            WHERE event_id = @eventId AND percent BETWEEN 1 AND 99", new { eventId })).AsList();
+    }
+
+    /// <summary>Ghi % của nhóm thâm niên vào từng người. Mốc tháng tính đến ngày diễn ra sự kiện.</summary>
+    /// <param name="tiers">Mốc đầu phải là 0.</param>
+    /// <param name="codes">null = mọi người của sự kiện; khác null = chỉ các mã này.</param>
+    /// <param name="onlyMissing">true = chỉ ghi cho người chưa có %.</param>
+    public async Task<int> ApplyPercentAsync(int eventId, IReadOnlyCollection<SeniorityTier> tiers,
+        IEnumerable<string>? codes = null, bool onlyMissing = false)
+    {
+        await using var conn = await _db.OpenAsync();
+        return await ApplyPercentAsync(eventId, tiers, codes, onlyMissing, conn, null);
+    }
+
+    public Task<int> ApplyPercentAsync(int eventId, IReadOnlyCollection<SeniorityTier> tiers,
+        IEnumerable<string>? codes, bool onlyMissing, NpgsqlConnection conn, NpgsqlTransaction? tx)
+        => conn.ExecuteAsync(@"
+            UPDATE luckydraw.participant p
+               SET percent = (SELECT t.pct FROM unnest(@months::int[], @pcts::int[]) AS t(m, pct)
+                               WHERE t.m = 0 OR p.join_date <= (e.event_date - make_interval(months => t.m))::date
+                               ORDER BY t.m DESC LIMIT 1)
+              FROM luckydraw.event e
+             WHERE e.event_id = p.event_id AND p.event_id = @eventId
+               AND (p.percent IS NULL OR (NOT @onlyMissing AND p.percent NOT IN (0, 100)))
+               AND (@codes::text[] IS NULL OR p.employee_code = ANY(@codes::text[]))",
+            new
+            {
+                eventId,
+                months = tiers.Select(t => t.FromMonths).ToArray(),
+                pcts = tiers.Select(t => t.Percent).ToArray(),
+                codes = codes?.ToArray(),
+                onlyMissing
+            }, tx);
+
+    /// <summary>Bỏ % theo nhóm (mọi người cơ hội như nhau).</summary>
+    public async Task<int> ClearPercentAsync(int eventId)
+    {
+        await using var conn = await _db.OpenAsync();
+        return await conn.ExecuteAsync(@"
+            UPDATE luckydraw.participant SET percent = NULL
+             WHERE event_id = @eventId AND percent BETWEEN 1 AND 99", new { eventId });
     }
 
     public async Task<bool> SetAbsentAsync(int eventId, int id, bool absent)

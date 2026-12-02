@@ -954,7 +954,7 @@ body.light .warn {
 /* ---------- Thanh công cụ dạng viên thuốc ---------- */
 .pill {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;                 /* luôn 1 dòng; màn hẹp thì bỏ chữ Trung / chữ (media bên dưới) */
     justify-content: center;
     gap: 2px;
     padding: 4px;
@@ -981,8 +981,8 @@ body.light .warn {
 .pill-btn {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 13px;
+    gap: 6px;
+    padding: 8px 11px;
     border: 0;
     border-radius: 10px;
     background: transparent;
@@ -995,6 +995,21 @@ body.light .warn {
 
 .pill-btn:hover {
     background: rgba(255, 255, 255, .1);
+}
+
+/* Chữ Trung sau chữ Việt ("Giải thưởng 獎項") */
+.pill-btn .lbl-zh {
+    margin-left: 3px;
+    font-size: .86em;
+    font-weight: 500;
+    opacity: .8;
+}
+
+/* Màn chưa đủ rộng cho cả chữ Việt + chữ Trung trên 1 dòng: chỉ giữ chữ Việt */
+@media (max-width: 1279px) {
+    .pill-btn .lbl-zh {
+        display: none;
+    }
 }
 
 /* Nút đang tắt (vd. Vinh danh khi chưa quay xong hết giải): mờ, không phản hồi khi rê chuột */
@@ -1683,6 +1698,56 @@ body.idle {
     padding: 6vh 6vw 14vh;
 }
 
+/* ---------- Nhiều người trúng: tiêu đề sát đầu màn hình, chữ to; lưới thẻ giữa phần còn lại ---------- */
+.congrats.full.multi {
+    justify-content: flex-start;
+    padding-top: 3vh;
+}
+
+.cgf.multi {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.cgf.multi .cgf-head {
+    flex-shrink: 0;
+}
+
+.cgf.multi .cgf-hello {
+    font-size: clamp(34px, 4.2vw, 88px);
+    letter-spacing: .12em;
+    line-height: 1.15;
+}
+
+.cgf.multi .cgf-won {
+    font-size: clamp(16px, 1.5vw, 30px);
+    margin-top: 1.4vh;
+}
+
+.cgf.multi .cgf-prize {
+    font-size: clamp(46px, 5.4vw, 112px);
+    letter-spacing: .06em;
+    line-height: 1.1;
+    margin-top: .8vh;
+    text-shadow: 0 0 28px rgba(255, 200, 90, .55), 0 4px 18px rgba(0, 0, 0, .5);
+}
+
+/* margin auto trong cột flex: lưới thẻ nằm giữa khoảng trống dưới tiêu đề (quá dài thì cả màn cuộn) */
+.cgf.multi .cgf-grid {
+    margin: auto;
+    padding: 3vh 0;
+}
+
+/* Lượt đông người (> 8): tiêu đề nhỏ lại một chút để còn chỗ cho thẻ */
+.cgf.multi.dense .cgf-hello {
+    font-size: clamp(28px, 3.2vw, 66px);
+}
+
+.cgf.multi.dense .cgf-prize {
+    font-size: clamp(36px, 4.2vw, 86px);
+}
+
 /* Nút Xác nhận / Bỏ qua luôn nằm ở đáy màn hình kể cả khi danh sách dài phải cuộn */
 .congrats.full .cgf-actions {
     position: fixed;
@@ -2084,6 +2149,23 @@ body.idle {
 
 .cgf-btn:hover {
     filter: brightness(1.08);
+}
+
+/* Nút Vắng mặt trên từng thẻ ở màn "Kết quả vừa quay" (nhiều người) */
+.cgf-absent {
+    margin-top: 1vh;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .45);
+    font: 700 12px var(--ui);
+    letter-spacing: .04em;
+    cursor: var(--cur-pointer);
+}
+
+.cgf-absent:hover {
+    background: rgba(255, 255, 255, .12);
 }
 
 /* ---------- Hộp thoại tối (thông tin giải, kết quả quay số) ---------- */

@@ -657,4 +657,15 @@
   <data name="Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {0} phút." xml:space="preserve"><value>Too many failed sign-in attempts. Please try again in {0} minute(s).</value></data>
   <data name="Làm mờ khi không di chuột" xml:space="preserve"><value>Dim when the mouse is idle</value></data>
   <data name="Để yên chuột 10 giây thì nút bắt đầu, ô quay số, ảnh giải và thanh công cụ mờ đi; động chuột là rõ lại. Tắt = luôn hiện rõ." xml:space="preserve"><value>After 10 seconds without mouse movement, the start button, number boxes, prize image and toolbar fade; moving the mouse restores them. Off = always fully visible.</value></data>
+  <data name="Đã trao" xml:space="preserve"><value>Awarded</value></data>
+  <data name="Hiệu ứng ảnh giải" xml:space="preserve"><value>Prize image effects</value></data>
+  <data name="Tia sáng xoay sau ảnh" xml:space="preserve"><value>Rotating light rays behind image</value></data>
+  <data name="Ảnh lắc nhẹ, xoay 3D khi quay" xml:space="preserve"><value>Gentle sway, 3D spin while drawing</value></data>
+  <data name="Pháo hoa nhỏ quanh ảnh" xml:space="preserve"><value>Small fireworks around image</value></data>
+  <data name="Hiệu ứng ảnh chạy khi" xml:space="preserve"><value>Image effects run</value></data>
+  <data name="Chỉ khi đang quay số" xml:space="preserve"><value>Only while drawing</value></data>
+  <data name="Luôn chạy" xml:space="preserve"><value>Always</value></data>
+  <data name="Màn chúc mừng hiện lên thì hiệu ứng tạm dừng." xml:space="preserve"><value>Effects pause while the congratulations screen is shown.</value></data>
+  <data name="Dải đèn nháy chạy quanh ảnh" xml:space="preserve"><value>Chasing marquee lights around image</value></data>
+  <data name="Viền sáng chạy quanh ảnh (khuyên dùng)" xml:space="preserve"><value>Glowing light running around image (recommended)</value></data>
 </root>

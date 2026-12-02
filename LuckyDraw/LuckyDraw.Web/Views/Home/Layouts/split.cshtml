@@ -1,7 +1,7 @@
 @model Event
 @* Bố cục "Hai khung": tiêu đề (như Cổ điển) ở trên; khung trái = thông tin + ảnh giải lớn, khung phải = ô quay số + nút.
    Khung phải (.split-draw, data-fit-root) là vùng draw.js co cỡ ô số cho vừa. CSS: css/layouts/split.css
-   Phần tử tuỳ chọn (draw.js có thì điền): #prizeKicker, #prizeNameZh, #prizeMeta, #prizeBar, #prizeBarTxt, #drawHead *@
+   Phần tử tuỳ chọn (draw.js có thì điền): #prizeKicker, #prizeNameZh, #prizeRewardZh, #prizeBar, #prizeBarTxt, #drawHead *@
 <main class="stage-main split-main">
     <partial name="~/Views/Home/Parts/_Title.cshtml" model="Model" />
 
@@ -20,9 +20,13 @@
                 <partial name="~/Views/Home/Parts/_PrizeBadge.cshtml" />
             </div>
             <div class="split-reward" id="prizeReward"></div>
-            <div class="split-meta" id="prizeMeta"></div>
+            <div class="split-reward-zh" id="prizeRewardZh" lang="zh-Hant"></div>
             <div class="split-progress">
-                <div class="split-progress-row"><span>@L["Đã trao"]</span><b id="prizeBarTxt"></b></div>
+                @{ var zhAwarded = ZhLabel.Get(L, "Đã trao"); }
+                <div class="split-progress-row">
+                    <span class="split-progress-lbl">@L["Đã trao"]@if (zhAwarded.Length > 0) {<small lang="zh-Hant">@zhAwarded</small>}</span>
+                    <b id="prizeBarTxt"></b>
+                </div>
                 <div class="split-bar"><i id="prizeBar"></i></div>
             </div>
         </section>

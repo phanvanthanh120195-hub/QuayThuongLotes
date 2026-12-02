@@ -44,6 +44,7 @@
         pendingDraw: null,      // { prizeId, requestId } lượt quay gửi chưa chắc thành công (lỗi mạng)
         lastRes: null,
         freshBatch: null,
+        lastShown: null,      // người đang hiện ở màn "Kết quả vừa quay" (null = không mở)
         autoTimer: 0,
         spinRaf: 0,
         slotCount: 1,
@@ -237,6 +238,16 @@
         var sp = (t.layouts && t.layouts.split) || {};
         root.setProperty('--split-left', Math.min(50, Math.max(25, sp.leftWidth || 36)) + '%');
         body.classList.toggle('split-no-progress', sp.showProgress === false);   // bảng hiệu đỏ viền vàng sau tiêu đề
+        // Hiệu ứng ảnh giải (Admin › Giao diện › Bố cục Hai khung): CSS đọc class, pháo hoa do ImageFx bắn
+        body.classList.toggle('img-rays', !!sp.imageRays);
+        body.classList.toggle('img-motion', !!sp.imageMotion);
+        body.classList.toggle('img-fx-always', !!sp.imageFxAlways);
+        ImageFx.enabled = LD.layout === 'split' && !!sp.imageFireworks;
+        body.classList.toggle('img-lights', !!sp.imageLights);
+        body.classList.toggle('img-orbit', !!sp.imageOrbit);
+        ImageLights.set(LD.layout === 'split' && !!sp.imageLights);
+        ImageFx.always = !!sp.imageFxAlways;
+        ImageFx.sync();
         document.title = ev.name + ' · LuckyDraw';
         StageFx.setSpeed(t.fireworksSpeed || 100);
         StageFx.setAmbient(t.stageEffect);
@@ -279,6 +290,11 @@
             var want = wantedSlots();
             if (rebuild || prizeChanged || (state.lastRes == null && want !== state.slotCount)) buildSlots(want);
             renderAll();
+            if (!$('#sumModal').hidden) {
+                var scroller = $('#sumRows').closest('.dm-table'), top = scroller ? scroller.scrollTop : 0;
+                renderSummary();
+                if (scroller) scroller.scrollTop = top;   // giữ chỗ đang xem
+            }
             Sound.update();
             trackAllDone();
         }).catch(function (e) { toast(e.message, true); });
@@ -697,6 +713,7 @@
 
     function closeCongrats() {
         $('#congrats').hidden = true;
+        state.lastShown = null;
         state.phase = 'idle';
         Sound.stopSfx('congrats');
         Sound.duck(false);
@@ -736,6 +753,41 @@
                 return refreshData(true);
             }).catch(function (e) { toast(e.message, true); refreshData(true); });
         });
+    }
+
+    function absentLabel() { return T('absent') + (LD.i18n.absentZh ? ' ' + LD.i18n.absentZh : ''); }
+
+    /** "Vắng mặt" ở màn "Kết quả vừa quay": huỷ kết quả + đánh dấu vắng mặt, màn này bỏ người đó (hết người thì đóng). */
+    function absentFromLast(w) {
+        confirmAbsent(w).then(function (ok) {
+            if (!ok) return;
+            api('/api/results/' + w.resultId + '/absent', { method: 'POST' }).then(function () {
+                toast(T('absentDone'));
+                state.freshBatch = null;
+                state.needRefresh = true;
+                return syncLast();
+            }).catch(function (e) { toast(e.message, true); syncLast(); });
+        });
+    }
+
+    /**
+     * Đồng bộ màn "Kết quả vừa quay" với server (sau khi huỷ ở đây hoặc ở màn chiếu khác – ResultChanged):
+     * chỉ giữ những người còn kết quả. Không tải lại "lượt mới nhất" vì huỷ hết người thì lượt mới nhất là lượt trước đó.
+     */
+    function syncLast() {
+        if (!state.lastShown) return Promise.resolve();
+        return api('/api/view/results').then(function (all) {
+            if (!state.lastShown) return;
+            var alive = {};
+            (all || []).forEach(function (r) { alive[r.resultId] = true; });
+            var left = state.lastShown.filter(function (w) { return alive[w.resultId]; });
+            if (!left.length) { closeCongrats(); return; }
+            if (left.length !== state.lastShown.length) {
+                state.lastShown = left;
+                showLastFull(left, 'last');
+            }
+            state.needRefresh = true;
+        }).catch(function (e) { toast(e.message, true); });
     }
 
     // ------------------------------------------------------------------ Popup xác nhận vắng mặt (thay cho window.confirm)
@@ -778,6 +830,94 @@
         }).catch(function (e) { toast(e.message, true); refreshData(true); });
     }
 
+    // ------------------------------------------------------------------ Pháo hoa nhỏ quanh ảnh giải (bố cục Hai khung)
+    var ImageFx = {
+        enabled: false,
+        always: false,
+        timer: 0,
+        active: function () {
+            if (!this.enabled || document.hidden || Honor.open) return false;
+            var drawing = state.phase === 'spinning' || state.phase === 'stopping';
+            return this.always ? state.phase !== 'congrats' : drawing;
+        },
+        sync: function () {
+            var on = this.active();
+            if (on && !this.timer) this.tick();
+            else if (!on && this.timer) { clearTimeout(this.timer); this.timer = 0; }
+        },
+        tick: function () {
+            var self = this;
+            this.timer = 0;
+            if (!this.active()) return;
+            var box = document.querySelector('.split-image');
+            if (box) {
+                // Điểm nổ ngẫu nhiên quanh viền khung ảnh (lấn ra ngoài / vào trong một chút)
+                var r = box.getBoundingClientRect(), side = Math.floor(Math.random() * 4), t = Math.random(), pad = 0.08;
+                var x = side === 0 ? r.left + r.width * (pad * (Math.random() * 2 - 1))
+                    : side === 1 ? r.right + r.width * (pad * (Math.random() * 2 - 1)) : r.left + r.width * t;
+                var y = side === 2 ? r.top + r.height * (pad * (Math.random() * 2 - 1))
+                    : side === 3 ? r.bottom + r.height * (pad * (Math.random() * 2 - 1)) : r.top + r.height * t;
+                if (r.width > 0) StageFx.burstAt(x, y);
+            }
+            var drawing = state.phase === 'spinning' || state.phase === 'stopping';
+            this.timer = setTimeout(function () { self.tick(); }, drawing ? 240 + Math.random() * 300 : 900 + Math.random() * 900);
+        }
+    };
+    document.addEventListener('visibilitychange', function () { ImageFx.sync(); });
+
+    // ------------------------------------------------------------------ Dải đèn nháy quanh khung ảnh giải (bố cục Hai khung)
+    // Đặt bóng đèn nối tiếp nhau chạy vòng quanh viền (trên → phải → dưới → trái); CSS cho sáng lần lượt (nhóm k0/k1/k2) thành vòng chạy.
+    var ImageLights = {
+        on: false,
+        box: null,
+        wrap: null,
+        ro: null,
+        raf: 0,
+        set: function (on) {
+            this.on = on;
+            var box = document.querySelector('.split-image');
+            if (!on || !box) { if (this.wrap) this.wrap.remove(); this.wrap = null; if (this.ro) this.ro.disconnect(); return; }
+            if (!this.wrap || this.box !== box) {
+                if (this.wrap) this.wrap.remove();
+                this.box = box;
+                this.wrap = el('div', 'split-lights');
+                this.wrap.setAttribute('aria-hidden', 'true');
+                box.appendChild(this.wrap);
+                var self = this;
+                if (window.ResizeObserver) {
+                    if (this.ro) this.ro.disconnect();
+                    this.ro = new ResizeObserver(function () { cancelAnimationFrame(self.raf); self.raf = requestAnimationFrame(function () { self.build(); }); });
+                    this.ro.observe(box);
+                }
+            }
+            this.build();
+        },
+        build: function () {
+            if (!this.on || !this.wrap) return;
+            var w = this.box.clientWidth, h = this.box.clientHeight;
+            if (w < 40 || h < 40) return;
+            var size = Math.max(7, Math.min(14, Math.round(Math.min(w, h) / 32))), inset = size, gap = size * 2.3;
+            var x0 = inset, y0 = inset, x1 = w - inset, y1 = h - inset, frag = document.createDocumentFragment(), n = 0;
+            function side(ax, ay, bx, by) {
+                var len = Math.hypot(bx - ax, by - ay), count = Math.max(1, Math.round(len / gap));
+                for (var i = 0; i < count; i++) {
+                    var b = document.createElement('i'), t = i / count;
+                    b.className = 'k' + (n++ % 3);
+                    b.style.left = (ax + (bx - ax) * t) + 'px';
+                    b.style.top = (ay + (by - ay) * t) + 'px';
+                    frag.appendChild(b);
+                }
+            }
+            side(x0, y0, x1, y0);   // trên: trái → phải
+            side(x1, y0, x1, y1);   // phải: trên → dưới
+            side(x1, y1, x0, y1);   // dưới: phải → trái
+            side(x0, y1, x0, y0);   // trái: dưới → trên
+            this.wrap.style.setProperty('--bulb', size + 'px');
+            this.wrap.innerHTML = '';
+            this.wrap.appendChild(frag);
+        }
+    };
+
     // ------------------------------------------------------------------ Hiển thị
     function renderAll() {
         renderPrize();
@@ -793,8 +933,21 @@
         if (name && (LD.culture || '').indexOf('vi') === 0) name = name.charAt(0).toLowerCase() + name.slice(1);   // "Quay giải đặc biệt"
         set('prizeKicker', p ? T('nowDrawing') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
         set('prizeNameZh', p && p.nameZh);
-        set('prizeMeta', p ? T('prizeMeta', p.quantity, p.drawPerTurn) : '');
-        set('prizeBarTxt', p ? T('prizeBarTxt', p.won, p.quantity) : '');
+        set('prizeRewardZh', p && p.rewardZh);   // phần thưởng tiếng Trung (vd. 電動機車), trống = ẩn
+        var barTxt = document.getElementById('prizeBarTxt');
+        if (barTxt) {
+            barTxt.textContent = '';
+            if (p) {
+                // "8 / 10 suất": số đã trao to và sáng hơn phần còn lại
+                var txt = T('prizeBarTxt', p.won, p.quantity), won = String(p.won), at = txt.indexOf(won);
+                if (at < 0) barTxt.textContent = txt;
+                else {
+                    barTxt.appendChild(document.createTextNode(txt.slice(0, at)));
+                    barTxt.appendChild(el('em', null, won));
+                    barTxt.appendChild(document.createTextNode(txt.slice(at + won.length)));
+                }
+            }
+        }
         set('drawHead', p ? T('drawHead', name) : '');
         var bar = document.getElementById('prizeBar');
         if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
@@ -871,6 +1024,7 @@
     function renderButton() {
         var b = $('#btnStart'), p = cur();
         document.body.classList.toggle('drawing', state.phase === 'spinning' || state.phase === 'stopping');
+        ImageFx.sync();
         b.classList.remove('stop');
         if (!LD.canDraw) { b.hidden = true; return; }
         b.hidden = false;
@@ -1082,6 +1236,17 @@
             tr.appendChild(el('td')).appendChild(el('span', 'dm-code', r.code));
             tr.appendChild(el('td', 'dm-muted', r.department || ''));
             tr.appendChild(el('td')).appendChild(el('span', 'dm-tag prize', r.prizeName));
+            if (LD.canDraw) {
+                var act = el('td', 'c');
+                if (state.phase === 'idle') {
+                    var ab = el('button', 'absent-btn', absentLabel());
+                    ab.type = 'button';
+                    ab.title = T('absentTitle');
+                    ab.addEventListener('click', function () { markAbsent(r); });
+                    act.appendChild(ab);
+                }
+                tr.appendChild(act);
+            }
             body.appendChild(tr);
         });
         $('#sumEmpty').hidden = shown > 0;
@@ -1093,6 +1258,7 @@
         api('/api/view/results/last').then(function (winners) {
             if (!winners || !winners.length) { toast(T('noLast')); return; }
             state.phase = 'congrats';
+            state.lastShown = winners;
             showLastFull(winners, 'last');
             renderButton();
         }).catch(function (e) { toast(e.message, true); });
@@ -1121,9 +1287,13 @@
             fr.appendChild(el('div', 'cgf-prize', w.prizeName));
             wrap.appendChild(fr);
         } else {
-            wrap.appendChild(el('div', 'cgf-hello', hello));
-            wrap.appendChild(el('div', 'cgf-won', T('wonLabel')));
-            wrap.appendChild(el('div', 'cgf-prize', winners[0].prizeName));
+            // Nhiều người: "Chúc mừng / Đã trúng / tên giải" đặt sát đầu màn hình, chữ to; lưới thẻ nằm giữa phần còn lại
+            wrap.className = 'cgf multi' + (winners.length > 8 ? ' dense' : '');
+            var head = el('div', 'cgf-head');
+            head.appendChild(el('div', 'cgf-hello', hello));
+            head.appendChild(el('div', 'cgf-won', T('wonLabel')));
+            head.appendChild(el('div', 'cgf-prize', winners[0].prizeName));
+            wrap.appendChild(head);
             var grid = el('div', 'cgf-grid' + (winners.length > 8 ? ' dense' : '')), anyPhoto = winners.some(function (x) { return !!x.photo; });
             winners.forEach(function (x, i) {
                 var c = el('div', 'cgf-card');
@@ -1133,6 +1303,14 @@
                 c.appendChild(el('div', 'cgf-code', x.code));
                 c.appendChild(el('div', 'cgf-name', x.name));
                 if (x.department) c.appendChild(el('div', 'cgf-pos', x.department));
+                // "Kết quả vừa quay" nhiều người: mỗi thẻ có nút Vắng mặt riêng (chỉ MC/Admin)
+                if (mode === 'last' && LD.canDraw) {
+                    var ab = el('button', 'cgf-absent', absentLabel());
+                    ab.type = 'button';
+                    ab.title = T('absentTitle');
+                    ab.addEventListener('click', function (e) { e.stopPropagation(); absentFromLast(x); });
+                    c.appendChild(ab);
+                }
                 grid.appendChild(c);
             });
             wrap.appendChild(grid);
@@ -1149,11 +1327,12 @@
             // Bỏ qua chỉ cho MC/Admin và chỉ khi lượt này có 1 người (nhiều người thì huỷ từng người ở bảng kết quả)
             if (LD.canDraw && winners.length === 1) action(T('skip'), 'ghost', function () { skipWinner(winners[0]); });
         } else {
+            if (LD.canDraw && winners.length === 1) action(absentLabel(), 'ghost', function () { absentFromLast(winners[0]); });
             action(T('viewAll'), 'ghost', function () { closeCongrats(); openSummary(); });
             action(T('close'), 'gold', closeCongrats);
         }
         box.innerHTML = '';
-        box.className = 'congrats full';
+        box.className = 'congrats full' + (winners.length > 1 ? ' multi' : '');
         box.appendChild(wrap);
         box.appendChild(actions);
         box.hidden = false;
@@ -1324,6 +1503,7 @@
     Sound.bg.addEventListener('ended', function () { Sound.next(); });
 
     // ------------------------------------------------------------------ Vinh danh cuối chương trình
+    // Mở bằng tay lúc nào cũng được (nút Vinh danh / phím V): hiện những người đã trúng tới lúc đó.
     // Tự mở 5 giây sau khi giải cuối cùng quay đủ người (và MC đã đóng màn chúc mừng lượt cuối).
     // Danh sách người trúng theo thứ tự giải chạy dần lên như "credits" phim; hết thì dừng ở lời chúc 10 giây
     // rồi tự đóng. Chỉ dịch chuyển 1 lớp bằng transform (GPU) nên máy yếu vẫn mượt. Phím V: mở / đóng bằng tay.
@@ -1342,11 +1522,6 @@
         if (done && state.allDone === false) state.honorPending = true;
         if (!done) { state.honorPending = false; clearTimeout(state.honorTimer); }
         state.allDone = done;
-        var b = $('#btnHonor');
-        if (b) {
-            b.disabled = !done;
-            b.title = b.getAttribute(done ? 'data-title-on' : 'data-title-off');
-        }
         autoHonor();
     }
 
@@ -1369,7 +1544,7 @@
         raf: 0,
         last: 0,
         show: function () {
-            if (this.open || state.phase !== 'idle' || !state.ev || !allPrizesDone()) return;   // chỉ khi đã quay xong hết
+            if (this.open || state.phase !== 'idle' || !state.ev) return;   // mở được cả khi chưa quay xong hết giải
             var self = this;
             state.honorPending = false;          // mở bằng tay (phím V) thì không tự mở lại nữa
             clearTimeout(state.honorTimer);
@@ -1449,6 +1624,7 @@
             $('#honor').hidden = true;
             $('#honorTrack').innerHTML = '';
             StageFx.setAmbient(state.ev.theme.stageEffect);
+            ImageFx.sync();                        // màn vinh danh đóng → pháo quanh ảnh chạy lại (nếu bật)
             Sound.stopSfx('congrats');
             if (state.needReload) { state.needReload = false; loadAll(); }
         },
@@ -1589,6 +1765,7 @@
             .build();
         conn.on('ResultChanged', function (eventId) {
             if (!state.ev || eventId !== state.ev.eventId) return;
+            if (state.lastShown) { syncLast(); return; }   // đang mở "Kết quả vừa quay": bỏ người vừa bị huỷ ở màn khác
             if (state.phase === 'idle') refreshData(false); else state.needRefresh = true;
         });
         conn.on('ConfigChanged', function (eventId) {
@@ -1655,8 +1832,7 @@
             if (Honor.open) { Honor.key(e); return; }
             // Chỉ coi là "đang gõ chữ" khi ô nhập còn hiện trên màn hình (ô tìm kiếm của popup đã đóng vẫn có thể giữ focus)
             var t = e.target;
-            var typing = (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.offsetParent !== null)
-                || !!(t.closest && t.closest('.lang-pick'));                    // đang thao tác menu ngôn ngữ
+            var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.offsetParent !== null;
             var modalOpen = $$('.modal').some(function (m) { return !m.hidden; });
             if (e.key === 'Escape') { $$('.modal').forEach(function (m) { m.hidden = true; }); if (state.phase === 'congrats') closeCongrats(); return; }
             if (typing || modalOpen) return;

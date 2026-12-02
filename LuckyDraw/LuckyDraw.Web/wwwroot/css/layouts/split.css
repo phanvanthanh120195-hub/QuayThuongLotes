@@ -73,7 +73,7 @@ body.layout-split .title-zh {
 /* ---------- Thanh công cụ: hạ xuống đáy, căn giữa màn hình (left/transform giữ như stage.css) ---------- */
 body.layout-split .pill {
     bottom: 14px;
-    max-width: calc(100vw - 560px);      /* chừa đủ hai bên: không đè nút toàn màn hình (trái) và nhóm âm thanh / ngôn ngữ (phải) */
+    max-width: calc(100vw - 200px);      /* chừa hai bên: nút toàn màn hình (trái) và nút âm thanh (phải) */
 }
 
 body.layout-split .split-body {
@@ -138,9 +138,11 @@ body.layout-split .split-prize-title .prize-name {
     font-size: clamp(22px, min(2.2vw, 4.2vh), 48px);
 }
 
+/* Tên giải tiếng Trung: chỉ nhỏ hơn tên tiếng Việt một chút */
 body.layout-split .split-prize-zh {
-    font: 700 clamp(13px, min(1vw, 2vh), 22px) var(--cjk);
-    letter-spacing: .1em;
+    font: 700 clamp(18px, min(1.8vw, 3.5vh), 40px) var(--cjk);
+    letter-spacing: .08em;
+    line-height: 1.2;
     color: #ffe2a6;
     margin-top: .3vh;
 }
@@ -188,14 +190,26 @@ body.layout-split .split-reward:empty {
     display: none;
 }
 
-body.layout-split .split-meta {
-    margin-top: .6vh;
-    font: 700 clamp(12px, .85vw, 17px) var(--ui);
+/* Phần thưởng tiếng Trung (thay cho dòng "1 suất · mỗi lượt 1 người"): nhỏ hơn dòng tiếng Việt một chút */
+body.layout-split .split-reward-zh {
+    margin-top: .5vh;
+    font: 700 clamp(14px, min(1.3vw, 2.6vh), 29px) var(--cjk);
     color: #ffe2a6;
+    letter-spacing: .06em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+body.layout-split .split-reward-zh:empty {
+    display: none;
 }
 
 body.layout-split .split-progress {
     margin-top: 1.8vh;
+    padding: 1.3vh clamp(12px, 1.1vw, 22px) 1.5vh;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, .28);
+    border: 1px solid rgba(255, 216, 107, .22);
     text-align: left;
 }
 
@@ -205,30 +219,238 @@ body.split-no-progress .split-progress {
 
 body.layout-split .split-progress-row {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    font: 700 clamp(12px, .8vw, 16px) var(--ui);
-    color: rgba(255, 228, 232, .75);
+    gap: 12px;
 }
 
+/* "Đã trao 已頒發" */
+body.layout-split .split-progress-lbl {
+    font: 800 clamp(15px, min(1.2vw, 2.4vh), 26px) var(--ui), var(--cjk);
+    color: #ffe9c2;
+    letter-spacing: .02em;
+}
+
+body.layout-split .split-progress-lbl small {
+    margin-left: .4em;
+    font-size: .9em;
+    font-weight: 700;
+    opacity: .85;
+}
+
+/* "8 / 10 suất": số đã trao to, vàng sáng */
 body.layout-split .split-progress-row b {
+    font: 800 clamp(15px, min(1.2vw, 2.4vh), 26px) var(--ui);
     color: #ffd86b;
+    white-space: nowrap;
+}
+
+body.layout-split .split-progress-row b em {
+    font-style: normal;
+    font-size: 1.45em;
+    line-height: 1;
+    color: #fff3c4;
+    text-shadow: 0 0 14px rgba(255, 200, 80, .55);
 }
 
 body.layout-split .split-bar {
-    height: 6px;
-    margin-top: .8vh;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, .1);
+    height: clamp(10px, 1.5vh, 18px);
+    margin-top: 1.1vh;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .38);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 216, 107, .18);
     overflow: hidden;
 }
 
 body.layout-split .split-bar i {
+    position: relative;
     display: block;
     width: 0;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #ffd86b, #ff9a3c);
+    background: linear-gradient(90deg, #ffe48a, #ffb52e 60%, #ff8a2e);
+    box-shadow: 0 0 12px rgba(255, 176, 50, .55);
+    overflow: hidden;
     transition: width .6s ease;
+}
+
+/* Vệt sáng chạy chậm trên thanh (chỉ dịch chuyển, máy yếu không giật) */
+body.layout-split .split-bar i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: split-bar-shine 3.2s ease-in-out infinite;
+}
+
+@keyframes split-bar-shine {
+    60%, 100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.layout-split .split-bar i::after { animation: none; display: none; }
+}
+
+/* ---------- Hiệu ứng ảnh giải (Admin › Giao diện › Bố cục Hai khung) ----------
+   body.img-rays / img-motion: bật từng hiệu ứng · body.img-fx-always: chạy cả lúc chờ (không có = chỉ khi .drawing) */
+body.layout-split .split-image {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    perspective: 900px;
+}
+
+body.layout-split .split-image::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 160%;
+    aspect-ratio: 1;
+    z-index: -1;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 216, 107, .34) 0deg 6deg, transparent 6deg 20deg);
+    -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%);
+    mask: radial-gradient(circle, #000 12%, transparent 66%);
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity .6s;
+    pointer-events: none;
+}
+
+body.img-rays.img-fx-always .split-image::before,
+body.img-rays.drawing .split-image::before {
+    opacity: 1;
+    animation: split-rays 16s linear infinite;
+}
+
+body.img-rays.drawing .split-image::before {
+    animation-duration: 5s;
+}
+
+@keyframes split-rays {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Lúc chờ: lắc nhẹ · lúc quay: xoay vòng 3D */
+body.img-motion.img-fx-always:not(.drawing) .split-image .prize-badge {
+    animation: split-sway 3.4s ease-in-out infinite;
+}
+
+body.img-motion.drawing .split-image .prize-badge {
+    animation: split-spin3d 1.8s linear infinite;
+}
+
+@keyframes split-sway {
+    0%, 100% { transform: rotate(-3deg) scale(1); }
+    50% { transform: rotate(3deg) scale(1.03); }
+}
+
+@keyframes split-spin3d {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+}
+
+/* Viền sáng chạy quanh ảnh: hai vệt vàng (đối xứng) chạy vòng theo viền bo tròn của khung, có quầng sáng nhẹ.
+   Chỉ vẽ ở đường viền (mask) nên không che ảnh. --orbit-angle cần @property để chuyển động mượt. */
+@property --orbit-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+body.layout-split .split-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: clamp(2px, .3vh, 4px);
+    border-radius: inherit;
+    background: conic-gradient(from var(--orbit-angle),
+        transparent 0deg 110deg,
+        rgba(255, 216, 107, .15) 130deg,
+        #ffd86b 168deg,
+        #fff6d0 178deg,
+        transparent 180deg 290deg,
+        rgba(255, 216, 107, .15) 310deg,
+        #ffd86b 348deg,
+        #fff6d0 358deg,
+        transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 6px rgba(255, 205, 90, .9)) drop-shadow(0 0 14px rgba(255, 170, 40, .5));
+    opacity: 0;
+    transition: opacity .6s;
+    pointer-events: none;
+}
+
+body.img-orbit.img-fx-always .split-image::after,
+body.img-orbit.drawing .split-image::after {
+    opacity: 1;
+    animation: split-orbit 4.5s linear infinite;
+}
+
+/* Đang quay số: chạy nhanh hơn */
+body.img-orbit.drawing .split-image::after {
+    animation-duration: 1.6s;
+}
+
+@keyframes split-orbit {
+    to { --orbit-angle: 360deg; }
+}
+
+/* Dải đèn nháy quanh khung ảnh: bóng do draw.js (ImageLights) đặt; lúc không chạy thì sáng đều, lúc chạy thì sáng lần lượt */
+body.layout-split .split-lights {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+body.layout-split .split-lights i {
+    position: absolute;
+    width: var(--bulb, 10px);
+    height: var(--bulb, 10px);
+    margin: calc(var(--bulb, 10px) / -2) 0 0 calc(var(--bulb, 10px) / -2);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8d8, #ffcf4a 55%, #c88a10);
+    box-shadow: 0 0 calc(var(--bulb, 10px) * .7) calc(var(--bulb, 10px) * .2) rgba(255, 204, 80, .6);
+}
+
+body.img-lights.img-fx-always .split-lights i,
+body.img-lights.drawing .split-lights i {
+    animation: split-bulb .9s steps(1) infinite;
+}
+
+body.img-lights .split-lights i.k1 { animation-delay: -.3s; }
+body.img-lights .split-lights i.k2 { animation-delay: -.6s; }
+
+/* Đang quay số: chạy nhanh gấp đôi */
+body.img-lights.drawing .split-lights i { animation-duration: .45s; }
+body.img-lights.drawing .split-lights i.k1 { animation-delay: -.15s; }
+body.img-lights.drawing .split-lights i.k2 { animation-delay: -.3s; }
+
+/* Mỗi bóng sáng 1/3 chu kỳ, 3 nhóm lệch nhau → ánh sáng chạy vòng quanh khung */
+@keyframes split-bulb {
+    0% {
+        background: radial-gradient(circle at 35% 35%, #fffbe8, #ffd24d 55%, #d99412);
+        box-shadow: 0 0 calc(var(--bulb, 10px) * 1.1) calc(var(--bulb, 10px) * .35) rgba(255, 210, 90, .85);
+    }
+    33.34%, 100% {
+        background: radial-gradient(circle at 35% 35%, #9b7a3a, #6e4c12 60%, #4a3008);
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.layout-split .split-image::after,
+    body.layout-split .split-lights i,
+    body.layout-split .split-image::before,
+    body.layout-split .split-image .prize-badge {
+        animation: none !important;
+    }
 }
 
 /* ---------- Khung phải: ô quay số + nút ---------- */

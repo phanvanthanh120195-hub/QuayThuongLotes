@@ -463,6 +463,11 @@ public class ImportService
     {
         if (!preview.CanCommit) throw new InvalidOperationException("Preview has errors");
 
+        // Suy ra bảng nhóm thâm niên TRƯỚC khi ghi, để tự điền % cho người vừa import
+        var tiers = preview.Type == ImportType.Participants
+            ? PercentTiers.Infer(await _participants.ListPercentsAsync(ev.EventId), ev.EventDate)
+            : new();
+
         await using var conn = await _db.OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();
         ImportCommitResult result;
@@ -472,6 +477,8 @@ public class ImportService
             {
                 var rows = preview.Items.Cast<Participant>().ToList();
                 var (ins, upd) = await _participants.UpsertManyAsync(ev.EventId, rows, overwrite, conn, tx);
+                if (PercentTiers.IsComplete(tiers))
+                    await _participants.ApplyPercentAsync(ev.EventId, tiers, rows.Select(r => r.EmployeeCode), false, conn, tx);
                 result = new(ins, upd, rows.Count - ins - upd);
                 break;
             }

@@ -657,4 +657,15 @@
   <data name="Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {0} phút." xml:space="preserve"><value>登录失败次数过多，请于 {0} 分钟后再试。</value></data>
   <data name="Làm mờ khi không di chuột" xml:space="preserve"><value>鼠标静止时变暗</value></data>
   <data name="Để yên chuột 10 giây thì nút bắt đầu, ô quay số, ảnh giải và thanh công cụ mờ đi; động chuột là rõ lại. Tắt = luôn hiện rõ." xml:space="preserve"><value>鼠标静止 10 秒后，开始按钮、抽奖格、奖品图片和工具栏会变淡；移动鼠标即恢复。关闭 = 一直清晰显示。</value></data>
+  <data name="Đã trao" xml:space="preserve"><value>已颁发</value></data>
+  <data name="Hiệu ứng ảnh giải" xml:space="preserve"><value>奖品图片效果</value></data>
+  <data name="Tia sáng xoay sau ảnh" xml:space="preserve"><value>图片后方旋转光芒</value></data>
+  <data name="Ảnh lắc nhẹ, xoay 3D khi quay" xml:space="preserve"><value>图片轻摆，抽奖时 3D 旋转</value></data>
+  <data name="Pháo hoa nhỏ quanh ảnh" xml:space="preserve"><value>图片周围小烟花</value></data>
+  <data name="Hiệu ứng ảnh chạy khi" xml:space="preserve"><value>图片效果播放时机</value></data>
+  <data name="Chỉ khi đang quay số" xml:space="preserve"><value>仅在抽奖时</value></data>
+  <data name="Luôn chạy" xml:space="preserve"><value>一直播放</value></data>
+  <data name="Màn chúc mừng hiện lên thì hiệu ứng tạm dừng." xml:space="preserve"><value>恭喜画面出现时效果会暂停。</value></data>
+  <data name="Dải đèn nháy chạy quanh ảnh" xml:space="preserve"><value>图片周围跑马灯</value></data>
+  <data name="Viền sáng chạy quanh ảnh (khuyên dùng)" xml:space="preserve"><value>图片周围流光边框（推荐）</value></data>
 </root>

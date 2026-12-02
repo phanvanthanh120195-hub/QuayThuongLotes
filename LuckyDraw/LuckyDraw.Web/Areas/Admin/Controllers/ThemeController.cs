@@ -147,7 +147,13 @@ public class ThemeController : AdminControllerBase
                 Split = new SplitLayoutSettings
                 {
                     LeftWidth = Math.Clamp(t.Layouts?.Split?.LeftWidth ?? 36, 25, 50),
-                    ShowProgress = t.Layouts?.Split?.ShowProgress ?? true
+                    ShowProgress = t.Layouts?.Split?.ShowProgress ?? true,
+                    ImageRays = t.Layouts?.Split?.ImageRays ?? false,
+                    ImageMotion = t.Layouts?.Split?.ImageMotion ?? false,
+                    ImageFireworks = t.Layouts?.Split?.ImageFireworks ?? false,
+                    ImageLights = t.Layouts?.Split?.ImageLights ?? false,
+                    ImageOrbit = t.Layouts?.Split?.ImageOrbit ?? false,
+                    ImageFxAlways = t.Layouts?.Split?.ImageFxAlways ?? false
                 }
             },
             ThemeKey = Pick(t.ThemeKey, ThemeOptions.Presets.Select(p => p.Key), d.ThemeKey),

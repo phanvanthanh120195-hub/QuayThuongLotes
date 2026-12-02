@@ -1,11 +1,18 @@
 @* Thanh công cụ (cố định ở đáy màn hình) – dùng chung cho mọi bố cục, Index.cshtml chèn *@
+@functions {
+    // Chữ Trung sau chữ Việt (vd. "Giải thưởng 獎項"); màn chiếu không dùng tiếng Việt thì không thêm
+    private Microsoft.AspNetCore.Html.IHtmlContent Zh(string key)
+    {
+        var zh = ZhLabel.Get(L, key);
+        return zh.Length == 0 ? Microsoft.AspNetCore.Html.HtmlString.Empty
+            : new Microsoft.AspNetCore.Html.HtmlString($" <span class=\"lbl-zh\" lang=\"zh-Hant\">{System.Net.WebUtility.HtmlEncode(zh)}</span>");
+    }
+}
 <nav class="pill" aria-label="@L["Công cụ"]">
-    <button class="pill-btn" id="btnPrizes" type="button"><svg><use href="#s-gift"/></svg><span class="lbl">@L["Giải thưởng"]</span></button>
-    <button class="pill-btn" id="btnPeople" type="button"><svg><use href="#s-clip"/></svg><span class="lbl">@L["Người tham dự"]</span></button>
-    <button class="pill-btn" id="btnSummary" type="button"><svg><use href="#s-list"/></svg><span class="lbl">@L["Kết quả tổng"]</span></button>
-    <button class="pill-btn" id="btnLast" type="button"><svg><use href="#s-trophy"/></svg><span class="lbl">@L["Kết quả vừa quay"]</span></button>
-    @* Chỉ bật khi đã quay xong tất cả các giải (draw.js → trackAllDone) *@
-    <button class="pill-btn" id="btnHonor" type="button" disabled
-            title="@L["Mở được khi đã quay xong tất cả các giải"]"
-            data-title-on="@L["Vinh danh"] (V)" data-title-off="@L["Mở được khi đã quay xong tất cả các giải"]"><svg><use href="#s-star"/></svg><span class="lbl">@L["Vinh danh"]</span></button>
+    <button class="pill-btn" id="btnPrizes" type="button"><svg><use href="#s-gift"/></svg><span class="lbl">@L["Giải thưởng"]@Zh("Giải thưởng")</span></button>
+    <button class="pill-btn" id="btnPeople" type="button"><svg><use href="#s-clip"/></svg><span class="lbl">@L["Người tham dự"]@Zh("Người tham dự")</span></button>
+    <button class="pill-btn" id="btnSummary" type="button"><svg><use href="#s-list"/></svg><span class="lbl">@L["Kết quả tổng"]@Zh("Kết quả tổng")</span></button>
+    <button class="pill-btn" id="btnLast" type="button"><svg><use href="#s-trophy"/></svg><span class="lbl">@L["Kết quả vừa quay"]@Zh("Kết quả vừa quay")</span></button>
+    @* Mở được bất cứ lúc nào: vinh danh những người đã trúng tới thời điểm bấm. Quay xong giải cuối thì tự mở (draw.js → trackAllDone) *@
+    <button class="pill-btn" id="btnHonor" type="button" title="@L["Vinh danh"] (V)"><svg><use href="#s-star"/></svg><span class="lbl">@L["Vinh danh"]@Zh("Vinh danh")</span></button>
 </nav>

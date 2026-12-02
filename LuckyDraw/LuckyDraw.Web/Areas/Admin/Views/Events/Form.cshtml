@@ -39,9 +39,13 @@
                     </div>
                 </div>
             </div>
+            @* Chỉ quản lý % theo nhóm. Sự kiện mới chưa có người để ghi % nên không hiện. *@
+            @if (!isNew)
+            {
             <div class="form-section">
                 <h3>@L["Tỉ lệ trúng theo thâm niên"]</h3>
-                <p class="hint">@L["Chỉ dùng khi quay, không hiển thị trên màn chiếu. Mỗi % là phần cơ hội của cả nhóm trong mỗi lần rút 1 người, tổng phải bằng 100%. Nhóm 0% không bao giờ trúng; nhóm hết người thì % của nhóm đó chia lại cho các nhóm còn lại."]</p>
+                <input type="hidden" asp-for="WeightKey" />
+                <p class="hint">@L["Chỉ dùng khi quay, không hiển thị trên màn chiếu. Mỗi % là phần cơ hội của cả nhóm trong mỗi lần rút 1 người, tổng phải bằng 100%. Nhóm hết người thì % của nhóm đó chia lại cho các nhóm còn lại."]</p>
                 <div class="choice-grid mb-3" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
                     <label class="choice">
                         <input type="radio" name="WeightEnabled" value="false" checked="@(!Model.WeightEnabled)" />
@@ -71,7 +75,7 @@
                                 <tr>
                                     <td><input class="form-control form-control-sm" type="number" min="0" max="600" name="Tiers[@i].FromMonths" value="@Model.Tiers[i].FromMonths" data-tier-from /></td>
                                     <td class="text-muted small" data-tier-label></td>
-                                    <td><input class="form-control form-control-sm" type="number" min="0" max="100" name="Tiers[@i].Percent" value="@Model.Tiers[i].Percent" data-tier-percent /></td>
+                                    <td><input class="form-control form-control-sm" type="number" min="1" max="99" name="Tiers[@i].Percent" value="@Model.Tiers[i].Percent" data-tier-percent /></td>
                                     <td><button type="button" class="btn btn-sm btn-light" data-tier-remove title="@L["Xoá"]">&times;</button></td>
                                 </tr>
                             }
@@ -86,6 +90,7 @@
                     <div class="form-text">@L["Thâm niên tính đến ngày diễn ra sự kiện, mức đầu tiên phải từ 0 tháng. Ví dụ: 0 → 20%, 6 → 30%, 12 → 50% nghĩa là dưới 6 tháng 20%, 6–12 tháng 30%, từ 12 tháng 50%."]</div>
                 </div>
             </div>
+            }
             <div class="form-foot">
                 <a class="btn btn-light" asp-action="Index">@L["Huỷ"]</a>
                 <button type="submit" class="btn btn-primary">@Html.Icon("check") @(isNew ? L["Tạo sự kiện"] : L["Lưu"])</button>

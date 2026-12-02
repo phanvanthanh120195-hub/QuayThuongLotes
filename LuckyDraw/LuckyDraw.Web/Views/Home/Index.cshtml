@@ -33,6 +33,7 @@
         ["noResults"] = L["Chưa có người trúng giải này."],
         ["noPrizes"] = L["Chưa có giải thưởng"],
         ["absent"] = L["Vắng mặt"],
+        ["absentZh"] = ZhLabel.Get(L, "Vắng mặt"),
         ["absentTitle"] = L["Vắng mặt – huỷ kết quả để quay người khác"],
         ["confirmAbsent"] = L["Xác nhận {0} vắng mặt? Kết quả của người này bị huỷ và họ không được quay nữa."],
         ["absentDone"] = L["Đã huỷ kết quả. Bấm Bắt đầu để quay người thay thế."],
@@ -75,7 +76,6 @@
         ["sessionExpired"] = L["Phiên đăng nhập đã hết hạn, hãy đăng nhập lại."],
         // Chi tiết riêng của bố cục (vd. Hai khung) – phần tử nào có trong bố cục thì draw.js điền
         ["nowDrawing"] = L["Giải đang quay"],
-        ["prizeMeta"] = L["{0} suất · mỗi lượt {1} người"],
         ["prizeBarTxt"] = L["{0} / {1} suất"],
         ["drawHead"] = L["Quay {0}"]
     };
@@ -251,6 +251,10 @@
                                     <th>@L["Mã trúng thưởng"]</th>
                                     <th>@L["Bộ phận"]</th>
                                     <th>@L["Giải thưởng"]</th>
+                                    @if (canDraw)
+                                    {
+                                        <th></th>
+                                    }
                                 </tr>
                             </thead>
                             <tbody id="sumRows"></tbody>
@@ -295,25 +299,6 @@
         {
             <button class="corner-btn round" id="btnSound" type="button"><svg id="icoSoundOn"><use href="#s-vol"/></svg><svg id="icoSoundOff"><use href="#s-mute"/></svg></button>
         }
-        @{
-            var langBadge = new Dictionary<string, string> { ["vi-VN"] = "VI", ["zh-TW"] = "繁", ["zh-CN"] = "简", ["en-US"] = "EN" };
-            var curLabel = SupportedCultures.Options.FirstOrDefault(o => o.Code == culture).Label ?? SupportedCultures.Options[0].Label;
-        }
-        <div class="lang-pick" id="langPick">
-            <button class="corner-btn wide lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="@L["Ngôn ngữ"]">
-                <svg><use href="#s-globe"/></svg><span>@curLabel</span><svg class="chev"><use href="#s-chev"/></svg>
-            </button>
-            <form class="lang-menu" method="post" asp-controller="Account" asp-action="SetLanguage" role="listbox" aria-label="@L["Ngôn ngữ"]" hidden>
-                <input type="hidden" name="returnUrl" value="@returnUrl" />
-                <div class="lang-title">@L["Ngôn ngữ"]</div>
-                @foreach (var (code, label) in SupportedCultures.Options)
-                {
-                    <button class="lang-opt @(code == culture ? "active" : "")" type="submit" name="culture" value="@code" role="option" aria-selected="@(code == culture ? "true" : "false")">
-                        <span class="lang-badge">@langBadge[code]</span><span class="lang-name">@label</span><svg class="tick"><use href="#s-check"/></svg>
-                    </button>
-                }
-            </form>
-        </div>
         @* Trang quản trị và Đăng xuất không hiện trên màn chiếu (vào /admin để quản lý / đăng xuất) *@
         @if (!signedIn)
         {
@@ -321,28 +306,6 @@
         }
     </div>
 
-    <script>
-        // Menu chọn ngôn ngữ (dùng được cả khi chưa có sự kiện, không phụ thuộc draw.js)
-        (function () {
-            var pick = document.getElementById('langPick');
-            if (!pick) return;
-            var btn = pick.querySelector('.lang-btn'), menu = pick.querySelector('.lang-menu');
-            function setOpen(open) {
-                menu.hidden = !open;
-                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                pick.classList.toggle('open', open);
-                if (open) (menu.querySelector('.lang-opt.active') || menu.querySelector('.lang-opt')).focus();
-            }
-            btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
-            document.addEventListener('click', function (e) { if (!pick.contains(e.target)) setOpen(false); });
-            menu.addEventListener('keydown', function (e) {
-                var opts = Array.prototype.slice.call(menu.querySelectorAll('.lang-opt')), i = opts.indexOf(document.activeElement);
-                if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); btn.focus(); }
-                else if (e.key === 'ArrowDown') { e.preventDefault(); opts[(i + 1) % opts.length].focus(); }
-                else if (e.key === 'ArrowUp') { e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus(); }
-            });
-        })();
-    </script>
     <script src="~/lib/signalr/signalr.min.js"></script>
     @if (Model is null)
     {

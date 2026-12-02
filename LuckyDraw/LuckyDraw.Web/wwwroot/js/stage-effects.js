@@ -605,6 +605,21 @@
             else if (ambientType === 'fireworks') autoBack = Math.max(autoBack, 2500);
             ensureRunning();
         },
+        /** Pháo hoa nhỏ nổ ngay tại điểm (x, y) – toạ độ màn hình (px). Dùng quanh ảnh giải. */
+        burstAt: function (x, y, spread) {
+            if (!fwFront || reduced) return;
+            var name = pick(['Crysanthemum', 'Crysanthemum', 'Ring', 'Crackle', 'Strobe']);
+            var o = shellTypes[name](1);
+            o.spreadSize = spread || rnd(70, 130);
+            o.starLife = o.starLife * 0.55;
+            o.starDensity = 2.6;
+            o.starCount = name === 'Ring' ? 14 : 0;
+            o.pistil = false;
+            o.streamers = false;
+            o.crackle = false;
+            new Shell(fwFront, o).burst(x, y);
+            ensureRunning();
+        },
         burst: function (type) {
             if (!burstLayer || type === 'none') return;
             var L = burstLayer, w = L.w, h = L.h, n = reduced ? 40 : 160;

@@ -19,3 +19,33 @@
         </div>
     </div>
 </div>
+
+@* Hiệu ứng trên ảnh giải (khung trái). Công tắc: checkbox trước, hidden "false" sau như ShowProgress *@
+<h4 class="h6 mt-4 mb-2">@L["Hiệu ứng ảnh giải"]</h4>
+<div class="row g-3 align-items-center">
+    @foreach (var (key, label, on) in new[]
+    {
+        ("ImageOrbit", L["Viền sáng chạy quanh ảnh (khuyên dùng)"].Value, s.ImageOrbit),
+        ("ImageRays", L["Tia sáng xoay sau ảnh"].Value, s.ImageRays),
+        ("ImageMotion", L["Ảnh lắc nhẹ, xoay 3D khi quay"].Value, s.ImageMotion),
+        ("ImageFireworks", L["Pháo hoa nhỏ quanh ảnh"].Value, s.ImageFireworks),
+        ("ImageLights", L["Dải đèn nháy chạy quanh ảnh"].Value, s.ImageLights)
+    })
+    {
+        <div class="col-md-6">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="split@(key)" name="Theme.Layouts.Split.@key" value="true" checked="@on" />
+                <input type="hidden" name="Theme.Layouts.Split.@key" value="false" />
+                <label class="form-check-label" for="split@(key)">@label</label>
+            </div>
+        </div>
+    }
+    <div class="col-md-6">
+        <label class="form-label" for="splitImageFxAlways">@L["Hiệu ứng ảnh chạy khi"]</label>
+        <select class="form-select" id="splitImageFxAlways" name="Theme.Layouts.Split.ImageFxAlways">
+            <option value="false" selected="@(!s.ImageFxAlways)">@L["Chỉ khi đang quay số"]</option>
+            <option value="true" selected="@s.ImageFxAlways">@L["Luôn chạy"]</option>
+        </select>
+        <div class="form-text">@L["Màn chúc mừng hiện lên thì hiệu ứng tạm dừng."]</div>
+    </div>
+</div>

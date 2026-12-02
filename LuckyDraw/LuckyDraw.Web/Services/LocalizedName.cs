@@ -92,6 +92,29 @@ public static class VnTime
         => utc is null ? "" : From(utc.Value).ToString(format, CultureInfo.InvariantCulture);
 }
 
+/// <summary>Chữ Trung (phồn thể) ghi thêm sau chữ Việt trên màn chiếu, lấy từ bản dịch zh-TW có sẵn.</summary>
+public static class ZhLabel
+{
+    private static readonly CultureInfo ZhTw = CultureInfo.GetCultureInfo("zh-TW");
+
+    /// <summary>Bản dịch zh-TW của <paramref name="key"/>; trả "" khi màn chiếu không dùng tiếng Việt (tránh lặp chữ).</summary>
+    public static string Get(IStringLocalizer L, string key)
+    {
+        if (!CultureInfo.CurrentUICulture.Name.StartsWith("vi", StringComparison.OrdinalIgnoreCase)) return "";
+        var old = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = ZhTw;
+            var s = L[key];
+            return s.ResourceNotFound ? "" : s.Value;
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = old;
+        }
+    }
+}
+
 public static class Seniority
 {
     /// <summary>Số tháng thâm niên tròn tính tới ngày sự kiện (khớp cách SQL so sánh ngày).</summary>

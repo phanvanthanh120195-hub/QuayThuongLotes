@@ -2,6 +2,7 @@ using System.IO.Compression;
 using LuckyDraw.Web.Data;
 using LuckyDraw.Web.Data.Repositories;
 using LuckyDraw.Web.Models.Entities;
+using LuckyDraw.Web.Models.Settings;
 using LuckyDraw.Web.Models.ViewModels;
 using LuckyDraw.Web.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -66,7 +67,9 @@ public class ParticipantsController : AdminControllerBase
         var p = ToEntity(model, ev.EventId);
         try
         {
+            var tiers = await TiersAsync(ev);
             var id = await _participants.InsertAsync(p);
+            await FillPercentAsync(ev, tiers, p.EmployeeCode);
             await Audit.LogAsync(AuditActions.ParticipantCreate, ev.EventId, "participant", id, new { p.EmployeeCode, p.FullName });
         }
         catch (Exception ex) when (PgErrors.Is(ex, PgErrors.UniqueViolation))
@@ -104,7 +107,9 @@ public class ParticipantsController : AdminControllerBase
         p.Position = current.Position;
         try
         {
+            var tiers = await TiersAsync(ev);   // suy ra trước khi ngày vào làm đổi
             if (!await _participants.UpdateAsync(p)) return NotFound();
+            await FillPercentAsync(ev, tiers, p.EmployeeCode);
         }
         catch (Exception ex) when (PgErrors.Is(ex, PgErrors.UniqueViolation))
         {
@@ -291,6 +296,16 @@ public class ParticipantsController : AdminControllerBase
             if (i > 0 && map.TryGetValue(stem[..i].Trim(), out hit)) return hit;
         }
         return null;
+    }
+
+    /// <summary>Bảng nhóm thâm niên hiện tại, suy ra từ người tham dự.</summary>
+    private async Task<List<SeniorityTier>> TiersAsync(Event ev)
+        => PercentTiers.Infer(await _participants.ListPercentsAsync(ev.EventId), ev.EventDate);
+
+    /// <summary>Tự điền % nhóm cho người vừa thêm / sửa (không đụng người đặt riêng 100 / 0).</summary>
+    private async Task FillPercentAsync(Event ev, List<SeniorityTier> tiers, string code)
+    {
+        if (PercentTiers.IsComplete(tiers)) await _participants.ApplyPercentAsync(ev.EventId, tiers, new[] { code });
     }
 
     /// <summary>Dữ liệu cho form: bộ phận + giải thưởng và ngày sự kiện (cột phải tính thâm niên / giải đủ điều kiện).</summary>
