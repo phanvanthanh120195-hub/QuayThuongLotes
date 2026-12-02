@@ -931,7 +931,8 @@
         function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text || ''; }
         var name = p ? p.name : '';
         if (name && (LD.culture || '').indexOf('vi') === 0) name = name.charAt(0).toLowerCase() + name.slice(1);   // "Quay giải đặc biệt"
-        set('prizeKicker', p ? T('nowDrawing') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
+        var vi = (LD.culture || '').indexOf('vi') === 0;   // chữ Trung ghi thêm sau chữ Việt (đang tiếng Trung thì không lặp)
+        set('prizeKicker', p ? T('nowDrawing') + (vi ? '(獎品正在抽取中)' : '') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
         set('prizeNameZh', p && p.nameZh);
         set('prizeRewardZh', p && p.rewardZh);   // phần thưởng tiếng Trung (vd. 電動機車), trống = ẩn
         var barTxt = document.getElementById('prizeBarTxt');
@@ -948,13 +949,12 @@
                 }
             }
         }
-        set('drawHead', p ? T('drawHead', name) : '');
+        set('drawHead', p ? T('drawHead', name + (p.nameZh ? '(' + p.nameZh + ')' : '')) : '');   // "Quay giải đặc biệt(特別獎)"
         var bar = document.getElementById('prizeBar');
         if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
     }
 
     function renderPrize() {
-        debugger
         var p = cur(), idle = state.phase === 'idle';
         $('#prev').disabled = !idle || state.idx <= 0;
         $('#next').disabled = !idle || state.idx >= state.prizes.length - 1;
