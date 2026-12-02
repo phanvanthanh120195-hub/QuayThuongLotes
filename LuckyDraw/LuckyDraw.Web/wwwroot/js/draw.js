@@ -187,7 +187,7 @@
         if (c === 'zh-TW') return t.zhTW || t.vi || '';
         if (c === 'zh-CN') return t.zhCN || t.zhTW || t.vi || '';
         if (c.indexOf('en') === 0) return t.en || t.vi || '';
-        return t.vi || '';
+        return t.vi + "(" + t.zhCN +")" || '';
     }
     var fontVar = function (f) { return '"' + String(f || 'Anton').replace(/"/g, '') + '"'; };
 
@@ -1029,6 +1029,7 @@
         if (!LD.canDraw) { b.hidden = true; return; }
         b.hidden = false;
         b.disabled = false;
+        var a = T('start');
         var label = loc(state.ev && state.ev.theme.startButton && state.ev.theme.startButton.label) || T('start');
         switch (state.phase) {
             case 'spinning':

@@ -23,10 +23,10 @@
     var i18n = new Dictionary<string, string>
     {
         ["start"] = L["Bắt đầu"],
-        ["stop"] = L["Dừng"],
-        ["drawing"] = L["Đang quay…"],
-        ["continue"] = L["Tiếp tục"],
-        ["nextPrize"] = L["Giải tiếp theo"],
+        ["stop"] = L["Dừng(停止)"],
+        ["drawing"] = L["Đang quay(抽奖中)…"],
+        ["continue"] = L["Tiếp tục(继续)"],
+        ["nextPrize"] = L["Giải tiếp theo(下一奖)"],
         ["allDone"] = L["Đã quay xong tất cả giải"],
         ["progress"] = L["Đã quay {0} / {1} người trúng giải này"],
         ["notEnough"] = L["Chỉ còn {0} người đủ điều kiện"],
@@ -39,10 +39,10 @@
         ["absentDone"] = L["Đã huỷ kết quả. Bấm Bắt đầu để quay người thay thế."],
         ["congrats"] = L["Chúc mừng"],
         ["wonLabel"] = L["Đã trúng"],
-        ["viewAll"] = L["Xem tất cả"],
-        ["confirm"] = L["Xác nhận"],
-        ["skip"] = L["Bỏ qua"],
-        ["close"] = L["Đóng"],
+        ["viewAll"] = L["Xem tất cả(查看全部)"],
+        ["confirm"] = L["Xác nhận(确认)"],
+        ["skip"] = L["Bỏ qua(跳过)"],
+        ["close"] = L["Đóng(关闭)"],
         ["allPrizes"] = L["Tất cả giải"],
         ["sumTotal"] = L["Tổng cộng: {0} người trúng trong {1} giải"],
         ["prizeTotal"] = L["Tổng cộng: {0} suất trong {1} giải · đã quay {2}"],
@@ -76,7 +76,7 @@
         ["sessionExpired"] = L["Phiên đăng nhập đã hết hạn, hãy đăng nhập lại."],
         // Chi tiết riêng của bố cục (vd. Hai khung) – phần tử nào có trong bố cục thì draw.js điền
         ["nowDrawing"] = L["Giải đang quay"],
-        ["prizeBarTxt"] = L["{0} / {1} suất"],
+        ["prizeBarTxt"] = L["{0} / {1} suất(份)"],
         ["drawHead"] = L["Quay {0}"]
     };
     var cfg = new { i18n, layout, layoutPreview, token = Antiforgery.GetAndStoreTokens(Context).RequestToken, canDraw, culture };
@@ -152,7 +152,7 @@
                 <h2 class="honor-title gold-text" id="honorTitle"></h2>
             </div>
             <div class="honor-view" id="honorView"><div class="honor-track" id="honorTrack"></div></div>
-            <div class="honor-hint">@L["Space: tạm dừng · ↑↓: tốc độ · lăn chuột: cuộn · Esc: đóng"]</div>
+         @*    <div class="honor-hint">@L["Space: tạm dừng · ↑↓: tốc độ · lăn chuột: cuộn · Esc: đóng"]</div> *@
             <button class="honor-x" type="button" id="honorClose" aria-label="@L["Đóng"]">×</button>
         </div>
 
