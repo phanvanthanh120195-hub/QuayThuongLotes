@@ -791,7 +791,7 @@
         function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text || ''; }
         var name = p ? p.name : '';
         if (name && (LD.culture || '').indexOf('vi') === 0) name = name.charAt(0).toLowerCase() + name.slice(1);   // "Quay giải đặc biệt"
-        set('prizeKicker', p ? T('nowDrawing') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
+        set('prizeKicker', p ? T('nowDrawing') +"(奖品正在抽取中)" + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
         set('prizeNameZh', p && p.nameZh);
         set('prizeMeta', p ? T('prizeMeta', p.quantity, p.drawPerTurn) : '');
         set('prizeBarTxt', p ? T('prizeBarTxt', p.won, p.quantity) : '');
