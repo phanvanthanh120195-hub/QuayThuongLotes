@@ -597,6 +597,14 @@ body.light .event-title.title-3d {
     font-style: normal;
 }
 
+/* draw.js (sizeSlots) đang đo cỡ ô: bỏ hiệu ứng nhấn nút / loé ô để vài px lòi ra không bị tính là tràn khung
+   (!important thắng cả animation → hiệu ứng không chạy lại từ đầu, bỏ class là chạy tiếp) */
+body.fit-measuring .start-btn,
+body.fit-measuring .box {
+    transform: none !important;
+    transition: none !important;
+}
+
 /* Ô vừa dừng: loé sáng rồi dịu dần (giống bảng quay số trong video) */
 .box.hit {
     animation: hitflash .65s ease-out;

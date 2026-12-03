@@ -396,14 +396,21 @@
         // ép nhỏ hơn hẳn cỡ bề ngang cho phép → thu nhỏ ảnh từng bước (tối thiểu 90px) cho tới khi ô đạt cỡ bề ngang.
         var badge = classic && document.querySelector('.prize-badge');
         if (badge) badge.style.removeProperty('--badge');
-        var b = best();
-        if (badge && b < top * 0.92) {
-            var size = badge.getBoundingClientRect().height;
-            while (b < top * 0.92 && size > 90) {
-                size = Math.max(90, Math.round(size * 0.85));
-                badge.style.setProperty('--badge', size + 'px');
-                b = best();
+        // Lúc đo tắt hiệu ứng dịch / phóng to (nút đang lún khi nhấn chuột, ô đang loé khi vừa dừng – stage.css):
+        // vài px lòi ra ngoài khung làm mọi cỡ ô đều "tràn" → ô bị co về cỡ nhỏ nhất
+        document.body.classList.add('fit-measuring');
+        try {
+            var b = best();
+            if (badge && b < top * 0.92) {
+                var size = badge.getBoundingClientRect().height;
+                while (b < top * 0.92 && size > 90) {
+                    size = Math.max(90, Math.round(size * 0.85));
+                    badge.style.setProperty('--badge', size + 'px');
+                    b = best();
+                }
             }
+        } finally {
+            document.body.classList.remove('fit-measuring');
         }
     }
 
