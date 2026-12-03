@@ -668,4 +668,6 @@
   <data name="Màn chúc mừng hiện lên thì hiệu ứng tạm dừng." xml:space="preserve"><value>恭喜画面出现时效果会暂停。</value></data>
   <data name="Dải đèn nháy chạy quanh ảnh" xml:space="preserve"><value>图片周围跑马灯</value></data>
   <data name="Viền sáng chạy quanh ảnh (khuyên dùng)" xml:space="preserve"><value>图片周围流光边框（推荐）</value></data>
+  <data name="Mật độ pháo hoa khi quay" xml:space="preserve"><value>抽奖时烟花密度</value></data>
+  <data name="Pháo hoa bắn thêm trong lúc quay số. 0% = giống lúc chưa quay, không che dãy số (quay xong vẫn có pháo chúc mừng). Kéo lớn để bắn dày hơn." xml:space="preserve"><value>抽奖时额外的烟花。0% = 与未抽奖时相同，不遮挡号码（抽完仍有庆祝烟花）。往大拉可更密集。</value></data>
 </root>

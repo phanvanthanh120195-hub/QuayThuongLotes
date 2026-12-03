@@ -29,6 +29,12 @@ public class ThemeSettings
     public string SpinEffect { get; set; } = "fireworks";
     /// <summary>Tốc độ bay của pháo hoa (%): 100 = tốc độ thật, nhỏ hơn = chậm (kiểu quay chậm), lớn hơn = nhanh.</summary>
     public int FireworksSpeed { get; set; } = 100;
+    /// <summary>
+    /// Pháo hoa BẮN THÊM trong lúc quay (%): 0 (mặc định) = giống lúc chưa quay, không che dãy số;
+    /// 100 = dày nhất (1–2 quả mỗi 0,3–0,65 giây). Quay xong vẫn có loạt pháo của "Hiệu ứng chúc mừng".
+    /// Chỉ áp dụng khi "Hiệu ứng khi đang quay" = Pháo hoa.
+    /// </summary>
+    public int SpinFireworksDensity { get; set; } = 0;
     public string TitleFont { get; set; } = "Playfair Display";
     public string TitleColor { get; set; } = "#FFD86B";
     public int TitleSize { get; set; } = 64;

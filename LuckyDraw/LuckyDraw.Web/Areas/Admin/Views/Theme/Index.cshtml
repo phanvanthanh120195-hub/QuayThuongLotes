@@ -250,6 +250,13 @@
                             <datalist id="fwSpeedMarks"><option value="50"></option><option value="100"></option><option value="150"></option></datalist>
                             <div class="form-text">@L["100% = tốc độ thật. Kéo nhỏ để pháo bay và nổ chậm lại (quay chậm), kéo lớn để nhanh hơn."]</div>
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fwSpinDensity">@L["Mật độ pháo hoa khi quay"] <span class="muted" data-out="fwdensity">@t.SpinFireworksDensity</span>%</label>
+                            <input type="range" class="form-range" id="fwSpinDensity" min="0" max="100" step="10" name="Theme.SpinFireworksDensity" value="@t.SpinFireworksDensity"
+                                   oninput="document.querySelector('[data-out=fwdensity]').textContent = this.value" list="fwDensityMarks" />
+                            <datalist id="fwDensityMarks"><option value="0"></option><option value="50"></option><option value="100"></option></datalist>
+                            <div class="form-text">@L["Pháo hoa bắn thêm trong lúc quay số. 0% = giống lúc chưa quay, không che dãy số (quay xong vẫn có pháo chúc mừng). Kéo lớn để bắn dày hơn."]</div>
+                        </div>
                     </div>
                     <div class="form-check form-switch mt-3">
                         @* checkbox trước, hidden "false" sau: model binding lấy giá trị đầu tiên *@

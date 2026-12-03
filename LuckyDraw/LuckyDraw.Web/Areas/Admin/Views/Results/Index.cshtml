@@ -116,13 +116,11 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Đóng"]"></button>
             </div>
             <div class="modal-body">
-                <p>@L["Tất cả {0} kết quả hiện tại sẽ bị xoá (xoá mềm) và mọi người được quay lại từ đầu. Cờ vắng mặt cũng được bỏ. Thường dùng sau khi quay thử.", totalWon]</p>
-                <label class="form-label" for="confirmName">@L["Gõ lại tên sự kiện (tiếng Việt) để xác nhận"]: <b>@Model.Event.NameVi</b></label>
-                <input class="form-control" id="confirmName" name="confirmName" autocomplete="off" data-confirm-text="@Model.Event.NameVi" data-confirm-target="#resetBtn" />
+                <p class="mb-0">@L["Tất cả {0} kết quả hiện tại sẽ bị xoá (xoá mềm) và mọi người được quay lại từ đầu. Cờ vắng mặt cũng được bỏ. Thường dùng sau khi quay thử.", totalWon]</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">@L["Huỷ"]</button>
-                <button type="submit" class="btn btn-primary" id="resetBtn" disabled>@L["Reset kết quả"]</button>
+                <button type="submit" class="btn btn-primary" id="resetBtn">@L["Reset kết quả"]</button>
             </div>
         </form>
     </div>

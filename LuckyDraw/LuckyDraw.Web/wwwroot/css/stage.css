@@ -231,7 +231,7 @@ body.light .gold-text {
 }
 
 .title-banner .event-title {
-    font-size: 1em;
+    font-size: 1.2em;
     margin: -.14em 0 -.24em;
     max-width: calc(96vw - 2.8em);
 }

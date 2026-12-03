@@ -250,6 +250,8 @@
         ImageFx.sync();
         document.title = ev.name + ' · LuckyDraw';
         StageFx.setSpeed(t.fireworksSpeed || 100);
+        // Admin › Giao diện › Mật độ pháo hoa khi quay: 0 (mặc định) = lúc quay giống lúc chờ, không che dãy số
+        if (StageFx.setSpinDensity) StageFx.setSpinDensity(t.spinFireworksDensity || 0);
         StageFx.setAmbient(t.stageEffect);
         poke();   // bật / tắt "Làm mờ khi không di chuột" có tác dụng ngay
     }
@@ -763,19 +765,6 @@
     }
 
     function absentLabel() { return T('absent') + (LD.i18n.absentZh ? ' ' + LD.i18n.absentZh : ''); }
-
-    /** "Vắng mặt" ở màn "Kết quả vừa quay": huỷ kết quả + đánh dấu vắng mặt, màn này bỏ người đó (hết người thì đóng). */
-    function absentFromLast(w) {
-        confirmAbsent(w).then(function (ok) {
-            if (!ok) return;
-            api('/api/results/' + w.resultId + '/absent', { method: 'POST' }).then(function () {
-                toast(T('absentDone'));
-                state.freshBatch = null;
-                state.needRefresh = true;
-                return syncLast();
-            }).catch(function (e) { toast(e.message, true); syncLast(); });
-        });
-    }
 
     /**
      * Đồng bộ màn "Kết quả vừa quay" với server (sau khi huỷ ở đây hoặc ở màn chiếu khác – ResultChanged):
@@ -1311,14 +1300,6 @@
                 c.appendChild(el('div', 'cgf-code', x.code));
                 c.appendChild(el('div', 'cgf-name', x.name));
                 if (x.department) c.appendChild(el('div', 'cgf-pos', x.department));
-                // "Kết quả vừa quay" nhiều người: mỗi thẻ có nút Vắng mặt riêng (chỉ MC/Admin)
-                if (mode === 'last' && LD.canDraw) {
-                    var ab = el('button', 'cgf-absent', absentLabel());
-                    ab.type = 'button';
-                    ab.title = T('absentTitle');
-                    ab.addEventListener('click', function (e) { e.stopPropagation(); absentFromLast(x); });
-                    c.appendChild(ab);
-                }
                 grid.appendChild(c);
             });
             wrap.appendChild(grid);
@@ -1335,7 +1316,7 @@
             // Bỏ qua chỉ cho MC/Admin và chỉ khi lượt này có 1 người (nhiều người thì huỷ từng người ở bảng kết quả)
             if (LD.canDraw && winners.length === 1) action(T('skip'), 'ghost', function () { skipWinner(winners[0]); });
         } else {
-            if (LD.canDraw && winners.length === 1) action(absentLabel(), 'ghost', function () { absentFromLast(winners[0]); });
+            // "Kết quả vừa quay": chỉ xem lại – không có nút Vắng mặt (đánh dấu vắng mặt ở bảng "Danh sách trúng giải")
             action(T('viewAll'), 'ghost', function () { closeCongrats(); openSummary(); });
             action(T('close'), 'gold', closeCongrats);
         }

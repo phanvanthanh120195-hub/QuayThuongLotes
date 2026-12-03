@@ -162,6 +162,7 @@ public class ThemeController : AdminControllerBase
             StageEffect = Pick(t.StageEffect, ThemeOptions.StageEffects.Select(p => p.Key), d.StageEffect),
             SpinEffect = Pick(t.SpinEffect, ThemeOptions.SpinEffects.Select(p => p.Key), d.SpinEffect),
             FireworksSpeed = t.FireworksSpeed <= 0 ? d.FireworksSpeed : Math.Clamp(t.FireworksSpeed, 30, 200),
+            SpinFireworksDensity = Math.Clamp(t.SpinFireworksDensity, 0, 100),   // 0 = lúc quay giống lúc chờ
             TitleFont = Pick(t.TitleFont, ThemeOptions.Fonts, d.TitleFont),
             TitleColor = Color(t.TitleColor, d.TitleColor),
             TitleSize = Math.Clamp(t.TitleSize, 24, 140),

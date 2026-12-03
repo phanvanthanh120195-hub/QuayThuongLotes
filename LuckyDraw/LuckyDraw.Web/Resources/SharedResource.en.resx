@@ -668,4 +668,6 @@
   <data name="Màn chúc mừng hiện lên thì hiệu ứng tạm dừng." xml:space="preserve"><value>Effects pause while the congratulations screen is shown.</value></data>
   <data name="Dải đèn nháy chạy quanh ảnh" xml:space="preserve"><value>Chasing marquee lights around image</value></data>
   <data name="Viền sáng chạy quanh ảnh (khuyên dùng)" xml:space="preserve"><value>Glowing light running around image (recommended)</value></data>
+  <data name="Mật độ pháo hoa khi quay" xml:space="preserve"><value>Fireworks density while drawing</value></data>
+  <data name="Pháo hoa bắn thêm trong lúc quay số. 0% = giống lúc chưa quay, không che dãy số (quay xong vẫn có pháo chúc mừng). Kéo lớn để bắn dày hơn." xml:space="preserve"><value>Extra fireworks while drawing. 0% = same as before drawing, digits stay clear (the celebration fireworks still play after the draw). Drag up for denser fireworks.</value></data>
 </root>

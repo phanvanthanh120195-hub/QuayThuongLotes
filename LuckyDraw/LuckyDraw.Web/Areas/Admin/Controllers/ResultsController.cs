@@ -87,17 +87,14 @@ public class ResultsController : AdminControllerBase
         return Back(returnUrl);
     }
 
-    /// <summary>Reset toàn bộ kết quả của sự kiện. Phải gõ lại đúng tên sự kiện để xác nhận.</summary>
+    /// <summary>Reset toàn bộ kết quả của sự kiện (xác nhận bằng hộp thoại, chống CSRF bằng token của form).</summary>
     [HttpPost("/admin/results/reset")]
-    public async Task<IActionResult> Reset(string? confirmName)
+    public async Task<IActionResult> Reset()
     {
+        // Xác nhận bằng hộp thoại "Reset toàn bộ kết quả" (không còn bắt gõ lại tên sự kiện).
+        // Kết quả chỉ bị xoá mềm → khôi phục được từng người ở tab "Kết quả đã xoá".
         var ev = await WorkingEventAsync();
         if (ev is null) return NoEvent();
-        if (!string.Equals(confirmName?.Trim(), ev.NameVi, StringComparison.Ordinal))
-        {
-            Error(L["Tên sự kiện nhập lại không khớp, chưa reset."]);
-            return RedirectToAction(nameof(Index));
-        }
         var audit = Audit.Build(AuditActions.ResultReset, ev.EventId, "event", ev.EventId);
         var n = await _results.ResetAllAsync(ev.EventId, Audit.CurrentUser, audit);
         await Realtime.ResultChanged(ev.EventId, null);

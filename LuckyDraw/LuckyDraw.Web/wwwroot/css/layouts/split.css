@@ -5,6 +5,13 @@
    Biến từ draw.js: --split-left (độ rộng khung trái, Admin), --pill-top (mép trên thanh công cụ).
    ===================================================================== */
 
+/* Pháo hoa nền (hiệu ứng sân khấu, canvas #fxAmbient): mặc định z-index -1 nằm sau mọi thứ → ở bố cục này
+   bị hai khung tối (nền mờ + blur) che gần hết. Đưa lên TRÊN hai khung, vẫn DƯỚI thanh công cụ / nút góc (40),
+   màn chúc mừng (70), Vinh danh (71), pháo chúc mừng (72), hộp thoại (75). Canvas không nhận chuột. */
+body.layout-split #fxAmbient {
+    z-index: 5;
+}
+
 /* Khu chính chiếm đủ chiều cao, đáy dừng trên thanh công cụ (vị trí thanh đo bằng JS → --pill-top) */
 body.layout-split .split-main {
     height: 100%;

@@ -520,6 +520,7 @@
     var ambient, burstLayer, fwBack, fwFront;
     var ambientType = 'none', spinOn = false, timer = 0, autoBack = 0, last = 0, running = false;
     var simSpeed = 1;          // tốc độ mô phỏng pháo hoa (cấu hình "Tốc độ bay của pháo hoa")
+    var spinDensity = 0;       // pháo bắn thêm lúc quay, 0–1 (cấu hình "Mật độ pháo hoa khi quay"); 0 = như lúc chờ
 
     function spawnAmbient(dt) {
         var L = ambient, w = L.w, h = L.h;
@@ -541,11 +542,13 @@
     function scheduleBack(ms) {
         autoBack -= ms;
         if (autoBack > 0) return;
-        if (spinOn) {
-            // Đang quay: 1–2 quả cỡ vừa mỗi 0,3–0,65 giây
+        if (spinOn && spinDensity > 0) {
+            // Đang quay + có bật bắn thêm: 1–2 quả cỡ vừa mỗi 0,3–0,65 giây (ở mật độ 100%).
+            // Mật độ thấp hơn (Admin › Giao diện) → giãn khoảng cách giữa các lần bắn và ít quả đôi hơn.
+            // Mật độ 0% (mặc định) → đi nhánh dưới: giống hệt lúc chưa quay, không che dãy số.
             fwBack.launchRandom(rnd(1, 2.2), true);
-            if (Math.random() < 0.45) setTimeout(function () { fwBack.launchRandom(rnd(1, 2), true); }, 120);
-            autoBack = rnd(300, 650);
+            if (Math.random() < 0.45 * spinDensity) setTimeout(function () { fwBack.launchRandom(rnd(1, 2), true); }, 120);
+            autoBack = rnd(300, 650) / spinDensity;
         } else {
             // Nền lúc chờ: một quả rồi nghỉ cho tới khi nó tàn
             var shell = fwBack.launchRandom(rnd(1, 2.4), false);
@@ -559,7 +562,8 @@
         var dt = frameTime / 1000, lag = frameTime / 16.6667;
         if (!document.hidden) {
             if (ambientType !== 'none' && ambientType !== 'fireworks') spawnAmbient(dt);
-            if (spinOn || ambientType === 'fireworks') scheduleBack(frameTime * simSpeed);
+            // Mật độ khi quay = 0% thì lúc quay chỉ có pháo nền như lúc chờ (khi hiệu ứng sân khấu là Pháo hoa)
+            if ((spinOn && spinDensity > 0) || ambientType === 'fireworks') scheduleBack(frameTime * simSpeed);
         }
         ambient.step(dt);
         burstLayer.step(dt);
@@ -593,6 +597,11 @@
             var p = Number(percent);
             simSpeed = isFinite(p) && p > 0 ? Math.max(0.3, Math.min(2, p / 100)) : 1;
         },
+        /** Mật độ pháo hoa BẮN THÊM trong lúc quay (%): 0 = giống lúc chưa quay (mặc định), 100 = dày nhất. */
+        setSpinDensity: function (percent) {
+            var p = Number(percent);
+            spinDensity = isFinite(p) && p > 0 ? Math.min(1, p / 100) : 0;
+        },
         setAmbient: function (type) {
             ambientType = reduced ? 'none' : (type || 'none');
             ambient.p.length = 0;
@@ -601,7 +610,7 @@
         },
         spin: function (on) {
             spinOn = !!on && !reduced;
-            if (spinOn) autoBack = 0;
+            if (spinOn && spinDensity > 0) autoBack = 0;   // mật độ 0%: giữ nguyên nhịp pháo nền, không bắn ngay lúc bấm
             else if (ambientType === 'fireworks') autoBack = Math.max(autoBack, 2500);
             ensureRunning();
         },
