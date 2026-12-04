@@ -119,7 +119,7 @@ public class ViewApiController : ControllerBase
             items = result.Items.Select(p => new ParticipantViewDto(
                 p.EmployeeCode, LocalizedName.Person(p), LocalizedName.Department(p),
                 p.WonPrizeId != null ? "won" : p.IsAbsent ? "absent" : "waiting",
-                LocalizedName.WonPrize(p), p.PhotoPath, p.Position)),
+                LocalizedName.WonPrize(p), p.PhotoPath, p.Position, p.FullNameZh, p.DepartmentNameZhCn)),
             total = result.Total,
             page = result.Page,
             totalPages = result.TotalPages

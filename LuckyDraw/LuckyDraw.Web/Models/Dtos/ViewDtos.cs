@@ -65,14 +65,17 @@ public record ResultViewDto(
     string DrawnAt,
     Guid BatchId,
     string? Photo,
-    string? Position)
+    string? Position,
+    string? PrizeNameZhCn,
+    string? FullNameZh, 
+    string? DepartmentNameZhCn)
 {
     public static ResultViewDto From(DrawResultRow r) => new(
         r.ResultId, r.PrizeId, LocalizedName.Prize(r), r.EmployeeCode, LocalizedName.Person(r), LocalizedName.Department(r),
-        VnTime.Format(r.DrawnAt, "HH:mm:ss"), r.BatchId, r.PhotoPath, r.Position);
+        VnTime.Format(r.DrawnAt, "HH:mm:ss"), r.BatchId, r.PhotoPath, r.Position, r.PrizeNameZhCn, r.FullNameZh, r.DepartmentNameZhCn);
 }
 
-public record ParticipantViewDto(string Code, string Name, string? Department, string Status, string? Prize, string? Photo, string? Position);
+public record ParticipantViewDto(string Code, string Name, string? Department, string Status, string? Prize, string? Photo, string? Position, string? FullNameZh, string? DepartmentNameZhCn);
 
 /// <param name="RequestId">
 /// Mã lượt quay do màn chiếu tạo, gửi lại y nguyên khi thử lại sau lỗi mạng.

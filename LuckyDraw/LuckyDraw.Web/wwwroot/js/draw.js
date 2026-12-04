@@ -1225,12 +1225,12 @@
             tr.appendChild(n);
             var who = el('td'), w = el('div', 'dm-person');
             w.appendChild(photoEl(r, 'dm-photo'));
-            w.appendChild(el('b', null, r.name));
+            w.appendChild(el('b', null, r.name + (r.fullNameZh != null ? "(" + r.fullNameZh + ")" : "")));
             who.appendChild(w);
             tr.appendChild(who);
             tr.appendChild(el('td')).appendChild(el('span', 'dm-code', r.code));
-            tr.appendChild(el('td', 'dm-muted', r.department || ''));
-            tr.appendChild(el('td')).appendChild(el('span', 'dm-tag prize', r.prizeName));
+            tr.appendChild(el('td', 'dm-muted', r.department + (r.departmentNameZhCn != null ? "(" + r.departmentNameZhCn + ")" : '') || ''));
+            tr.appendChild(el('td')).appendChild(el('span', 'dm-tag prize', r.prizeName + (r.prizeNameZhCn != null ? "(" + r.prizeNameZhCn + ")" : "")));
             if (LD.canDraw) {
                 var act = el('td', 'c');
                 if (state.phase === 'idle') {
@@ -1276,10 +1276,10 @@
             fr.appendChild(el('div', 'cgf-hello cf-ribbon', hello));
             if (w.photo) fr.appendChild(photoEl(w, 'cgf-photo'));
             fr.appendChild(el('div', 'cgf-code', w.code));
-            fr.appendChild(el('div', 'cgf-name', w.name));
-            if (w.department) fr.appendChild(el('div', 'cgf-pos', w.department));
+            fr.appendChild(el('div', 'cgf-name', w.name + (w.fullNameZh != null ? "(" + w.fullNameZh + ")" : "")));
+            if (w.department) fr.appendChild(el('div', 'cgf-pos', w.department + (w.departmentNameZhCn != null ? "(" + w.departmentNameZhCn +")" : "")));
             fr.appendChild(el('div', 'cgf-won', T('wonLabel')));
-            fr.appendChild(el('div', 'cgf-prize', w.prizeName));
+            fr.appendChild(el('div', 'cgf-prize', w.prizeName + (w.prizeNameZhCn != null ? "(" + w.prizeNameZhCn +")" : "")));
             wrap.appendChild(fr);
         } else {
             // Nhiều người: "Chúc mừng / Đã trúng / tên giải" đặt sát đầu màn hình, chữ to; lưới thẻ nằm giữa phần còn lại
@@ -1287,7 +1287,7 @@
             var head = el('div', 'cgf-head');
             head.appendChild(el('div', 'cgf-hello', hello));
             head.appendChild(el('div', 'cgf-won', T('wonLabel')));
-            head.appendChild(el('div', 'cgf-prize', winners[0].prizeName));
+            head.appendChild(el('div', 'cgf-prize', winners[0].prizeName + (winners[0].prizeNameZhCn != null ? "(" + winners[0].prizeNameZhCn + ")" : "")));
             wrap.appendChild(head);
             var grid = el('div', 'cgf-grid' + (winners.length > 8 ? ' dense' : '')), anyPhoto = winners.some(function (x) { return !!x.photo; });
             winners.forEach(function (x, i) {
@@ -1296,8 +1296,8 @@
                 c.style.setProperty('--len', String(Math.max(4, String(x.code || '').length)));   // co chữ mã theo độ dài
                 if (anyPhoto) c.appendChild(photoEl(x, 'cgf-mini-photo'));
                 c.appendChild(el('div', 'cgf-code', x.code));
-                c.appendChild(el('div', 'cgf-name', x.name));
-                if (x.department) c.appendChild(el('div', 'cgf-pos', x.department));
+                c.appendChild(el('div', 'cgf-name', x.name + (x.fullNameZh != null ? "(" + x.fullNameZh + ")" : "")));
+                if (x.department) c.appendChild(el('div', 'cgf-pos', x.department + (x.departmentNameZhCn != null ? "(" + x.departmentNameZhCn + ")" : "")));
                 grid.appendChild(c);
             });
             wrap.appendChild(grid);
@@ -1683,7 +1683,7 @@
                 tr.appendChild(n);
                 var who = el('td'), w = el('div', 'dm-person');
                 w.appendChild(photoEl(p, 'dm-photo'));
-                w.appendChild(el('b', null, p.name));
+                w.appendChild(el('b', null, p.name + (p.fullNameZh != null ? "(" + p.fullNameZh + ")" : "")));
                 who.appendChild(w);
                 tr.appendChild(who);
                 tr.appendChild(el('td')).appendChild(el('span', 'dm-code', p.code));

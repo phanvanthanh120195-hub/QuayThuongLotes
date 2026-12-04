@@ -31,33 +31,33 @@
         ["progress"] = L["Đã quay {0} / {1} người trúng giải này"],
         ["notEnough"] = L["Chỉ còn {0} người đủ điều kiện"],
         ["noResults"] = L["Chưa có người trúng giải này."],
-        ["noPrizes"] = L["Chưa có giải thưởng"],
-        ["absent"] = L["Vắng mặt"],
-        ["absentTitle"] = L["Vắng mặt – huỷ kết quả để quay người khác"],
+        ["noPrizes"] = L["Chưa có giải thưởng(尚无奖项)"],
+        ["absent"] = L["Vắng mặt(缺席)"],
+        ["absentTitle"] = L["Vắng mặt – huỷ kết quả để quay người khác(缺席 – 取消结果以抽取其他人)"],
         ["confirmAbsent"] = L["Xác nhận {0} vắng mặt? Kết quả của người này bị huỷ và họ không được quay nữa."],
         ["absentDone"] = L["Đã huỷ kết quả. Bấm Bắt đầu để quay người thay thế."],
         ["congrats"] = L["Chúc mừng"],
-        ["wonLabel"] = L["Đã trúng"],
+        ["wonLabel"] = L["Đã trúng(已中奖)"],
         ["viewAll"] = L["Xem tất cả(查看全部)"],
         ["confirm"] = L["Xác nhận(确认)"],
         ["skip"] = L["Bỏ qua(跳过)"],
         ["close"] = L["Đóng(关闭)"],
         ["allPrizes"] = L["Tất cả giải"],
-        ["sumTotal"] = L["Tổng cộng: {0} người trúng trong {1} giải"],
-        ["prizeTotal"] = L["Tổng cộng: {0} suất trong {1} giải · đã quay {2}"],
+        ["sumTotal"] = L["Tổng cộng: {0} người trúng trong {1} giải(总计：{0} 人获奖，共 {1} 个奖项)"],
+        ["prizeTotal"] = L["Tổng cộng: {0} suất trong {1} giải · đã quay {2}(总计：{1} 次抽奖中 {0} 个名额 · 已完成 {2} 次抽奖)"],
         ["manual"] = L["Thủ công"],
         ["auto"] = L["Tự động"],
         ["senAny"] = L["Không giới hạn"],
         ["senMin"] = L["Từ {0} tháng"],
         ["senMax"] = L["Dưới {0} tháng"],
         ["senRange"] = L["Từ {0} đến dưới {1} tháng"],
-        ["doneTag"] = L["Đã xong"],
+        ["doneTag"] = L["Đã xong(已完成)"],
         ["pressToContinue"] = L["Bấm Enter hoặc chạm vào màn hình để tiếp tục"],
-        ["statusWon"] = L["Đã trúng"],
-        ["statusAbsent"] = L["Vắng mặt"],
-        ["statusWaiting"] = L["Chưa trúng"],
+        ["statusWon"] = L["Đã trúng(中奖)"],
+        ["statusAbsent"] = L["Vắng mặt(缺席)"],
+        ["statusWaiting"] = L["Chưa trúng(未中)"],
         ["total"] = L["Tổng {0} người"],
-        ["peopleTotal"] = L["Tổng cộng: {0} người · trang {1}/{2}"],
+        ["peopleTotal"] = L["Tổng cộng: {0} người · trang {1}/{2}(总计：{0} 人 · 第 {1}/{2} 页)"],
         ["prevPage"] = L["Trang trước"],
         ["nextPage"] = L["Trang sau"],
         ["noLast"] = L["Chưa có lượt quay nào."],
@@ -159,35 +159,35 @@
             <div class="dmodal" role="dialog" aria-labelledby="peopleTitle">
                 <div class="dm-head">
                     <div>
-                        <h2 id="peopleTitle">@L["Người tham dự"]</h2>
-                        <p>@L["Danh sách người được quay của sự kiện"]</p>
+                        <h2 id="peopleTitle">@L["Người tham dự"]@L["(参与者)"]</h2>
+                        <p>@L["Danh sách người được quay của sự kiện"]@L["(活动抽奖人员列表)"]</p>
                     </div>
                     <button class="dm-x" type="button" data-close aria-label="@L["Đóng"]">×</button>
                 </div>
                 <div class="dm-bar"><span class="dm-total" id="peopleTotal"></span></div>
                 <div class="dm-body">
                     <div class="dm-tools">
-                        <div class="dm-search"><input id="peopleSearch" type="search" placeholder="@L["Tìm theo mã hoặc tên…"]" /></div>
+                        <div class="dm-search"><input id="peopleSearch" type="search" placeholder="@L["Tìm theo mã hoặc tên(按编号或姓名搜索)…"]" /></div>
                     </div>
                     <div class="dm-table">
                         <table>
                             <thead>
                                 <tr>
                                     <th class="c">#</th>
-                                    <th>@L["Họ và tên"]</th>
-                                    <th>@L["Mã nhân viên"]</th>
-                                    <th>@L["Bộ phận"]</th>
-                                    <th>@L["Trạng thái"]</th>
+                                    <th>@L["Họ và tên"]@L["(姓名)"]</th>
+                                    <th>@L["Mã nhân viên"]@L["(员工编号)"]</th>
+                                    <th>@L["Bộ phận"]@L["(部门)"]</th>
+                                    <th>@L["Trạng thái"]@L["(状态)"]</th>
                                 </tr>
                             </thead>
                             <tbody id="peopleRows"></tbody>
                         </table>
-                        <div class="dm-empty" id="peopleEmpty" hidden>@L["Không có kết quả phù hợp"]</div>
+                        <div class="dm-empty" id="peopleEmpty" hidden>@L["Không có kết quả phù hợp"]@L["(没有匹配的结果)"]</div>
                     </div>
                 </div>
                 <div class="dm-foot">
                     <div class="dm-pager" id="peoplePager"></div>
-                    <button class="dm-btn" type="button" data-close>@L["Đóng"]</button>
+                    <button class="dm-btn" type="button" data-close>@L["Đóng"]@L["(关闭)"]</button>
                 </div>
             </div>
         </div>
@@ -196,8 +196,8 @@
             <div class="dmodal" role="dialog" aria-labelledby="prizeTitle">
                 <div class="dm-head">
                     <div>
-                        <h2 id="prizeTitle">@L["Thông tin giải thưởng"]</h2>
-                        <p>@L["Danh sách giải, số lượng và tiến độ quay"]</p>
+                        <h2 id="prizeTitle">@L["Thông tin giải thưởng"]@L["奖项信息"]</h2>
+                        <p>@L["Danh sách giải, số lượng và tiến độ quay"]@L["奖项、数量和抽奖进度列表"]</p>
                     </div>
                     <button class="dm-x" type="button" data-close aria-label="@L["Đóng"]">×</button>
                 </div>
@@ -208,11 +208,11 @@
                             <thead>
                                 <tr>
                                     <th class="c">#</th>
-                                    <th>@L["Giải thưởng"]</th>
-                                    <th class="c">@L["Số lượng"]</th>
-                                    <th class="c">@L["Mỗi lượt"]</th>
-                                    <th>@L["Đã quay"]</th>
-                                    <th class="c">@L["Còn lại"]</th>
+                                    <th>@L["Giải thưởng"]@L["(奖项)"]</th>
+                                    <th class="c">@L["Số lượng"]@L["(数量)"]</th>
+                                    <th class="c">@L["Mỗi lượt"]@L["(每轮)"]</th>
+                                    <th>@L["Đã quay"]@L["(已抽奖)"]</th>
+                                    <th class="c">@L["Còn lại"]@L["(剩余)"]</th>
                                 </tr>
                             </thead>
                             <tbody id="prizeRows"></tbody>
@@ -221,7 +221,7 @@
                 </div>
                 <div class="dm-foot">
                     <span></span>
-                    <button class="dm-btn" type="button" data-close>@L["Đóng"]</button>
+                    <button class="dm-btn" type="button" data-close>@L["Đóng"]@L["(关闭)"]</button>
                 </div>
             </div>
         </div>
@@ -230,15 +230,15 @@
             <div class="dmodal" role="dialog" aria-labelledby="sumTitle">
                 <div class="dm-head">
                     <div>
-                        <h2 id="sumTitle">@L["Kết quả quay số"]</h2>
-                        <p>@L["Xem toàn bộ người trúng theo từng giải"]</p>
+                        <h2 id="sumTitle">@L["Kết quả quay số"]@L["(抽奖结果)"]</h2>
+                        <p>@L["Xem toàn bộ người trúng theo từng giải"]@L["(查看每个奖项的所有中奖者)"]</p>
                     </div>
-                    <button class="dm-x" type="button" data-close aria-label="@L["Đóng"]">×</button>
+                    <button class="dm-x" type="button" data-close aria-label="@L["Đóng"]@L["(关闭)"]">×</button>
                 </div>
                 <div class="dm-bar"><span class="dm-total" id="sumTotal"></span></div>
                 <div class="dm-body">
                     <div class="dm-tools">
-                        <div class="dm-search"><input id="sumSearch" type="search" placeholder="@L["Tìm kiếm kết quả…"]" /></div>
+                        <div class="dm-search"><input id="sumSearch" type="search" placeholder="@L["Tìm kiếm kết quả(搜索结果)…"]" /></div>
                         <select id="sumPrize" class="dm-select"></select>
                     </div>
                     <div class="dm-table">
@@ -246,10 +246,10 @@
                             <thead>
                                 <tr>
                                     <th class="c">#</th>
-                                    <th>@L["Họ và tên"]</th>
-                                    <th>@L["Mã trúng thưởng"]</th>
-                                    <th>@L["Bộ phận"]</th>
-                                    <th>@L["Giải thưởng"]</th>
+                                    <th>@L["Họ và tên"]@L["(姓名)"]</th>
+                                    <th>@L["Mã trúng thưởng"]@L["(中奖码)"]</th>
+                                    <th>@L["Bộ phận"]@L["(部门)"]</th>
+                                    <th>@L["Giải thưởng"]@L["(奖项)"]</th>
                                     @if (canDraw)
                                     {
                                         <th></th>
@@ -258,19 +258,19 @@
                             </thead>
                             <tbody id="sumRows"></tbody>
                         </table>
-                        <div class="dm-empty" id="sumEmpty" hidden>@L["Chưa có kết quả."]</div>
+                        <div class="dm-empty" id="sumEmpty" hidden>@L["Chưa có kết quả."]@L["(暂无结果)"]</div>
                     </div>
                 </div>
                 <div class="dm-foot">
                     @if (canDraw)
                     {
-                        <a class="dm-btn gold" href="/api/results/export"><svg><use href="#s-download"/></svg>@L["Tải về danh sách"]</a>
+                        <a class="dm-btn gold" href="/api/results/export"><svg><use href="#s-download"/></svg>@L["Tải về danh sách"]@L["(下载列表)"]</a>
                     }
                     else
                     {
                         <span></span>
                     }
-                    <button class="dm-btn" type="button" data-close>@L["Đóng"]</button>
+                    <button class="dm-btn" type="button" data-close>@L["Đóng"]@L["(关闭)"]</button>
                 </div>
             </div>
         </div>
@@ -278,17 +278,17 @@
         <div class="cfm" id="confirmModal" hidden>
             <div class="cfm-card" role="alertdialog" aria-modal="true" aria-labelledby="cfmTitle" aria-describedby="cfmText">
                 <div class="cfm-icon"><svg><use href="#s-userx"/></svg></div>
-                <h2 id="cfmTitle">@L["Xác nhận vắng mặt"]</h2>
+                <h2 id="cfmTitle">@L["Xác nhận vắng mặt"]@L["(确认缺席)"]</h2>
                 <div class="cfm-person" id="cfmPerson"></div>
-                <p id="cfmText">@L["Kết quả của người này sẽ bị huỷ và họ không được quay nữa. Suất giải được trả lại để quay người khác."]</p>
+                <p id="cfmText">@L["Kết quả của người này sẽ bị huỷ và họ không được quay nữa. Suất giải được trả lại để quay người khác."]@L["(此人的结果将被取消，他们将无法再次抽奖。奖项将被退回以供其他人抽取。)"]</p>
                 <div class="cfm-actions">
-                    <button class="dm-btn" type="button" data-cfm="no">@L["Huỷ"]</button>
-                    <button class="dm-btn danger" type="button" data-cfm="yes">@L["Xác nhận vắng mặt"]</button>
+                    <button class="dm-btn" type="button" data-cfm="no">@L["Huỷ"]@L["(取消)"]</button>
+                    <button class="dm-btn danger" type="button" data-cfm="yes">@L["Xác nhận vắng mặt"]@L["(确认缺席)"]</button>
                 </div>
             </div>
         </div>
 
-        <div class="sound-hint" id="soundHint" hidden>@L["Chạm vào màn hình để bật nhạc"]</div>
+        <div class="sound-hint" id="soundHint" hidden>@L["Chạm vào màn hình để bật nhạc"]@L["(点击屏幕以开启音乐)"]</div>
         <div class="conn-status" id="connStatus" role="status" aria-live="polite" hidden></div>
         <div class="toast" id="toast" hidden></div>
     }
@@ -301,7 +301,7 @@
         @* Trang quản trị và Đăng xuất không hiện trên màn chiếu (vào /admin để quản lý / đăng xuất) *@
         @if (!signedIn)
         {
-            <a class="corner-btn wide" href="/Account/Login?returnUrl=%2F"><svg><use href="#s-login"/></svg>@L["Đăng nhập MC"]</a>
+            <a class="corner-btn wide" href="/Account/Login?returnUrl=%2F"><svg><use href="#s-login"/></svg>@L["Đăng nhập MC"]@L["(登录 MC)"]</a>
         }
     </div>
 
