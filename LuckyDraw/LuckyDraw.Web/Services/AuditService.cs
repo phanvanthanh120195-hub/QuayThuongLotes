@@ -68,6 +68,8 @@ public static class AuditActions
     public const string ResultDelete = "RESULT_DELETE";
     public const string ResultRestore = "RESULT_RESTORE";
     public const string ResultReset = "RESULT_RESET";
+    /// <summary>Xoá VĨNH VIỄN kết quả đã xoá mềm (chi tiết ghi lại ai trúng giải gì trước khi xoá).</summary>
+    public const string ResultPurge = "RESULT_PURGE";
     public const string UserCreate = "USER_CREATE";
     public const string UserUpdate = "USER_UPDATE";
     public const string UserPassword = "USER_PASSWORD";

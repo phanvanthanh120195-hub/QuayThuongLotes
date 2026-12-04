@@ -15,6 +15,8 @@ public class ResultsViewModel
     public string? Q { get; init; }
     public PagedList<DrawResultRow> Page { get; init; } = new();
     public IReadOnlyList<Prize> Prizes { get; init; } = Array.Empty<Prize>();
+    /// <summary>Tổng số kết quả đã xoá mềm (cho nút "Xoá vĩnh viễn tất cả")</summary>
+    public int RemovedTotal { get; init; }
 }
 
 public class ResultsController : AdminControllerBase
@@ -40,7 +42,8 @@ public class ResultsController : AdminControllerBase
             PrizeId = prizeId,
             Q = q,
             Page = await _results.ListAsync(ev.EventId, removed, prizeId, q, page),
-            Prizes = await _prizes.ListByEventAsync(ev.EventId)
+            Prizes = await _prizes.ListByEventAsync(ev.EventId),
+            RemovedTotal = removed ? await _results.CountRemovedAsync(ev.EventId) : 0
         });
     }
 
@@ -100,6 +103,31 @@ public class ResultsController : AdminControllerBase
         await Realtime.ResultChanged(ev.EventId, null);
         Success(L["Đã reset {0} kết quả.", n]);
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Xoá VĨNH VIỄN 1 kết quả đã xoá mềm (chỉ Admin — cả trang quản trị đã giới hạn Admin).</summary>
+    [HttpPost("/admin/results/{id:long}/purge")]
+    public async Task<IActionResult> Purge(long id, string? returnUrl)
+    {
+        var ev = await WorkingEventAsync();
+        if (ev is null) return NoEvent();
+        var audit = Audit.Build(AuditActions.ResultPurge, ev.EventId, "draw_result", id);
+        if (await _results.PurgeRemovedAsync(ev.EventId, id, audit) == 1) Success(L["Đã xoá vĩnh viễn kết quả."]);
+        else Error(L["Không tìm thấy kết quả đã xoá này (có thể đã được khôi phục hoặc xoá rồi)."]);
+        return Back(returnUrl);
+    }
+
+    /// <summary>Xoá VĨNH VIỄN mọi kết quả đã xoá mềm của sự kiện (dọn sạch dữ liệu quay thử).</summary>
+    [HttpPost("/admin/results/purge-removed")]
+    public async Task<IActionResult> PurgeAll()
+    {
+        var ev = await WorkingEventAsync();
+        if (ev is null) return NoEvent();
+        var audit = Audit.Build(AuditActions.ResultPurge, ev.EventId, "event", ev.EventId);
+        var n = await _results.PurgeRemovedAsync(ev.EventId, null, audit);
+        if (n > 0) Success(L["Đã xoá vĩnh viễn {0} kết quả.", n]);
+        else Error(L["Không có kết quả đã xoá nào."]);
+        return RedirectToAction(nameof(Index), new { tab = "removed" });
     }
 
     /// <summary>Tải danh sách người trúng (.xlsx).</summary>

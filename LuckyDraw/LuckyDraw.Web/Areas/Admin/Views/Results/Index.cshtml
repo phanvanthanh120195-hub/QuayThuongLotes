@@ -20,6 +20,13 @@
     <div class="actions">
         <a class="btn btn-light" asp-action="Export">@Html.Icon("download") @L["Tải danh sách (.xlsx)"]</a>
         <button type="button" class="btn btn-light danger" data-bs-toggle="modal" data-bs-target="#resetModal" disabled="@(totalWon == 0)">@Html.Icon("restore") @L["Reset kết quả"]</button>
+        @if (Model.Removed && Model.RemovedTotal > 0)
+        {
+            <form method="post" asp-action="PurgeAll" class="d-inline"
+                  data-confirm="@L["Xoá VĨNH VIỄN tất cả {0} kết quả đã xoá? Không thể khôi phục. Danh sách vẫn được ghi trong Nhật ký.", Model.RemovedTotal]">
+                <button type="submit" class="btn btn-danger">@Html.Icon("trash") @L["Xoá vĩnh viễn tất cả ({0})", Model.RemovedTotal]</button>
+            </form>
+        }
     </div>
 </div>
 
@@ -86,10 +93,16 @@
                         <td class="actions-cell">
                             @if (Model.Removed)
                             {
-                                <form method="post" asp-action="Restore" asp-route-id="@r.ResultId" asp-route-returnUrl="@returnUrl"
-                                      data-confirm="@L["Khôi phục kết quả của {0}?", r.FullName]">
-                                    <button class="btn btn-light btn-sm" type="submit">@Html.Icon("restore") @L["Khôi phục"]</button>
-                                </form>
+                                <div class="d-inline-flex gap-1">
+                                    <form method="post" asp-action="Restore" asp-route-id="@r.ResultId" asp-route-returnUrl="@returnUrl"
+                                          data-confirm="@L["Khôi phục kết quả của {0}?", r.FullName]">
+                                        <button class="btn btn-light btn-sm" type="submit">@Html.Icon("restore") @L["Khôi phục"]</button>
+                                    </form>
+                                    <form method="post" asp-action="Purge" asp-route-id="@r.ResultId" asp-route-returnUrl="@returnUrl"
+                                          data-confirm="@L["Xoá VĨNH VIỄN kết quả của {0}? Không thể khôi phục.", r.FullName]">
+                                        <button class="btn btn-ghost btn-icon danger" type="submit" title="@L["Xoá vĩnh viễn"]">@Html.Icon("trash")</button>
+                                    </form>
+                                </div>
                             }
                             else
                             {

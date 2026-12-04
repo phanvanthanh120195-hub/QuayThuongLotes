@@ -178,6 +178,47 @@ public class ResultRepository
         return RestoreOutcome.Restored;
     }
 
+    /// <summary>Số kết quả đã xoá mềm của sự kiện (tab "Kết quả đã xoá").</summary>
+    public async Task<int> CountRemovedAsync(int eventId)
+    {
+        await using var conn = await _db.OpenAsync();
+        return await conn.ExecuteScalarAsync<int>(
+            "SELECT count(*) FROM luckydraw.draw_result WHERE event_id = @eventId AND is_removed", new { eventId });
+    }
+
+    /// <summary>
+    /// Xoá VĨNH VIỄN kết quả đã xoá mềm — không khôi phục được. Chỉ xoá dòng is_removed = TRUE (kết quả đang có hiệu lực
+    /// không bao giờ bị xoá ở đây). resultId = null → mọi kết quả đã xoá của sự kiện.
+    /// Nhật ký ghi lại danh sách (mã NV, tên, giải) để vẫn tra được sau này. Trả về số dòng đã xoá.
+    /// </summary>
+    public async Task<int> PurgeRemovedAsync(int eventId, long? resultId, AuditLog audit)
+    {
+        await using var conn = await _db.OpenAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        var rows = (await conn.QueryAsync<(long ResultId, string Code, string Name, string Prize, DateTime DrawnAt)>(@"
+            SELECT r.result_id, pa.employee_code, pa.full_name,
+                   COALESCE(g.name_vi || ' · ', '') || z.name_vi, r.drawn_at
+            FROM luckydraw.draw_result r
+            JOIN luckydraw.participant pa ON pa.participant_id = r.participant_id
+            JOIN luckydraw.prize z ON z.prize_id = r.prize_id
+            LEFT JOIN luckydraw.prize g ON g.prize_id = z.parent_id
+            WHERE r.event_id = @eventId AND r.is_removed AND (@resultId::bigint IS NULL OR r.result_id = @resultId)
+            FOR UPDATE OF r", new { eventId, resultId }, tx)).ToList();
+        if (rows.Count == 0) { await tx.RollbackAsync(); return 0; }
+
+        var n = await conn.ExecuteAsync(
+            "DELETE FROM luckydraw.draw_result WHERE event_id = @eventId AND is_removed AND result_id = ANY(@ids)",
+            new { eventId, ids = rows.Select(r => r.ResultId).ToArray() }, tx);
+        audit.Detail = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            purged = n,
+            items = rows.Select(r => new { id = r.ResultId, code = r.Code, name = r.Name, prize = r.Prize, drawnAt = r.DrawnAt })
+        });
+        await _audit.InsertAsync(audit, conn, tx);
+        await tx.CommitAsync();
+        return n;
+    }
+
     /// <summary>Reset toàn bộ: xoá mềm mọi kết quả còn hiệu lực và bỏ cờ vắng mặt. Trả về số kết quả bị xoá.</summary>
     public async Task<int> ResetAllAsync(int eventId, string user, AuditLog audit)
     {
