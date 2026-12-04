@@ -258,6 +258,15 @@
 
     // ------------------------------------------------------------------ Dữ liệu
     function cur() { return state.prizes[state.idx] || null; }
+    /** Tên giải đầy đủ: giải con kèm tên nhóm – "Giải 7 · Xe máy điện". */
+    function fullName(p) { return p ? (p.groupName ? p.groupName + ' · ' + p.name : p.name) : ''; }
+    /** Tên tiếng Trung đầy đủ (kèm nhóm), null khi không có. */
+    function fullNameZh(p) {
+        if (!p || !p.nameZh) return p && p.groupNameZh ? p.groupNameZh : null;
+        return p.groupNameZh ? p.groupNameZh + ' · ' + p.nameZh : p.nameZh;
+    }
+    /** Phần thưởng: của giải con, chưa nhập thì dùng phần thưởng chính của nhóm. */
+    function rewardOf(p) { return p ? (p.reward || p.groupReward || '') : ''; }
 
     function loadAll() {
         return api('/api/view/event').then(function (ev) {
@@ -923,11 +932,11 @@
     // Chi tiết tuỳ chọn của bố cục (Hai khung…): phần tử nào không có trong bố cục thì bỏ qua
     function renderLayoutExtras(p) {
         function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text || ''; }
-        var name = p ? p.name : '';
+        var name = fullName(p);
         if (name && (LD.culture || '').indexOf('vi') === 0) name = name.charAt(0).toLowerCase() + name.slice(1);   // "Quay giải đặc biệt"
         var vi = (LD.culture || '').indexOf('vi') === 0;   // chữ Trung ghi thêm sau chữ Việt (đang tiếng Trung thì không lặp)
         set('prizeKicker', p ? T('nowDrawing') + (vi ? '(獎品正在抽取中)' : '') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
-        set('prizeNameZh', p && p.nameZh);
+        set('prizeNameZh', fullNameZh(p));
         set('prizeRewardZh', p && p.rewardZh);   // phần thưởng tiếng Trung (vd. 電動機車), trống = ẩn
         var barTxt = document.getElementById('prizeBarTxt');
         if (barTxt) {
@@ -943,7 +952,7 @@
                 }
             }
         }
-        set('drawHead', p ? T('drawHead', name + (p.nameZh ? '(' + p.nameZh + ')' : '')) : '');   // "Quay giải đặc biệt(特別獎)"
+        set('drawHead', p ? T('drawHead', name + (fullNameZh(p) ? '(' + fullNameZh(p) + ')' : '')) : '');   // "Quay giải đặc biệt(特別獎)"
         var bar = document.getElementById('prizeBar');
         if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
     }
@@ -963,8 +972,8 @@
             $('#warn').style.visibility = 'hidden';
             return;
         }
-        $('#prizeName').textContent = p.name;
-        $('#prizeReward').textContent = p.reward || '';         // phần thưởng thật (vd. Xe máy Wave)
+        $('#prizeName').textContent = fullName(p);
+        $('#prizeReward').textContent = rewardOf(p);         // phần thưởng thật (vd. Xe máy Wave)
         renderLayoutExtras(p);
         // Có ảnh phần thưởng thì hiện ảnh, không thì hiện huy hiệu ghi số suất của giải
         if (p.imagePath) { img.src = p.imagePath; img.hidden = false; medal.hidden = true; }
@@ -1051,14 +1060,14 @@
         if (!tabs || !body) return;          // màn chiếu không còn bảng danh sách trúng giải (xem Kết quả tổng / Kết quả vừa quay)
         tabs.innerHTML = '';
         state.prizes.forEach(function (p) {
-            var t = el('button', 'tab' + (p.prizeId === state.viewPrizeId ? ' active' : ''), p.name);
+            var t = el('button', 'tab' + (p.prizeId === state.viewPrizeId ? ' active' : ''), fullName(p));
             t.type = 'button';
             t.setAttribute('role', 'tab');
             t.appendChild(el('span', 'n', p.won + '/' + p.quantity));
             t.addEventListener('click', function () {
                 if (state.phase !== 'idle') return;
                 var curName = ($('#prizeName') && $('#prizeName').textContent || '').trim();
-                var curIdx = state.prizes.findIndex(function (x) { return x.name.trim() === curName; });
+                var curIdx = state.prizes.findIndex(function (x) { return fullName(x).trim() === curName; });
                 var targetIdx = state.prizes.findIndex(function (x) { return x.prizeId === p.prizeId; });
 
                 if (curIdx !== -1 && targetIdx !== -1 && curIdx !== targetIdx) {
@@ -1115,54 +1124,35 @@
 
     // ------------------------------------------------------------------ Bảng thông tin giải thưởng (chỉ xem)
     function openPrizes() {
-        var body = $('#prizeRows'), qty = 0, won = 0;
+        var body = $('#prizeRows'), qty = 0, won = 0, count = 0, seen = {};
         body.innerHTML = '';
-        state.prizes.slice().reverse().forEach(function (p, i) {
-            qty += p.quantity;
-            won += p.won;
-            var tr = el('tr');
-            if (cur() && cur().prizeId === p.prizeId) tr.className = 'current';
-            var n = el('td', 'c');
-            n.appendChild(el('span', 'dm-num', String(i + 1)));
-            tr.appendChild(n);
-
-            var name = el('td'), wrap = el('div', 'dm-prize');
-            if (p.imagePath) {
-                var img = document.createElement('img');
-                img.src = p.imagePath;
-                img.alt = '';
-                wrap.appendChild(img);
-            } else {
-                wrap.appendChild(el('span', 'dm-medal', String(p.quantity)));
+        // Giải nhóm (vd. Giải 7) hiện 1 dòng chính có số thứ tự + tổng số lượng / đã quay của các giải con;
+        // các giải con thụt vào ngay dưới, không đánh số, theo thứ tự quay trong nhóm.
+        state.prizes.slice().reverse().forEach(function (p) {
+            if (!p.groupId) {
+                count++;
+                body.appendChild(prizeRow(p, count, false));
+                qty += p.quantity;
+                won += p.won;
+                return;
             }
-            var txt = el('div', 'dm-prize-text');
-            // Kèm tiếng Trung trong ngoặc: "Giải nhất (一等獎)" – người xem đang chọn tiếng Trung thì server trả null
-            var nm = txt.appendChild(el('b', null, p.name));
-            if (p.nameZh) nm.appendChild(el('span', 'dm-zh', ' (' + p.nameZh + ')'));
-            if (p.reward) {                                                     // vd. "20 triệu tiền mặt"
-                var rw = txt.appendChild(el('span', 'dm-reward', p.reward));
-                if (p.rewardZh) rw.appendChild(el('span', 'dm-zh', ' (' + p.rewardZh + ')'));
-            }
-            wrap.appendChild(txt);
-            name.appendChild(wrap);
-            tr.appendChild(name);
-
-            tr.appendChild(el('td', 'c dm-strong', String(p.quantity)));
-            tr.appendChild(el('td', 'c', String(p.drawPerTurn)));
-
-            var prog = el('td'), bar = el('div', 'dm-progress');
-            var fill = el('i');
-            fill.style.width = (p.quantity ? Math.min(100, p.won * 100 / p.quantity) : 0) + '%';
-            bar.appendChild(fill);
-            prog.appendChild(el('span', 'dm-prog-txt', p.won + ' / ' + p.quantity));
-            prog.appendChild(bar);
-            tr.appendChild(prog);
-
-            var rem = el('td', 'c');
-            rem.appendChild(p.remaining > 0 ? el('span', 'dm-code', String(p.remaining)) : el('span', 'dm-tag done', T('doneTag')));
-            tr.appendChild(rem);
-
-            body.appendChild(tr);
+            if (seen[p.groupId]) return;
+            seen[p.groupId] = true;
+            var kids = state.prizes.filter(function (x) { return x.groupId === p.groupId; });
+            var g = {
+                name: p.groupName, nameZh: p.groupNameZh, reward: p.groupReward, imagePath: null,
+                quantity: 0, won: 0, remaining: 0, drawPerTurn: null
+            };
+            kids.forEach(function (k) { g.quantity += k.quantity; g.won += k.won; g.remaining += k.remaining; });
+            count++;
+            body.appendChild(prizeRow(g, count, false));
+            kids.forEach(function (k, j) {
+                var r = prizeRow(k, null, true);
+                if (j === kids.length - 1) r.className += ' dm-child-last';   // vạch nối dừng ở giải con cuối (hình └)
+                body.appendChild(r);
+            });
+            qty += g.quantity;
+            won += g.won;
         });
         if (!state.prizes.length) {
             var tr = el('tr'), td = el('td', 'dm-empty-cell', T('noPrizes'));
@@ -1171,8 +1161,54 @@
             body.appendChild(tr);
         }
         $('#prizeTotal').innerHTML = '';
-        $('#prizeTotal').appendChild(boldText(T('prizeTotal', '\u0001' + qty + '\u0001', '\u0001' + state.prizes.length + '\u0001', '\u0001' + won + '\u0001')));
+        $('#prizeTotal').appendChild(boldText(T('prizeTotal', '\u0001' + qty + '\u0001', '\u0001' + count + '\u0001', '\u0001' + won + '\u0001')));
         $('#prizeModal').hidden = false;
+    }
+
+    /** Một dòng trong bảng thông tin giải. num = số thứ tự (null với giải con), child = giải con thụt vào. */
+    function prizeRow(p, num, child) {
+        var tr = el('tr', child ? 'dm-child' : (p.drawPerTurn == null ? 'dm-group-row' : null));
+        if (p.prizeId && cur() && cur().prizeId === p.prizeId) tr.className += ' current';
+        var n = el('td', 'c');
+        if (num != null) n.appendChild(el('span', 'dm-num', String(num)));
+        tr.appendChild(n);
+
+        var name = el('td'), wrap = el('div', 'dm-prize');
+        if (p.imagePath) {
+            var img = document.createElement('img');
+            img.src = p.imagePath;
+            img.alt = '';
+            wrap.appendChild(img);
+        } else {
+            wrap.appendChild(el('span', 'dm-medal', String(p.quantity)));
+        }
+        var txt = el('div', 'dm-prize-text');
+        // Kèm tiếng Trung trong ngoặc: "Giải nhất (一等獎)" – người xem đang chọn tiếng Trung thì server trả null
+        var nm = txt.appendChild(el('b', null, p.name));
+        if (p.nameZh) nm.appendChild(el('span', 'dm-zh', ' (' + p.nameZh + ')'));
+        if (p.reward) {                                                     // vd. "20 triệu tiền mặt"
+            var rw = txt.appendChild(el('span', 'dm-reward', p.reward));
+            if (p.rewardZh) rw.appendChild(el('span', 'dm-zh', ' (' + p.rewardZh + ')'));
+        }
+        wrap.appendChild(txt);
+        name.appendChild(wrap);
+        tr.appendChild(name);
+
+        tr.appendChild(el('td', 'c dm-strong', String(p.quantity)));
+        tr.appendChild(el('td', 'c', p.drawPerTurn == null ? '—' : String(p.drawPerTurn)));
+
+        var prog = el('td'), bar = el('div', 'dm-progress');
+        var fill = el('i');
+        fill.style.width = (p.quantity ? Math.min(100, p.won * 100 / p.quantity) : 0) + '%';
+        bar.appendChild(fill);
+        prog.appendChild(el('span', 'dm-prog-txt', p.won + ' / ' + p.quantity));
+        prog.appendChild(bar);
+        tr.appendChild(prog);
+
+        var rem = el('td', 'c');
+        rem.appendChild(p.remaining > 0 ? el('span', 'dm-code', String(p.remaining)) : el('span', 'dm-tag done', T('doneTag')));
+        tr.appendChild(rem);
+        return tr;
     }
 
     /** Chuỗi có số được bao bởi \u0001 → in đậm phần số. */
@@ -1192,7 +1228,7 @@
         all.value = '';
         sel.appendChild(all);
         state.prizes.forEach(function (p) {
-            var o = el('option', null, p.name + ' (' + p.won + '/' + p.quantity + ')');
+            var o = el('option', null, fullName(p) + ' (' + p.won + '/' + p.quantity + ')');
             o.value = String(p.prizeId);
             sel.appendChild(o);
         });
@@ -1371,7 +1407,7 @@
             if (!c || c.mode === 'none') return null;
             // Nhạc nền chung của sự kiện: dùng khi giải chưa có nhạc riêng / danh sách phát trống
             var main = c.main || null;
-            if (c.mode === 'perPrize') { this.bg.loop = true; return (p && c.prizeTracks[String(p.prizeId)]) || main; }
+            if (c.mode === 'perPrize') { this.bg.loop = true; return (p && (c.prizeTracks[String(p.prizeId)] || (p.groupId && c.prizeTracks[String(p.groupId)]))) || main; }   // giải con chưa chọn nhạc → nhạc của nhóm
             if (!c.playlist.length) { this.bg.loop = true; return main; }
             this.bg.loop = c.playlist.length === 1;
             return c.playlist[this.pi % c.playlist.length];
@@ -1564,7 +1600,7 @@
                     head.appendChild(im);
                 }
                 var txt = el('div', 'hp-text');
-                txt.appendChild(el('h3', 'hp-name gold-text', p.name));
+                txt.appendChild(el('h3', 'hp-name gold-text', fullName(p)));
                 txt.appendChild(el('div', 'hp-count', T('honorCount', list.length)));
                 head.appendChild(txt);
                 sec.appendChild(head);

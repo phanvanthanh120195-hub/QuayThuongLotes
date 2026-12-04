@@ -38,6 +38,8 @@ public class DrawRepository
             FROM luckydraw.prize p
             JOIN luckydraw.event e ON e.event_id = p.event_id
             WHERE p.prize_id = @prizeId AND p.is_active AND e.is_active
+              AND NOT p.is_group                                   -- giải nhóm không quay, chỉ quay giải con
+              AND (p.parent_id IS NULL OR EXISTS (SELECT 1 FROM luckydraw.prize g WHERE g.prize_id = p.parent_id AND g.is_active))
             FOR UPDATE OF p", new { prizeId }, tx);
 
     /// <summary>Bước 3: số kết quả còn hiệu lực của giải.</summary>

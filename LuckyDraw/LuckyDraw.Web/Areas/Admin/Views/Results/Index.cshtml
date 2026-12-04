@@ -10,7 +10,7 @@
         RemovedReasons.Reset => L["Reset"],
         _ => ""
     };
-    var totalWon = Model.Prizes.Sum(p => p.WonCount);
+    var totalWon = Model.Prizes.Where(p => p.Countable).Sum(p => p.WonCount);
 }
 <div class="page-head">
     <div>
@@ -36,9 +36,9 @@
         </div>
         <select name="prizeId" class="form-select form-select-sm" style="max-width:240px" data-autosubmit>
             <option value="">@L["Tất cả giải"]</option>
-            @foreach (var p in Model.Prizes)
+            @foreach (var p in Model.Prizes.Where(p => p.Countable))
             {
-                <option value="@p.PrizeId" selected="@(p.PrizeId == Model.PrizeId)">@LocalizedName.Get(p) (@p.WonCount/@p.Quantity)</option>
+                <option value="@p.PrizeId" selected="@(p.PrizeId == Model.PrizeId)">@LocalizedName.FullName(p) (@p.WonCount/@p.Quantity)</option>
             }
         </select>
         <button class="btn btn-light btn-sm" type="submit">@L["Lọc"]</button>

@@ -682,4 +682,42 @@
   <data name="Đường dẫn ảnh không hợp lệ" xml:space="preserve"><value>图片路径无效</value></data>
   <data name="Đường dẫn" xml:space="preserve"><value>路径</value></data>
   <data name="Ảnh chân dung: chỉ cần tên file (vd VN000032.jpg) → tự hiểu là {0}/VN000032.jpg; để trống nếu chưa có ảnh." xml:space="preserve"><value>Ảnh chân dung（照片）：只需文件名（例 VN000032.jpg）→ 自动视为 {0}/VN000032.jpg；尚无照片请留空。</value></data>
+  <data name="Chưa có giải con" xml:space="preserve"><value>尚无子奖项</value></data>
+  <data name="Chọn nhóm nếu đây là giải con (vd. 7.1 thuộc Giải 7). Thứ tự quay trong nhóm sắp xếp ở danh sách giải." xml:space="preserve"><value>若此为子奖项请选择分组（例：7.1 属于第 7 奖）。分组内的抽奖顺序在奖项列表中排序。</value></data>
+  <data name="Cách chia giải" xml:space="preserve"><value>奖项类型</value></data>
+  <data name="Dùng chung điều kiện thâm niên của nhóm {0} – sửa ở giải nhóm." xml:space="preserve"><value>沿用分组 {0} 的年资条件——请在分组奖项中修改。</value></data>
+  <data name="Giải con chưa chọn nhạc sẽ dùng nhạc của nhóm" xml:space="preserve"><value>未选音乐的子奖项会使用分组的音乐</value></data>
+  <data name="Giải nhóm không thể thuộc một nhóm khác" xml:space="preserve"><value>分组奖项不能属于其他分组</value></data>
+  <data name="Giải nhóm “{0}” không được thuộc một nhóm khác" xml:space="preserve"><value>分组奖项“{0}”不能属于其他分组</value></data>
+  <data name="Giải này không quay, chia thành các giải con 7.1, 7.2… quay lần lượt" xml:space="preserve"><value>此奖不直接抽，分成子奖项 7.1、7.2……依序抽出</value></data>
+  <data name="Giải này đang có giải con. Hãy xoá hoặc chuyển các giải con sang nhóm khác trước." xml:space="preserve"><value>此奖项仍有子奖项，请先删除或移到其他分组。</value></data>
+  <data name="Giải đã có người trúng nên không chuyển thành giải nhóm được." xml:space="preserve"><value>此奖项已有得奖者，无法改为分组奖项。</value></data>
+  <data name="Không tìm thấy giải nhóm “{0}” trong file" xml:space="preserve"><value>文件中找不到分组奖项“{0}”</value></data>
+  <data name="Lưu xong, bấm “Thêm giải con” ở dòng giải này trong danh sách. Giải con có đủ thông tin như giải thường (phần thưởng, số lượng, ảnh, kiểu quay…), chỉ dùng chung điều kiện thâm niên của giải này." xml:space="preserve"><value>保存后，在列表中此奖项的行点击“新增子奖项”。子奖项拥有普通奖项的所有信息（奖品、数量、图片、抽奖方式……），只共用此奖项的年资条件。</value></data>
+  <data name="Một giải" xml:space="preserve"><value>单一奖项</value></data>
+  <data name="Nhiều giải con" xml:space="preserve"><value>多个子奖项</value></data>
+  <data name="Nhóm giải không hợp lệ." xml:space="preserve"><value>奖项分组无效。</value></data>
+  <data name="Nhóm · {0} giải con" xml:space="preserve"><value>分组 · {0} 个子奖项</value></data>
+  <data name="Quay trực tiếp giải này" xml:space="preserve"><value>直接抽此奖项</value></data>
+  <data name="Theo nhóm" xml:space="preserve"><value>依分组</value></data>
+  <data name="Thuộc nhóm giải" xml:space="preserve"><value>所属分组</value></data>
+  <data name="Thêm giải con" xml:space="preserve"><value>新增子奖项</value></data>
+  <data name="Ví dụ: Giải nhất, Giải đặc biệt. Giải con: đặt theo phần quà, vd. Xe máy điện – màn chiếu hiện “Giải 7 · Xe máy điện”." xml:space="preserve"><value>例：头奖、特别奖。子奖项：以奖品命名，例如电动摩托车——投影画面显示“第 7 奖 · 电动摩托车”。</value></data>
+  <data name="Xoá nhóm {0} và {1} giải con? Thao tác không thể hoàn tác." xml:space="preserve"><value>删除分组 {0} 及其 {1} 个子奖项？此操作无法撤销。</value></data>
+  <data name="group_name không được trùng tên chính giải này" xml:space="preserve"><value>group_name 不能与本奖项名称相同</value></data>
+  <data name="group_name: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, sort_order là thứ tự quay trong nhóm." xml:space="preserve"><value>group_name：留空 = 普通奖项。填写文件中另一个奖项名称（例 Giải ba）= 该奖项的子奖项；被填写的奖项自动成为分组奖项（不抽）。子奖项共用分组的年资条件，sort_order 为分组内抽奖顺序。</value></data>
+  <data name="— Không thuộc nhóm —" xml:space="preserve"><value>— 不属于分组 —</value></data>
+  <data name="Thêm ít nhất 1 giải con." xml:space="preserve"><value>请至少新增 1 个子奖项。</value></data>
+  <data name="Giải con “{0}” đã có người trúng nên không xoá được. Hãy tắt giải con thay vì xoá." xml:space="preserve"><value>子奖项“{0}”已有得奖者，无法删除，请改为停用。</value></data>
+  <data name="Giải con {0}" xml:space="preserve"><value>子奖项 {0}</value></data>
+  <data name="Giải con" xml:space="preserve"><value>子奖项</value></data>
+  <data name="Giải con đã có người trúng – hãy tắt thay vì xoá." xml:space="preserve"><value>此子奖项已有得奖者——请停用而非删除。</value></data>
+  <data name="Ví dụ: Xe máy điện" xml:space="preserve"><value>例：电动摩托车</value></data>
+  <data name="Nhập tên giải (vd. Giải 7) và phần thưởng chính nếu có, rồi thêm các giải con ở phần “Giải con” bên dưới. Giải con dùng chung điều kiện thâm niên và kiểu quay của giải này." xml:space="preserve"><value>输入奖项名称（例：第 7 奖）及主要奖品（如有），再于下方“子奖项”新增子奖项。子奖项共用此奖项的年资条件与抽奖方式。</value></data>
+  <data name="Mỗi giải con là một lượt quay riêng, quay lần lượt theo thứ tự dưới đây. Màn chiếu hiện “{0} · phần thưởng của giải con”." xml:space="preserve"><value>每个子奖项分别抽出，依下列顺序进行。投影画面显示“{0} · 子奖项奖品”。</value></data>
+  <data name="Giải 7" xml:space="preserve"><value>第 7 奖</value></data>
+  <data name="Áp dụng cho tất cả giải con." xml:space="preserve"><value>套用至所有子奖项。</value></data>
+  <data name="Giải con không có ảnh riêng sẽ dùng ảnh này." xml:space="preserve"><value>没有图片的子奖项会使用此图片。</value></data>
+  <data name="Giải này đang có giải con. Hãy xoá hết giải con trước khi chuyển về Một giải." xml:space="preserve"><value>此奖项仍有子奖项，请先全部删除再改为单一奖项。</value></data>
+  <data name="Nhập tên giải (vd. Giải 7), rồi thêm các giải con ở phần “Giải con” bên dưới. Giải con dùng chung điều kiện thâm niên và kiểu quay của giải này." xml:space="preserve"><value>输入奖项名称（例：第 7 奖），再于下方“子奖项”新增子奖项。子奖项共用此奖项的年资条件与抽奖方式。</value></data>
 </root>

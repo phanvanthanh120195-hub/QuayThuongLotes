@@ -2,6 +2,129 @@
 @{
     ViewData["Title"] = L["Giải thưởng"];
     Event ev = ViewBag.Event;
+    // Cấp ngoài: giải thường + giải nhóm (giải con hiện ngay dưới nhóm của nó)
+    var top = Model.Where(p => p.ParentId is null || p.Parent is null).ToList();
+}
+@functions {
+    // Một dòng giải trong bảng. num = "3" (cấp ngoài) hoặc "3.1" (giải con)
+    private async Task Row(Prize p, string num, bool first, bool last, bool isChild)
+    {
+        var pct = Math.Min(100, p.WonCount * 100 / Math.Max(1, p.Quantity));
+        var remaining = Math.Max(0, p.Quantity - p.WonCount);
+        var off = !p.IsActive || (p.Parent != null && !p.Parent.IsActive);
+        <tr class="@(off ? "opacity-50" : "") @(isChild ? (last ? "child-row child-last" : "child-row") : "") @(p.IsGroup ? "group-row" : "")" data-prize="@p.PrizeId">
+            <td>
+                <div class="d-flex align-items-center gap-1">
+                    @if (isChild)
+                    {
+                        <span class="child-mark" aria-hidden="true">↳</span>
+                        <span class="muted fw-semibold" style="min-width:26px" data-sub-num>@num</span>
+                    }
+                    else
+                    {
+                        <span class="drag-handle" data-drag-handle title="@L["Kéo để sắp xếp"]">@Html.Icon("menu")</span>
+                        <span class="muted fw-semibold" style="width:18px" data-order-num>@num</span>
+                    }
+                    <div class="d-flex flex-column">
+                        <form method="post" asp-action="Move" asp-route-id="@p.PrizeId" asp-route-direction="-1">
+                            <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@first" title="@L["Lên"]" data-move-up="@(isChild ? null : "")">@Html.Icon("up")</button>
+                        </form>
+                        <form method="post" asp-action="Move" asp-route-id="@p.PrizeId" asp-route-direction="1">
+                            <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@last" title="@L["Xuống"]" data-move-down="@(isChild ? null : "")">@Html.Icon("down")</button>
+                        </form>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    @if (p.ImagePath != null)
+                    {
+                        <img class="thumb" src="@p.ImagePath" alt="" />
+                    }
+                    else
+                    {
+                        <span class="thumb d-grid" style="place-items:center;color:#c5c8d3">@Html.Icon(p.IsGroup ? "list" : "gift")</span>
+                    }
+                    <div>
+                        <div class="fw-semibold">
+                            @LocalizedName.Get(p)
+                            @if (p.IsGroup)
+                            {
+                                <span class="tag ms-1">@L["Nhóm · {0} giải con", p.Children.Count]</span>
+                            }
+                        </div>
+                        <div class="small-note">@string.Join(" · ", new[] { p.NameEn, p.NameZhTw }.Where(x => !string.IsNullOrEmpty(x)))</div>
+                        @if (LocalizedName.Reward(p) is string reward)
+                        {
+                            <div class="small fw-semibold text-danger">@Html.Icon("gift") @reward</div>
+                        }
+                    </div>
+                </div>
+            </td>
+            <td class="text-center fw-semibold">@p.Quantity</td>
+            <td class="text-center">@(p.IsGroup ? "—" : p.DrawPerTurn.ToString())</td>
+            <td>
+                @if (p.IsGroup)
+                {
+                    <span class="muted">—</span>
+                }
+                else if (p.DrawType == 2)
+                {
+                    <span class="tag">@L["Tự động"] · @(p.SpinSeconds)s</span>
+                }
+                else
+                {
+                    <span class="tag">@L["Thủ công"]</span>
+                }
+            </td>
+            <td>
+                @if (isChild)
+                {
+                    <span class="small-note">@L["Theo nhóm"]</span>
+                }
+                else if (p.MinSeniorityMonths is null && p.MaxSeniorityMonths is null)
+                {
+                    <span class="muted">@L["Tất cả"]</span>
+                }
+                else if (p.MaxSeniorityMonths is null)
+                {
+                    <span class="tag gold">≥ @L["{0} tháng", p.MinSeniorityMonths!]</span>
+                }
+                else if (p.MinSeniorityMonths is null)
+                {
+                    <span class="tag gold">&lt; @L["{0} tháng", p.MaxSeniorityMonths]</span>
+                }
+                else
+                {
+                    <span class="tag gold">@L["{0}–{1} tháng", p.MinSeniorityMonths, p.MaxSeniorityMonths]</span>
+                }
+            </td>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="progress-ld flex-grow-1 @(p.Quantity > 0 && pct >= 100 ? "done" : "")"><span style="width:@pct%"></span></div>
+                    <span class="small fw-semibold">@p.WonCount/@p.Quantity</span>
+                </div>
+                @if (p.IsGroup && p.Children.Count == 0)
+                {
+                    <div class="small text-warning mt-1">@Html.Icon("alert") @L["Chưa có giải con"]</div>
+                }
+                else if (!p.IsGroup && remaining > 0 && p.EligibleCount < remaining)
+                {
+                    <div class="small text-warning mt-1">@Html.Icon("alert") @L["Chỉ còn {0} người đủ điều kiện", p.EligibleCount]</div>
+                }
+            </td>
+            <td class="actions-cell">
+                <form method="post" asp-action="ToggleActive" asp-route-id="@p.PrizeId">
+                    <button class="btn btn-light btn-sm" type="submit">@(p.IsActive ? L["Tắt"] : L["Bật"])</button>
+                </form>
+                <a class="btn btn-ghost btn-icon" asp-action="Edit" asp-route-id="@(p.ParentId ?? p.PrizeId)" asp-fragment="@(isChild ? "subs" : null)" title="@L["Sửa"]">@Html.Icon("edit")</a>
+                <form method="post" asp-action="Delete" asp-route-id="@p.PrizeId"
+                      data-confirm="@(p.IsGroup && p.Children.Count > 0 ? L["Xoá nhóm {0} và {1} giải con? Thao tác không thể hoàn tác.", p.NameVi, p.Children.Count] : L["Xoá giải {0}? Thao tác không thể hoàn tác.", p.NameVi])">
+                    <button class="btn btn-ghost btn-icon danger" type="submit" title="@L["Xoá"]">@Html.Icon("trash")</button>
+                </form>
+            </td>
+        </tr>
+    }
 }
 <div class="page-head">
     <div>
@@ -27,10 +150,12 @@
     else
     {
         <div class="table-wrap">
-            <table class="table table-ld">
+            @* Mỗi giải cấp ngoài là 1 <tbody data-id> (giải nhóm gồm cả các dòng giải con) – kéo tay nắm ≡ để sắp xếp,
+               giải con đi theo nhóm. admin.js gửi thứ tự mới tới /admin/prizes/reorder. Giải con sắp xếp bằng nút Lên / Xuống. *@
+            <table class="table table-ld prize-table" data-sortable data-sort-url="/admin/prizes/reorder" data-sort-error="@L["Chưa lưu được thứ tự, hãy tải lại trang."]">
                 <thead>
                     <tr>
-                        <th style="width:70px">@L["Thứ tự"]</th>
+                        <th style="width:90px">@L["Thứ tự"]</th>
                         <th>@L["Giải thưởng"]</th>
                         <th class="text-center">@L["Số lượng"]</th>
                         <th class="text-center">@L["Mỗi lượt"]</th>
@@ -40,104 +165,21 @@
                         <th></th>
                     </tr>
                 </thead>
-                @* Kéo thả dòng (tay nắm ≡) để sắp xếp – admin.js gửi thứ tự mới tới /admin/prizes/reorder *@
-                <tbody data-sortable data-sort-url="/admin/prizes/reorder" data-sort-error="@L["Chưa lưu được thứ tự, hãy tải lại trang."]">
-                @for (var i = 0; i < Model.Count; i++)
+                @for (var i = 0; i < top.Count; i++)
                 {
-                    var p = Model[i];
-                    var pct = Math.Min(100, p.WonCount * 100 / Math.Max(1, p.Quantity));
-                    var remaining = Math.Max(0, p.Quantity - p.WonCount);
-                    <tr class="@(p.IsActive ? "" : "opacity-50")" data-id="@p.PrizeId">
-                        <td>
-                            <div class="d-flex align-items-center gap-1">
-                                <span class="drag-handle" data-drag-handle title="@L["Kéo để sắp xếp"]">@Html.Icon("menu")</span>
-                                <span class="muted fw-semibold" style="width:18px" data-order-num>@(i + 1)</span>
-                                <div class="d-flex flex-column">
-                                    <form method="post" asp-action="Move" asp-route-id="@p.PrizeId" asp-route-direction="-1">
-                                        <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@(i == 0)" title="@L["Lên"]" data-move-up>@Html.Icon("up")</button>
-                                    </form>
-                                    <form method="post" asp-action="Move" asp-route-id="@p.PrizeId" asp-route-direction="1">
-                                        <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@(i == Model.Count - 1)" title="@L["Xuống"]" data-move-down>@Html.Icon("down")</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                @if (p.ImagePath != null)
-                                {
-                                    <img class="thumb" src="@p.ImagePath" alt="" />
-                                }
-                                else
-                                {
-                                    <span class="thumb d-grid" style="place-items:center;color:#c5c8d3">@Html.Icon("gift")</span>
-                                }
-                                <div>
-                                    <div class="fw-semibold">@LocalizedName.Get(p)</div>
-                                    <div class="small-note">@string.Join(" · ", new[] { p.NameEn, p.NameZhTw }.Where(x => !string.IsNullOrEmpty(x)))</div>
-                                    @if (LocalizedName.Reward(p) is string reward)
-                                    {
-                                        <div class="small fw-semibold text-danger">@Html.Icon("gift") @reward</div>
-                                    }
-                                </div>
-                            </div>
-                        </td>
-                        <td class="text-center fw-semibold">@p.Quantity</td>
-                        <td class="text-center">@p.DrawPerTurn</td>
-                        <td>
-                            @if (p.DrawType == 2)
-                            {
-                                <span class="tag">@L["Tự động"] · @(p.SpinSeconds)s</span>
-                            }
-                            else
-                            {
-                                <span class="tag">@L["Thủ công"]</span>
-                            }
-                        </td>
-                        <td>
-                            @if (p.MinSeniorityMonths is null && p.MaxSeniorityMonths is null)
-                            {
-                                <span class="muted">@L["Tất cả"]</span>
-                            }
-                            else if (p.MaxSeniorityMonths is null)
-                            {
-                                <span class="tag gold">≥ @L["{0} tháng", p.MinSeniorityMonths!]</span>
-                            }
-                            else if (p.MinSeniorityMonths is null)
-                            {
-                                <span class="tag gold">&lt; @L["{0} tháng", p.MaxSeniorityMonths]</span>
-                            }
-                            else
-                            {
-                                <span class="tag gold">@L["{0}–{1} tháng", p.MinSeniorityMonths, p.MaxSeniorityMonths]</span>
-                            }
-                        </td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="progress-ld flex-grow-1 @(pct >= 100 ? "done" : "")"><span style="width:@pct%"></span></div>
-                                <span class="small fw-semibold">@p.WonCount/@p.Quantity</span>
-                            </div>
-                            @if (remaining > 0 && p.EligibleCount < remaining)
-                            {
-                                <div class="small text-warning mt-1">@Html.Icon("alert") @L["Chỉ còn {0} người đủ điều kiện", p.EligibleCount]</div>
-                            }
-                        </td>
-                        <td class="actions-cell">
-                            <form method="post" asp-action="ToggleActive" asp-route-id="@p.PrizeId">
-                                <button class="btn btn-light btn-sm" type="submit">@(p.IsActive ? L["Tắt"] : L["Bật"])</button>
-                            </form>
-                            <a class="btn btn-ghost btn-icon" asp-action="Edit" asp-route-id="@p.PrizeId" title="@L["Sửa"]">@Html.Icon("edit")</a>
-                            <form method="post" asp-action="Delete" asp-route-id="@p.PrizeId" data-confirm="@L["Xoá giải {0}? Thao tác không thể hoàn tác.", p.NameVi]">
-                                <button class="btn btn-ghost btn-icon danger" type="submit" title="@L["Xoá"]">@Html.Icon("trash")</button>
-                            </form>
-                        </td>
-                    </tr>
+                    var p = top[i];
+                    <tbody data-id="@p.PrizeId">
+                        @{ await Row(p, (i + 1).ToString(), i == 0, i == top.Count - 1, false); }
+                        @for (var k = 0; k < p.Children.Count; k++)
+                        {
+                            await Row(p.Children[k], (i + 1) + "." + (k + 1), k == 0, k == p.Children.Count - 1, true);
+                        }
+                    </tbody>
                 }
-                </tbody>
             </table>
         </div>
         <div class="pager">
-            <span class="small-note">@L["Tổng {0} giải · {1} suất", Model.Count, Model.Where(p => p.IsActive).Sum(p => p.Quantity)]</span>
+            <span class="small-note">@L["Tổng {0} giải · {1} suất", Model.Count(p => p.Countable), Model.Where(p => p.Countable && p.EffectiveActive).Sum(p => p.Quantity)]</span>
             <span class="small-note">@L["Thâm niên tính đến ngày sự kiện {0}", ev.EventDate.ToString("dd/MM/yyyy")]</span>
         </div>
     }

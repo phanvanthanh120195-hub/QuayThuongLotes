@@ -8,6 +8,97 @@
     var theme = SettingsJson.Read<ThemeSettings>(ev?.ThemeJson);
     var preset = ThemeOptions.Presets.FirstOrDefault(p => p.Key == theme.ThemeKey);
     var stageBg = preset.Key is null ? ThemeOptions.Presets[0].Bg : preset.Bg;
+    // Ảnh xem trước: chỉ còn thư mục (/images/GiaiThuong/) = chưa có ảnh
+    var imgSrc = ImagePathInput.Normalize(Model.ImagePath, ImagePathInput.PrizeFolder);
+}
+@functions {
+    // Lỗi của một ô giải con, vd. key "Subs[0].NameVi"
+    private string? SubErr(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+
+    // Một thẻ giải con. k = chỉ số trong danh sách ("__i__" cho mẫu thêm mới – JS thay bằng mã riêng);
+    // tên ô được đánh lại Subs[0], Subs[1]… theo thứ tự trên màn hình lúc bấm Lưu.
+    private async Task SubCard(SubPrizeInput s, string k, int num)
+    {
+        var p = "Subs[" + k + "].";
+        // Chỉ còn thư mục (/images/GiaiThuong/) = chưa có ảnh – không đặt src để khỏi gọi 404
+        var src = ImagePathInput.Normalize(s.ImagePath, ImagePathInput.PrizeFolder);
+        var noImg = src is null;
+        <div class="sub-card" data-sub>
+            <input type="hidden" name="@(p)PrizeId" value="@s.PrizeId" />
+            <div class="sub-head">
+                <span class="sub-title" data-sub-label>@L["Giải con {0}", num]</span>
+                @if (s.WonCount > 0)
+                {
+                    <span class="tag gold">@L["Đã có {0} người trúng giải này.", s.WonCount]</span>
+                }
+                <span class="ms-auto d-flex gap-1">
+                    <button type="button" class="btn btn-ghost btn-icon" data-sub-up title="@L["Lên"]">@Html.Icon("up")</button>
+                    <button type="button" class="btn btn-ghost btn-icon" data-sub-down title="@L["Xuống"]">@Html.Icon("down")</button>
+                    <button type="button" class="btn btn-ghost btn-icon danger" data-sub-remove title="@(s.WonCount > 0 ? L["Giải con đã có người trúng – hãy tắt thay vì xoá."] : L["Xoá"])" disabled="@(s.WonCount > 0)">@Html.Icon("trash")</button>
+                </span>
+            </div>
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <label class="form-label"><span class="lang-flag">VI</span>@L["Phần thưởng (Tiếng Việt)"] *</label>
+                    <input class="form-control" name="@(p)NameVi" value="@s.NameVi" maxlength="200" placeholder="@L["Ví dụ: Xe máy điện"]" />
+                    @if (SubErr(p + "NameVi") is string e1) { <span class="field-validation-error">@e1</span> }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><span class="lang-flag">EN</span>@L["Phần thưởng (English)"]</label>
+                    <input class="form-control" name="@(p)NameEn" value="@s.NameEn" maxlength="200" placeholder="Electric scooter" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><span class="lang-flag">繁</span>@L["Phần thưởng (繁體中文)"]</label>
+                    <input class="form-control" name="@(p)NameZhTw" value="@s.NameZhTw" maxlength="200" lang="zh-TW" placeholder="電動機車" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><span class="lang-flag">简</span>@L["Phần thưởng (简体中文)"]</label>
+                    <input class="form-control" name="@(p)NameZhCn" value="@s.NameZhCn" maxlength="200" lang="zh-CN" placeholder="电动摩托车" />
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label">@L["Số người trúng tối đa"]</label>
+                    <input class="form-control" type="number" min="1" name="@(p)Quantity" value="@s.Quantity" />
+                    @if (SubErr(p + "Quantity") is string e2) { <span class="field-validation-error">@e2</span> }
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label">@L["Số kết quả mỗi lượt quay"]</label>
+                    <input class="form-control" type="number" min="1" name="@(p)DrawPerTurn" value="@s.DrawPerTurn" />
+                    @if (SubErr(p + "DrawPerTurn") is string e3) { <span class="field-validation-error">@e3</span> }
+                </div>
+                <div class="col-sm-4 d-flex align-items-end pb-2">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="subAct_@k" name="@(p)IsActive" value="true" checked="@s.IsActive" />
+                        <input type="hidden" name="@(p)IsActive" value="false" />
+                        <label class="form-check-label" for="subAct_@k">@L["Đang dùng"]</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">@L["Ảnh phần thưởng"]</label>
+                    <div class="d-flex align-items-start gap-3">
+                        <img id="subImg_@k" class="thumb" src="@src" alt="" hidden="@noImg" />
+                        <span id="subNoImg_@k" class="thumb d-grid" style="place-items:center;color:#c5c8d3" hidden="@(!noImg)">@Html.Icon("image")</span>
+                        <div class="flex-grow-1" data-image-field data-kind="prize">
+                            <div class="btn-group btn-group-sm mb-2" role="group">
+                                <button type="button" class="btn btn-light active" data-img-mode="path">@Html.Icon("edit") @L["Đường dẫn"]</button>
+                                <button type="button" class="btn btn-light" data-img-mode="upload">@Html.Icon("upload") @L["Tải ảnh lên"]</button>
+                            </div>
+                            <div data-img-pane="path">
+                                <input class="form-control" name="@(p)ImagePath" value="@s.ImagePath" maxlength="300" placeholder="/images/GiaiThuong/xe-may.png" autocomplete="off" spellcheck="false"
+                                       data-image-path data-default-folder="@ImagePathInput.PrizeFolder"
+                                       data-img="#subImg_@k" data-img-empty="#subNoImg_@k" data-img-error="#subImgErr_@k" />
+                                @if (SubErr(p + "ImagePath") is string e4) { <span class="field-validation-error">@e4</span> }
+                            </div>
+                            <div data-img-pane="upload" hidden>
+                                <input type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" data-image-upload />
+                            </div>
+                            <div class="form-text" data-img-status hidden></div>
+                            <div class="form-text text-danger" id="subImgErr_@k" hidden>@L["Không tải được ảnh từ đường dẫn này. Kiểm tra lại tên file và thư mục."]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 }
 @section Head {
     <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet" />
@@ -24,13 +115,33 @@
         <form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.PrizeId)" class="card-ld" id="prizeForm" novalidate>
             <div asp-validation-summary="ModelOnly" class="flash err m-3 mb-0"></div>
 
+            @* Cách chia giải: Một giải (quay trực tiếp) / Nhiều giải con (giải nhóm, quay lần lượt giải con 1, 2, 3… –
+               nhập ngay trong form này, phần "Giải con"). *@
+            <div class="form-section">
+                <h3>@L["Cách chia giải"]</h3>
+                <div class="choice-grid mb-2" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))" id="modeBox">
+                    <label class="choice">
+                        <input type="radio" name="IsGroup" value="false" checked="@(!Model.IsGroup)" />
+                        <div class="t">@Html.Icon("gift") @L["Một giải"]</div>
+                        <div class="d">@L["Quay trực tiếp giải này"]</div>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="IsGroup" value="true" checked="@Model.IsGroup" />
+                        <div class="t">@Html.Icon("list") @L["Nhiều giải con"]</div>
+                        <div class="d">@L["Giải này không quay, chia thành các giải con 7.1, 7.2… quay lần lượt"]</div>
+                    </label>
+                </div>
+                <span asp-validation-for="IsGroup" class="d-block"></span>
+                <div class="form-text" data-group-only>@L["Nhập tên giải (vd. Giải 7), rồi thêm các giải con ở phần “Giải con” bên dưới. Giải con dùng chung điều kiện thâm niên và kiểu quay của giải này."]</div>
+            </div>
+
             <div class="form-section">
                 <h3>@L["Tên giải thưởng"]</h3>
                 <p class="hint">@L["Ví dụ: Giải nhất, Giải đặc biệt."]</p>
                 <partial name="_MultiLangFields" model="Model" />
             </div>
 
-            <div class="form-section">
+            <div class="form-section" data-single-only>
                 <h3>@L["Phần thưởng"]</h3>
                 <p class="hint">@L["Mô tả phần thưởng của giải, ví dụ: 20 triệu đồng tiền mặt. Hiện trong bảng giải thưởng trên màn chiếu. Để trống nếu không cần."]</p>
                 <div class="row g-3">
@@ -58,7 +169,22 @@
                 </div>
             </div>
 
-            <div class="form-section">
+            <div class="form-section" data-group-only id="subs">
+                <h3>@L["Giải con"]</h3>
+                <p class="hint">@L["Mỗi giải con là một lượt quay riêng, quay lần lượt theo thứ tự dưới đây. Màn chiếu hiện “{0} · phần thưởng của giải con”.", string.IsNullOrWhiteSpace(Model.NameVi) ? L["Giải 7"].Value : Model.NameVi]</p>
+                <span asp-validation-for="Subs" class="d-block mb-2"></span>
+                <div id="subList">
+                    @for (var i = 0; i < Model.Subs.Count; i++)
+                    {
+                        await SubCard(Model.Subs[i], i.ToString(), i + 1);
+                    }
+                </div>
+                <div class="small-note mb-2" id="subEmpty" hidden="@(Model.Subs.Count > 0)">@L["Chưa có giải con"]</div>
+                <button type="button" class="btn btn-light" id="subAdd">@Html.Icon("plus") @L["Thêm giải con"]</button>
+                <template id="subTpl">@{ await SubCard(new SubPrizeInput(), "__i__", 1); }</template>
+            </div>
+
+            <div class="form-section" data-single-only>
                 <h3>@L["Số lượng"]</h3>
                 <p class="hint">@L["Ví dụ 100 người trúng, mỗi lượt quay 20 người → MC bấm quay 5 lần."]</p>
                 <div class="row g-3">
@@ -82,7 +208,7 @@
 
             <div class="form-section">
                 <h3>@L["Kiểu quay"]</h3>
-                <p class="hint">@L["Thủ công: MC bấm dừng. Tự động: tự dừng sau số giây cài đặt."]</p>
+                <p class="hint">@L["Thủ công: MC bấm dừng. Tự động: tự dừng sau số giây cài đặt."] <span data-group-only>@L["Áp dụng cho tất cả giải con."]</span></p>
                 <div class="choice-grid mb-3" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
                     <label class="choice">
                         <input type="radio" name="DrawType" value="1" checked="@(Model.DrawType != 2)" />
@@ -113,6 +239,7 @@
             <div class="form-section">
                 <h3>@L["Điều kiện thâm niên"]</h3>
                 <p class="hint">@L["Tính đến ngày sự kiện. Để trống = không giới hạn. Ví dụ giải khuyến khích cho người dưới 6 tháng: tối đa = 6."]</p>
+                <div class="form-text mb-2" data-group-only>@L["Áp dụng cho tất cả giải con."]</div>
                 <div class="row g-3">
                     <div class="col-sm-6">
                         <label asp-for="MinSeniorityMonths" class="form-label"></label>
@@ -129,11 +256,11 @@
                 </div>
             </div>
 
-            <div class="form-section">
+            <div class="form-section" data-single-only>
                 <h3>@L["Ảnh phần thưởng"]</h3>
                 <p class="hint">@L["Chọn 1 trong 2 cách: nhập đường dẫn (mặc định thư mục /images/GiaiThuong, chỉ cần gõ tên file) hoặc tải ảnh lên. Để trống nếu không dùng ảnh. Hiển thị trên màn chiếu khi quay giải này."]</p>
                 <div class="d-flex align-items-center gap-3 flex-wrap">
-                    <img id="prizeImg" class="thumb-lg" src="@Model.ImagePath" alt="" hidden="@string.IsNullOrEmpty(Model.ImagePath)" />
+                    <img id="prizeImg" class="thumb-lg" src="@imgSrc" alt="" hidden="@(imgSrc is null)" />
                     <div class="flex-grow-1" data-image-field data-kind="prize">
                         <div class="btn-group btn-group-sm mb-2" role="group" aria-label="@L["Ảnh phần thưởng"]">
                             <button type="button" class="btn btn-light active" data-img-mode="path">@Html.Icon("edit") @L["Đường dẫn"]</button>
@@ -178,8 +305,8 @@
                 <div class="card-body">
                     <div class="stage-preview" style="background:@stageBg; gap:4%">
                         <div class="gold" id="pvName" style="font-size:clamp(16px,2.4vw,30px)"></div>
-                        <img class="prize-mini-img" id="pvImg" src="@Model.ImagePath" alt="" hidden="@string.IsNullOrEmpty(Model.ImagePath)" />
-                        <div class="medal-mini" id="pvMedal" hidden="@(!string.IsNullOrEmpty(Model.ImagePath))">
+                        <img class="prize-mini-img" id="pvImg" src="@imgSrc" alt="" hidden="@(imgSrc is null)" />
+                        <div class="medal-mini" id="pvMedal" hidden="@(imgSrc is not null)">
                             <img src="~/images/award.png" alt="" aria-hidden="true" />
                             <span id="pvQty"></span>
                         </div>
@@ -240,6 +367,59 @@
                     rows.appendChild(row);
                 }
             }
+
+            // ---- Cách chia giải: Một giải / Nhiều giải con → ẩn hiện các phần tương ứng
+            var form = document.getElementById('prizeForm');
+            var isGroup = function () { return (document.querySelector('[name="IsGroup"]:checked') || {}).value === 'true'; };
+            function syncMode() {
+                var g = isGroup();
+                document.querySelectorAll('[data-single-only]').forEach(function (e) { e.hidden = g; });
+                document.querySelectorAll('[data-group-only]').forEach(function (e) { e.hidden = !g; });
+            }
+            document.querySelectorAll('[name="IsGroup"]').forEach(function (e) { e.addEventListener('change', syncMode); });
+            syncMode();
+
+            // ---- Giải con: thêm / xoá / đổi thứ tự thẻ
+            var subList = document.getElementById('subList'), tpl = document.getElementById('subTpl'), uid = 0;
+            var subLabel = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Giải con {0}"].Value));
+            function renumberSubs() {
+                var cards = subList.querySelectorAll('[data-sub]');
+                cards.forEach(function (c, i) {
+                    c.querySelector('[data-sub-label]').textContent = f(subLabel, i + 1);
+                    c.querySelector('[data-sub-up]').disabled = i === 0;
+                    c.querySelector('[data-sub-down]').disabled = i === cards.length - 1;
+                });
+                document.getElementById('subEmpty').hidden = cards.length > 0;
+            }
+            document.getElementById('subAdd').addEventListener('click', function () {
+                var box = document.createElement('div');
+                box.innerHTML = tpl.innerHTML.replace(/__i__/g, 'n' + (uid++)).trim();
+                var card = box.firstElementChild;
+                subList.appendChild(card);
+                if (window.LDAdmin) window.LDAdmin.initImages(card);
+                renumberSubs();
+                card.querySelector('input[name$=".NameVi"]').focus();
+            });
+            subList.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-sub-up], [data-sub-down], [data-sub-remove]');
+                if (!b || b.disabled) return;
+                var card = b.closest('[data-sub]');
+                if (b.hasAttribute('data-sub-remove')) card.remove();
+                else if (b.hasAttribute('data-sub-up') && card.previousElementSibling) subList.insertBefore(card, card.previousElementSibling);
+                else if (b.hasAttribute('data-sub-down') && card.nextElementSibling) subList.insertBefore(card.nextElementSibling, card);
+                renumberSubs();
+            });
+            renumberSubs();
+            // Bấm Lưu: đánh lại tên ô Subs[0], Subs[1]… theo thứ tự trên màn hình; "Một giải" thì không gửi giải con
+            form.addEventListener('submit', function () {
+                var g = isGroup();
+                subList.querySelectorAll('[data-sub]').forEach(function (c, i) {
+                    c.querySelectorAll('[name^="Subs["]').forEach(function (inp) {
+                        inp.name = inp.name.replace(/^Subs\[[^\]]*\]/, 'Subs[' + i + ']');
+                        inp.disabled = !g;
+                    });
+                });
+            });
 
             document.getElementById('prizeForm').addEventListener('input', update);
             document.getElementById('prizeForm').addEventListener('change', update);

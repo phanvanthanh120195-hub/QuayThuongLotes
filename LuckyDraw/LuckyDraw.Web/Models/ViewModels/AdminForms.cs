@@ -254,16 +254,26 @@ public class PrizeFormModel : MultiLangForm, IValidatableObject
 
     public int WonCount { get; set; }
 
+    /// <summary>true = "Nhiều giải con": giải này chỉ là nhóm, không quay; quay lần lượt các giải con.</summary>
+    [Display(Name = "Cách chia giải")]
+    public bool IsGroup { get; set; }
+
+    /// <summary>Các giải con (chỉ dùng khi IsGroup), theo thứ tự quay – nhập ngay trong form của giải nhóm.</summary>
+    public List<SubPrizeInput> Subs { get; set; } = new();
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         var L = validationContext.GetService(typeof(IStringLocalizer<SharedResource>)) as IStringLocalizer<SharedResource>;
         string T(string s) => L?[s] ?? s;
 
-        if (DrawPerTurn > Quantity)
+        if (IsGroup && Subs.Count == 0)
+            yield return new ValidationResult(T("Thêm ít nhất 1 giải con."), new[] { nameof(Subs) });
+        // Giải nhóm không quay: bỏ qua kiểm tra số lượng / số người mỗi lượt
+        if (!IsGroup && DrawPerTurn > Quantity)
             yield return new ValidationResult(T("Số người mỗi lượt không được lớn hơn số lượng giải"), new[] { nameof(DrawPerTurn) });
         if (MinSeniorityMonths.HasValue && MaxSeniorityMonths.HasValue && MaxSeniorityMonths <= MinSeniorityMonths)
             yield return new ValidationResult(T("Thâm niên tối đa phải lớn hơn tối thiểu"), new[] { nameof(MaxSeniorityMonths) });
-        if (WonCount > Quantity)
+        if (!IsGroup && WonCount > Quantity)
             yield return new ValidationResult(T("Số lượng không được nhỏ hơn số người đã trúng"), new[] { nameof(Quantity) });
     }
 
@@ -274,8 +284,9 @@ public class PrizeFormModel : MultiLangForm, IValidatableObject
         NameZhTw = p.NameZhTw,
         NameZhCn = p.NameZhCn,
         NameEn = p.NameEn,
-        Quantity = p.Quantity,
-        DrawPerTurn = p.DrawPerTurn,
+        // Giải nhóm: Quantity là tổng giải con (có thể 0) – ô này ẩn, để 1 cho hợp lệ
+        Quantity = p.IsGroup ? 1 : p.Quantity,
+        DrawPerTurn = p.IsGroup ? 1 : p.DrawPerTurn,
         DrawType = p.DrawType,
         SpinSeconds = p.SpinSeconds,
         StopSeconds = p.StopSeconds,
@@ -287,6 +298,68 @@ public class PrizeFormModel : MultiLangForm, IValidatableObject
         RewardZhTw = p.RewardZhTw,
         RewardZhCn = p.RewardZhCn,
         RewardEn = p.RewardEn,
+        WonCount = p.WonCount,
+        IsGroup = p.IsGroup,
+        Subs = p.Children.Select(SubPrizeInput.From).ToList()
+    };
+}
+
+/// <summary>
+/// Một giải con trong form giải nhóm (vd. Giải 7 → giải con 1: Xe máy điện). "Phần thưởng" của giải con được lưu vào
+/// tên giải con (name_*) – màn chiếu hiện "Giải 7 · Xe máy điện". Thâm niên, kiểu quay lấy theo giải nhóm.
+/// </summary>
+public class SubPrizeInput : IValidatableObject
+{
+    public int PrizeId { get; set; }
+
+    [Required(ErrorMessage = Msg.Required), StringLength(200, ErrorMessage = Msg.MaxLen), Display(Name = "Phần thưởng (Tiếng Việt)")]
+    public string NameVi { get; set; } = "";
+
+    [StringLength(200, ErrorMessage = Msg.MaxLen), Display(Name = "Phần thưởng (繁體中文)")]
+    public string? NameZhTw { get; set; }
+
+    [StringLength(200, ErrorMessage = Msg.MaxLen), Display(Name = "Phần thưởng (简体中文)")]
+    public string? NameZhCn { get; set; }
+
+    [StringLength(200, ErrorMessage = Msg.MaxLen), Display(Name = "Phần thưởng (English)")]
+    public string? NameEn { get; set; }
+
+    [Range(1, 10000, ErrorMessage = Msg.Range), Display(Name = "Số người trúng tối đa")]
+    public int Quantity { get; set; } = 1;
+
+    [Range(1, 500, ErrorMessage = Msg.Range), Display(Name = "Số kết quả mỗi lượt quay")]
+    public int DrawPerTurn { get; set; } = 1;
+
+    [StringLength(ImagePathInput.MaxLength, ErrorMessage = Msg.MaxLen), ImagePath, Display(Name = "Đường dẫn ảnh")]
+    public string? ImagePath { get; set; }
+
+    [Display(Name = "Đang dùng")]
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>Lấy lại từ DB khi lưu, không tin giá trị form.</summary>
+    public int WonCount { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        var L = validationContext.GetService(typeof(IStringLocalizer<SharedResource>)) as IStringLocalizer<SharedResource>;
+        string T(string s) => L?[s] ?? s;
+        if (DrawPerTurn > Quantity)
+            yield return new ValidationResult(T("Số người mỗi lượt không được lớn hơn số lượng giải"), new[] { nameof(DrawPerTurn) });
+        if (WonCount > Quantity)
+            yield return new ValidationResult(T("Số lượng không được nhỏ hơn số người đã trúng"), new[] { nameof(Quantity) });
+    }
+
+    public static SubPrizeInput From(Prize p) => new()
+    {
+        PrizeId = p.PrizeId,
+        NameVi = p.NameVi,
+        NameZhTw = p.NameZhTw,
+        NameZhCn = p.NameZhCn,
+        NameEn = p.NameEn,
+        Quantity = p.Quantity,
+        DrawPerTurn = p.DrawPerTurn,
+        ImagePath = p.ImagePath,
+        IsActive = p.IsActive,
         WonCount = p.WonCount
     };
 }

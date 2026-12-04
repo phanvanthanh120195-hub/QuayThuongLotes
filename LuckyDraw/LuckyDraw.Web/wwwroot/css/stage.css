@@ -3484,3 +3484,53 @@ body.idle .honor-x {
         animation: none;
     }
 }
+/* Popup Thông tin giải thưởng: tên nhóm (vd. "Giải 7") phía trên tên giải con */
+.dm-group {
+    display: block;
+    font-size: .78em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .75;
+}
+
+/* Bảng thông tin giải: giải nhóm 1 dòng chính, giải con thụt vào (không đánh số) có vạch nối bên trái */
+.dm-table tr.dm-child td {
+    background: rgba(0, 0, 0, .12);
+}
+
+.dm-table tr.dm-child td:nth-child(2) {
+    position: relative;
+    padding-left: clamp(40px, 4vw, 64px);
+}
+
+.dm-table tr.dm-child td:nth-child(2)::before {
+    content: "";
+    position: absolute;
+    left: clamp(16px, 1.6vw, 26px);
+    top: 0;
+    bottom: 0;
+    border-left: 2px solid rgba(255, 216, 107, .35);
+}
+
+.dm-table tr.dm-child td:nth-child(2)::after {
+    content: "";
+    position: absolute;
+    left: clamp(16px, 1.6vw, 26px);
+    top: 50%;
+    width: clamp(14px, 1.4vw, 24px);
+    border-top: 2px solid rgba(255, 216, 107, .35);
+}
+
+.dm-table tr.dm-child + tr:not(.dm-child) td,
+.dm-table tr.dm-group-row td {
+    border-top: 1px solid rgba(255, 216, 107, .18);
+}
+
+.dm-table tr.dm-child td .dm-prize b {
+    font-weight: 700;
+}
+
+.dm-table tr.dm-child-last td:nth-child(2)::before {
+    bottom: 50%;
+}

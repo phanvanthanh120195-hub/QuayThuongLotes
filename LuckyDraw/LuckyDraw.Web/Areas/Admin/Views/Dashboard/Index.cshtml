@@ -18,8 +18,8 @@
 }
 
 @{
-    var totalQty = Model.Prizes.Where(p => p.IsActive).Sum(p => p.Quantity);
-    var totalWon = Model.Prizes.Sum(p => p.WonCount);
+    var totalQty = Model.Prizes.Where(p => p.Countable && p.EffectiveActive).Sum(p => p.Quantity);   // giải nhóm = tổng giải con → bỏ để không cộng trùng
+    var totalWon = Model.Prizes.Where(p => p.Countable).Sum(p => p.WonCount);
     var present = Model.Stats.Total - Model.Stats.Absent;
     var steps = new (bool Done, string Text, string Controller)[]
     {
@@ -111,7 +111,7 @@
                             <tr class="@(p.IsActive ? "" : "opacity-50")">
                                 <td class="muted">@(i + 1)</td>
                                 <td>
-                                    <div class="fw-semibold">@LocalizedName.Get(p)</div>
+                                    <div class="fw-semibold">@(p.Parent != null ? "↳ " : "")@LocalizedName.FullName(p)</div>
                                     @if (!p.IsActive) { <span class="tag">@L["Đã tắt"]</span> }
                                 </td>
                                 <td>

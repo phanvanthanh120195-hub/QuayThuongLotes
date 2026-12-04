@@ -33,11 +33,13 @@ public class ResultRepository
                    COALESCE(pa.department_zh, d.name_zh_cn) AS department_name_zh_cn,
                    CASE WHEN pa.department_vi IS NULL AND pa.department_zh IS NULL THEN d.name_en END AS department_name_en,
                z.name_vi AS prize_name_vi, z.name_zh_tw AS prize_name_zh_tw, z.name_zh_cn AS prize_name_zh_cn,
-               z.name_en AS prize_name_en, z.sort_order AS prize_sort_order
+               z.name_en AS prize_name_en, z.sort_order AS prize_sort_order,
+               g.name_vi AS group_name_vi, g.name_zh_tw AS group_name_zh_tw, g.name_zh_cn AS group_name_zh_cn, g.name_en AS group_name_en
         FROM luckydraw.draw_result r
         JOIN luckydraw.participant pa ON pa.participant_id = r.participant_id
         JOIN luckydraw.prize z ON z.prize_id = r.prize_id
-        LEFT JOIN luckydraw.department d ON d.department_id = pa.department_id";
+        LEFT JOIN luckydraw.department d ON d.department_id = pa.department_id
+        LEFT JOIN luckydraw.prize g ON g.prize_id = z.parent_id";
 
     public async Task<PagedList<DrawResultRow>> ListAsync(int eventId, bool removed, int? prizeId, string? q, int page, int pageSize = 50)
     {
@@ -47,7 +49,7 @@ public class ResultRepository
               AND r.is_removed = @removed
               AND (@prizeId::int IS NULL OR r.prize_id = @prizeId)
               AND (@q = '' OR pa.employee_code ILIKE @q OR pa.full_name_zh ILIKE @q OR " + VnText.Sql("pa.full_name") + @" LIKE @qf)   -- tên: tìm không dấu
-            ORDER BY " + (removed ? "r.removed_at DESC" : "z.sort_order, r.drawn_at, r.result_id") + @"
+            ORDER BY " + (removed ? "r.removed_at DESC" : "COALESCE(g.sort_order, z.sort_order), COALESCE(g.prize_id, z.prize_id), z.sort_order, r.drawn_at, r.result_id") + @"
             LIMIT @pageSize OFFSET @offset";
         await using var conn = await _db.OpenAsync();
         var rows = (await conn.QueryAsync<DrawResultRow>(sql,
@@ -66,7 +68,7 @@ public class ResultRepository
         await using var conn = await _db.OpenAsync();
         return (await conn.QueryAsync<DrawResultRow>(Select + @"
             WHERE r.event_id = @eventId AND NOT r.is_removed
-            ORDER BY z.sort_order, r.drawn_at, r.result_id", new { eventId })).AsList();
+            ORDER BY COALESCE(g.sort_order, z.sort_order), COALESCE(g.prize_id, z.prize_id), z.sort_order, r.drawn_at, r.result_id", new { eventId })).AsList();
     }
 
     public async Task<IReadOnlyList<DrawResultRow>> RecentAsync(int eventId, int take)

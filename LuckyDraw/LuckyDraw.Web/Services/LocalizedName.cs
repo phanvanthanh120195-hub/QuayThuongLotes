@@ -68,7 +68,17 @@ public static class LocalizedName
     public static string? Department(DrawResultRow r)
         => r.DepartmentNameVi is null ? null : Get(r.DepartmentNameVi, r.DepartmentNameZhTw, r.DepartmentNameZhCn, r.DepartmentNameEn);
 
-    public static string Prize(DrawResultRow r) => Get(r.PrizeNameVi, r.PrizeNameZhTw, r.PrizeNameZhCn, r.PrizeNameEn);
+    /// <summary>Tên giải của kết quả; giải con kèm tên nhóm: "Giải 7 · Xe máy điện".</summary>
+    public static string Prize(DrawResultRow r)
+    {
+        var name = Get(r.PrizeNameVi, r.PrizeNameZhTw, r.PrizeNameZhCn, r.PrizeNameEn);
+        return string.IsNullOrWhiteSpace(r.GroupNameVi)
+            ? name
+            : Get(r.GroupNameVi, r.GroupNameZhTw, r.GroupNameZhCn, r.GroupNameEn) + " · " + name;
+    }
+
+    /// <summary>Tên giải đầy đủ để hiển thị: giải con kèm tên nhóm ("Giải 7 · Xe máy điện").</summary>
+    public static string FullName(Prize p) => p.Parent is null ? Get(p) : Get(p.Parent) + " · " + Get(p);
 }
 
 /// <summary>DB lưu UTC (TIMESTAMPTZ); hiển thị theo giờ Việt Nam.</summary>

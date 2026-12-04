@@ -83,7 +83,7 @@
         s = s.charAt(0) === '/' ? s : '/' + s;
         return folder && /\/$/.test(s) ? '' : s;
     }
-    document.querySelectorAll('input[data-image-path]').forEach(function (input) {
+    function initImagePath(input) {
         var folder = input.getAttribute('data-default-folder') || '';
         // Ô trống → điền sẵn thư mục mặc định, người dùng chỉ cần gõ tiếp tên file
         if (folder && !input.value.trim()) input.value = folder.replace(/\/+$/, '') + '/';
@@ -109,20 +109,26 @@
         input.addEventListener('change', apply);
         // Ảnh đã lưu nhưng hỏng sẵn từ lúc mở trang
         if (imgs[0].getAttribute('src') && imgs[0].complete && !imgs[0].naturalWidth) { show(false); showErr(true); }
-    });
+    }
+    document.querySelectorAll('input[data-image-path]').forEach(initImagePath);
 
-    // Kéo thả sắp xếp dòng: <tbody data-sortable data-sort-url="…"> với <tr data-id="…">, tay nắm [data-drag-handle].
+    // Kéo thả sắp xếp: khung [data-sortable data-sort-url="…"] (tbody, hoặc table chứa nhiều tbody) với các mục con trực tiếp
+    // có data-id (tr, hoặc tbody gồm giải nhóm + các dòng giải con đi kèm), tay nắm [data-drag-handle].
     // Chỉ kéo được khi nắm vào tay nắm (bấm nút / chữ trong dòng vẫn bình thường). Thả xong → đánh số lại
-    // ([data-order-num]), bật/tắt nút Lên/Xuống ([data-move-up]/[data-move-down]) và POST mảng id theo thứ tự mới.
-    document.querySelectorAll('tbody[data-sortable]').forEach(function (body) {
+    // ([data-order-num], giải con [data-sub-num] = "3.1"), bật/tắt nút Lên/Xuống ([data-move-up]/[data-move-down])
+    // và POST mảng id theo thứ tự mới.
+    document.querySelectorAll('[data-sortable]').forEach(function (body) {
         var dragRow = null, before = '';
-        var rows = function () { return Array.prototype.slice.call(body.querySelectorAll('tr[data-id]')); };
+        var rows = function () {
+            return Array.prototype.filter.call(body.children, function (c) { return c.hasAttribute('data-id'); });
+        };
         var ids = function () { return rows().map(function (r) { return parseInt(r.getAttribute('data-id'), 10); }); };
         var renumber = function () {
             var all = rows();
             all.forEach(function (r, i) {
                 var n = r.querySelector('[data-order-num]');
                 if (n) n.textContent = String(i + 1);
+                r.querySelectorAll('[data-sub-num]').forEach(function (sub, k) { sub.textContent = (i + 1) + '.' + (k + 1); });
                 var up = r.querySelector('[data-move-up]'), down = r.querySelector('[data-move-down]');
                 if (up) up.disabled = i === 0;
                 if (down) down.disabled = i === all.length - 1;
@@ -137,11 +143,11 @@
                 .catch(function () { alert(body.getAttribute('data-sort-error') || 'Error'); location.reload(); });
         };
         body.addEventListener('mousedown', function (e) {
-            var tr = e.target.closest('tr[data-id]');
-            if (tr) tr.draggable = !!e.target.closest('[data-drag-handle]');
+            var tr = e.target.closest('[data-id]');
+            if (tr && tr.parentNode === body) tr.draggable = !!e.target.closest('[data-drag-handle]');
         });
         body.addEventListener('dragstart', function (e) {
-            dragRow = e.target.closest && e.target.closest('tr[data-id]');
+            dragRow = e.target.closest && e.target.closest('[data-id]');
             if (!dragRow || !dragRow.draggable) { dragRow = null; return; }
             before = ids().join(',');
             e.dataTransfer.effectAllowed = 'move';
@@ -151,8 +157,8 @@
         body.addEventListener('dragover', function (e) {
             if (!dragRow) return;
             e.preventDefault();
-            var tr = e.target.closest('tr[data-id]');
-            if (!tr || tr === dragRow) return;
+            var tr = e.target.closest('[data-id]');
+            if (!tr || tr === dragRow || tr.parentNode !== body) return;
             var r = tr.getBoundingClientRect();
             body.insertBefore(dragRow, e.clientY > r.top + r.height / 2 ? tr.nextSibling : tr);
         });
@@ -173,7 +179,7 @@
     // <div data-image-field data-kind="prize|photo"> … [data-img-mode] … [data-img-pane="path|upload"]
     //   … input[data-image-path] … input[type=file][data-image-upload] … [data-img-status]
     // Tải lên: POST /admin/images/upload (ImagesController) → điền đường dẫn trả về vào ô ảnh, rồi quay về chế độ Đường dẫn.
-    document.querySelectorAll('[data-image-field]').forEach(function (box) {
+    function initImageField(box) {
         var pathInput = box.querySelector('input[data-image-path]');
         var fileInput = box.querySelector('input[data-image-upload]');
         var status = box.querySelector('[data-img-status]');
@@ -219,7 +225,16 @@
                 fileInput.value = '';
             });
         });
-    });
+    }
+    document.querySelectorAll('[data-image-field]').forEach(initImageField);
+
+    // Cho trang dùng lại khi thêm ô ảnh mới bằng JS (vd. thẻ giải con ở form Giải thưởng)
+    window.LDAdmin = {
+        initImages: function (root) {
+            root.querySelectorAll('input[data-image-path]').forEach(initImagePath);
+            root.querySelectorAll('[data-image-field]').forEach(initImageField);
+        }
+    };
 
     // Xem trước tên 4 ngôn ngữ: <div data-lang-preview> … <span data-lang="vi|zhTW|zhCN|en">
     document.querySelectorAll('[data-lang-preview]').forEach(function (box) {

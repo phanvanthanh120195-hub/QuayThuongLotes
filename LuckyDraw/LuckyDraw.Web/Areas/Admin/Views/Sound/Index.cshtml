@@ -175,7 +175,7 @@
                     var key = p.PrizeId.ToString();
                     s.PrizeTracks.TryGetValue(key, out var selected);
                     <div class="row g-2 align-items-center mb-2">
-                        <div class="col-sm-5 fw-semibold">@LocalizedName.Get(p)</div>
+                        <div class="col-sm-5 fw-semibold">@(p.Parent != null ? "↳ " : "")@LocalizedName.FullName(p)@if (p.IsGroup) { <div class="small-note fw-normal">@L["Giải con chưa chọn nhạc sẽ dùng nhạc của nhóm"]</div> }</div>
                         <div class="col-sm-7">
                             <select class="form-select form-select-sm" name="PrizeTracks[@key]">
                                 <option value="">@L["— Không phát —"]</option>

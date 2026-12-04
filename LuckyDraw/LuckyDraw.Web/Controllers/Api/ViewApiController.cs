@@ -70,15 +70,19 @@ public class ViewApiController : ControllerBase
         if (!Allowed) return Unauthorized();
         var ev = await _events.GetActiveAsync();
         if (ev is null) return NotFound(new ApiError(L["Chưa có sự kiện nào đang chiếu"]));
+        // Giải nhóm không quay: màn chiếu chỉ nhận giải thường và giải con (giải con ngay sau nhóm, theo thứ tự trong admin)
         var list = (await _prizes.ListByEventAsync(ev.EventId))
-            .Where(p => p.IsActive)
+            .Where(p => p.EffectiveActive && !p.IsGroup)
             .Select((p, i) =>
             {
                 var remaining = Math.Max(0, p.Quantity - p.WonCount);
-                return new PrizeViewDto(p.PrizeId, i + 1, LocalizedName.Get(p), p.ImagePath, p.Quantity, p.DrawPerTurn,
+                var g = p.Parent;
+                return new PrizeViewDto(p.PrizeId, i + 1, LocalizedName.Get(p), p.ImagePath ?? g?.ImagePath, p.Quantity, p.DrawPerTurn,
                     p.DrawType, p.SpinSeconds, p.StopSeconds, p.WonCount, remaining, p.EligibleCount,
                     Math.Min(p.DrawPerTurn, remaining), p.MinSeniorityMonths, p.MaxSeniorityMonths, LocalizedName.Reward(p),
-                    LocalizedName.Zh(p), LocalizedName.Zh(p.RewardZhTw, p.RewardZhCn));
+                    LocalizedName.Zh(p), LocalizedName.Zh(p.RewardZhTw, p.RewardZhCn),
+                    g?.PrizeId, g is null ? null : LocalizedName.Get(g), g is null ? null : LocalizedName.Zh(g),
+                    g is null ? null : LocalizedName.Reward(g));
             })
             .ToList();
         return Ok(list);

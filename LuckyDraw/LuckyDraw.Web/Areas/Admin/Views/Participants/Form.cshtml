@@ -6,7 +6,8 @@
     IReadOnlyList<string> deptVi = ViewBag.DeptVi;
     IReadOnlyList<string> deptZh = ViewBag.DeptZh;
     IReadOnlyList<Prize> prizes = ViewBag.Prizes;
-    var prizeData = prizes.Where(p => p.IsActive).Select(p => new { name = LocalizedName.Get(p), min = p.MinSeniorityMonths, max = p.MaxSeniorityMonths });
+    // Giải con dùng chung thâm niên của nhóm → chỉ liệt kê giải ngoài nhóm
+    var prizeData = prizes.Where(p => p.IsActive && p.ParentId == null).Select(p => new { name = LocalizedName.Get(p), min = p.MinSeniorityMonths, max = p.MaxSeniorityMonths });
 }
 @section Head {
     <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet" />

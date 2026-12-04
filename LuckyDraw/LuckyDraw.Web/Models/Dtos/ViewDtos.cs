@@ -53,7 +53,12 @@ public record PrizeViewDto(
     string? Reward,
     // Tên giải / phần thưởng tiếng Trung, hiện trong ngoặc ở popup "Thông tin giải thưởng" (null = không hiện)
     string? NameZh,
-    string? RewardZh);
+    string? RewardZh,
+    // Giải con (vd. 7.1 thuộc Giải 7): nhóm, tên nhóm, phần thưởng chính của nhóm; null = giải không thuộc nhóm
+    int? GroupId = null,
+    string? GroupName = null,
+    string? GroupNameZh = null,
+    string? GroupReward = null);
 
 public record ResultViewDto(
     long ResultId,

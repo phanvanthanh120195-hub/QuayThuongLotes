@@ -73,7 +73,7 @@ public class ImportService
     private static readonly string[] PrizeCols =
     {
         "sort_order*", "name_vi*", "name_zh_tw", "name_zh_cn", "name_en", "quantity*", "draw_per_turn",
-        "draw_type", "spin_seconds", "stop_seconds", "min_seniority_months", "max_seniority_months", "image_path"
+        "draw_type", "spin_seconds", "stop_seconds", "min_seniority_months", "max_seniority_months", "image_path", "group_name"
     };
     private static readonly string[] DepartmentCols = { "code*", "name_vi*", "name_zh_tw", "name_zh_cn", "name_en" };
     private static readonly string[] DateFormats = { "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy", "yyyy/MM/dd", "dd-MM-yyyy" };
@@ -126,8 +126,13 @@ public class ImportService
             },
             ImportType.Prizes => new object[][]
             {
-                new object[] { 1, "Giải khuyến khích", "鼓勵獎", "鼓励奖", "Consolation Prize", 10, 5, 2, 5, 2, "", 6, "phong-bi.webp" },
-                new object[] { 2, "Giải nhất", "頭獎", "头奖", "First Prize", 2, 1, 1, 8, 3, 6, "", "/images/GiaiThuong/tivi.png" }
+                new object[] { 1, "Giải khuyến khích", "鼓勵獎", "鼓励奖", "Consolation Prize", 10, 5, 2, 5, 2, "", 6, "phong-bi.webp", "" },
+                // Giải nhóm + 3 giải con (cột group_name = tên giải nhóm); giải con dùng chung thâm niên của nhóm
+                new object[] { 2, "Giải ba", "三等獎", "三等奖", "Third Prize", 3, 1, 1, 8, 3, 24, "", "", "" },
+                new object[] { 1, "Xe máy điện VinFast Evo200 Lite", "VinFast Evo200 Lite電動機車", "VinFast Evo200 Lite电动摩托车", "Electric scooter", 1, 1, 1, 8, 3, "", "", "xe-may.png", "Giải ba" },
+                new object[] { 2, "Tivi màn hình phẳng", "電視", "电视", "Flat-screen TV", 1, 1, 1, 8, 3, "", "", "tivi.png", "Giải ba" },
+                new object[] { 3, "Robot hút bụi", "智能掃地機器人", "智能扫地机器人", "Robot vacuum", 1, 1, 1, 8, 3, "", "", "", "Giải ba" },
+                new object[] { 3, "Giải nhất", "頭獎", "头奖", "First Prize", 2, 1, 1, 8, 3, 6, "", "/images/GiaiThuong/tivi.png", "" }
             },
             _ => new object[][]
             {
@@ -169,7 +174,8 @@ public class ImportService
                 L["draw_type: 1 = Thủ công, 2 = Tự động (mặc định 1)"].Value,
                 L["draw_per_turn: số người mỗi lượt quay (mặc định 1)"].Value,
                 L["min/max_seniority_months: thâm niên tối thiểu / tối đa (tháng), để trống = không giới hạn"].Value,
-                L["image_path: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh.", ImagePathInput.PrizeFolder].Value
+                L["image_path: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh.", ImagePathInput.PrizeFolder].Value,
+                L["group_name: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, sort_order là thứ tự quay trong nhóm."].Value
             },
             _ => new[] { L["code: mã bộ phận, không trùng"].Value }
         };
@@ -262,6 +268,7 @@ public class ImportService
             }
 
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var prizeRows = new List<(ImportPreviewRow Row, Prize Prize)>();
 
             foreach (var row in dataRows)
             {
@@ -281,7 +288,7 @@ public class ImportService
                         break;
                     case ImportType.Prizes:
                         var z = ValidatePrize(pr, values, Cell, seen);
-                        if (z != null) preview.Items.Add(z);
+                        if (z != null) { preview.Items.Add(z); prizeRows.Add((pr, z)); }
                         break;
                     default:
                         var d = ValidateDepartment(pr, values, seen);
@@ -290,9 +297,34 @@ public class ImportService
                 }
                 preview.Rows.Add(pr);
             }
+            if (type == ImportType.Prizes) CheckPrizeGroups(preview, prizeRows);
             if (preview.Rows.Count == 0) preview.FileErrors.Add(L["File không có dữ liệu."]);
         }
         return preview;
+    }
+
+    /// <summary>
+    /// Cột group_name: giải con phải trỏ tới một giải khác TRONG CÙNG FILE; giải được trỏ tới thành giải nhóm
+    /// và không được tự thuộc nhóm khác (chỉ 1 cấp). Dòng sai bị gắn lỗi và bỏ khỏi danh sách sẽ ghi.
+    /// </summary>
+    private void CheckPrizeGroups(ImportPreview preview, List<(ImportPreviewRow Row, Prize Prize)> rows)
+    {
+        var byName = rows.GroupBy(x => x.Prize.NameVi, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().Prize, StringComparer.OrdinalIgnoreCase);
+        foreach (var (row, prize) in rows)
+        {
+            if (prize.ImportGroupName is not string gname) continue;
+            if (string.Equals(gname, prize.NameVi, StringComparison.OrdinalIgnoreCase))
+                row.Errors.Add(L["group_name không được trùng tên chính giải này"]);
+            else if (!byName.TryGetValue(gname, out var group))
+                row.Errors.Add(L["Không tìm thấy giải nhóm “{0}” trong file", gname]);
+            else if (group.ImportGroupName != null)
+                row.Errors.Add(L["Giải nhóm “{0}” không được thuộc một nhóm khác", gname]);
+            else
+                group.IsGroup = true;
+        }
+        var bad = rows.Where(x => x.Row.Errors.Count > 0).Select(x => (object)x.Prize).ToHashSet();
+        preview.Items.RemoveAll(bad.Contains);
     }
 
     /// <summary>Cột → số thứ tự cột. Người tham dự so khớp theo bí danh (chứa), loại khác khớp đúng tên cột.</summary>
@@ -417,7 +449,8 @@ public class ImportService
             StopSeconds = stop,
             MinSeniorityMonths = minM,
             MaxSeniorityMonths = maxM,
-            ImagePath = image
+            ImagePath = image,
+            ImportGroupName = Blank(v[13])
         };
     }
 

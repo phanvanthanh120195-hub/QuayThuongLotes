@@ -88,6 +88,15 @@ CREATE TABLE luckydraw.prize (
 );
 CREATE INDEX ix_prize_event ON luckydraw.prize (event_id, sort_order);
 
+-- Giải nhóm / giải con (xem 07_prize_group.sql): is_group = giải nhóm không quay; parent_id = giải con thuộc nhóm nào
+ALTER TABLE luckydraw.prize
+    ADD COLUMN parent_id INT,
+    ADD COLUMN is_group  BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD CONSTRAINT fk_prize_parent FOREIGN KEY (parent_id, event_id)
+        REFERENCES luckydraw.prize (prize_id, event_id) ON DELETE CASCADE,
+    ADD CONSTRAINT ck_prize_group CHECK (NOT (is_group AND parent_id IS NOT NULL));
+CREATE INDEX ix_prize_parent ON luckydraw.prize (parent_id) WHERE parent_id IS NOT NULL;
+
 -- ---------------------------------------------------------------------
 -- Người tham dự (theo từng sự kiện)
 -- is_absent = vắng mặt → không được quay nữa

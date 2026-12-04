@@ -15,8 +15,10 @@ public class EventRepository
     {
         const string sql = $@"
             SELECT {Columns},
-                   (SELECT count(*) FROM luckydraw.prize p WHERE p.event_id = e.event_id)::int AS prize_count,
-                   (SELECT coalesce(sum(p.quantity), 0) FROM luckydraw.prize p WHERE p.event_id = e.event_id AND p.is_active)::int AS total_quantity,
+                   (SELECT count(*) FROM luckydraw.prize p WHERE p.event_id = e.event_id AND NOT p.is_group)::int AS prize_count,
+                   (SELECT coalesce(sum(p.quantity), 0) FROM luckydraw.prize p
+                     LEFT JOIN luckydraw.prize g ON g.prize_id = p.parent_id
+                     WHERE p.event_id = e.event_id AND p.is_active AND NOT p.is_group AND COALESCE(g.is_active, TRUE))::int AS total_quantity,
                    (SELECT count(*) FROM luckydraw.participant pa WHERE pa.event_id = e.event_id)::int AS participant_count,
                    (SELECT count(*) FROM luckydraw.draw_result r WHERE r.event_id = e.event_id AND NOT r.is_removed)::int AS winner_count
             FROM luckydraw.event e

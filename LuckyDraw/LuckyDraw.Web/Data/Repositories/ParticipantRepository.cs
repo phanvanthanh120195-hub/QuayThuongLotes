@@ -57,13 +57,18 @@ public class ParticipantRepository
                    COALESCE(p.department_zh, d.name_zh_tw) AS department_name_zh_tw,
                    COALESCE(p.department_zh, d.name_zh_cn) AS department_name_zh_cn,
                    CASE WHEN p.department_vi IS NULL AND p.department_zh IS NULL THEN d.name_en END AS department_name_en,
-                   z.prize_id AS won_prize_id, z.name_vi AS won_prize_name_vi, z.name_zh_tw AS won_prize_name_zh_tw,
-                   z.name_zh_cn AS won_prize_name_zh_cn, z.name_en AS won_prize_name_en,
+                   -- Giải con kèm tên nhóm: Giải 7 · Xe máy điện (ngôn ngữ nào trống thì LocalizedName tự dùng tiếng Việt)
+                   z.prize_id AS won_prize_id,
+                   NULLIF(CONCAT(g.name_vi || ' · ', z.name_vi), '') AS won_prize_name_vi,   -- chưa trúng → NULL
+                   CASE WHEN z.name_zh_tw IS NOT NULL THEN CONCAT(COALESCE(g.name_zh_tw, g.name_vi) || ' · ', z.name_zh_tw) END AS won_prize_name_zh_tw,
+                   CASE WHEN z.name_zh_cn IS NOT NULL THEN CONCAT(COALESCE(g.name_zh_cn, g.name_zh_tw, g.name_vi) || ' · ', z.name_zh_cn) END AS won_prize_name_zh_cn,
+                   CASE WHEN z.name_en IS NOT NULL THEN CONCAT(COALESCE(g.name_en, g.name_vi) || ' · ', z.name_en) END AS won_prize_name_en,
                    count(*) OVER () AS total_count
             FROM luckydraw.participant p
             LEFT JOIN luckydraw.department d ON d.department_id = p.department_id
             LEFT JOIN luckydraw.draw_result r ON r.event_id = p.event_id AND r.participant_id = p.participant_id AND NOT r.is_removed
             LEFT JOIN luckydraw.prize z ON z.prize_id = r.prize_id
+            LEFT JOIN luckydraw.prize g ON g.prize_id = z.parent_id
             WHERE p.event_id = @eventId
               AND (@q = '' OR p.employee_code ILIKE @q OR p.full_name_zh ILIKE @q OR p.department_zh ILIKE @q
                    OR {VnText.Sql("p.full_name")} LIKE @qf OR {VnText.Sql("COALESCE(p.department_vi, d.name_vi)")} LIKE @qf
