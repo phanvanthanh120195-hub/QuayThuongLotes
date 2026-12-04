@@ -29,6 +29,11 @@ public class ImagesController : AdminControllerBase
         if (folder is null) return BadRequest(new { ok = false, error = L["Loại ảnh không hợp lệ."].Value });
         if (file is null || file.Length == 0) return BadRequest(new { ok = false, error = L["Chưa chọn ảnh."].Value });
 
+        var webRoot = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().WebRootPath;
+        var relativeFolder = folder.TrimStart('~', '/', '\\').Replace('/', Path.DirectorySeparatorChar);
+        var physicalFolder = Path.Combine(webRoot, relativeFolder);
+        Directory.CreateDirectory(physicalFolder);
+
         var up = await _files.SaveImageToWebFolderAsync(file, folder, MaxImageBytes);
         if (!up.Ok) return BadRequest(new { ok = false, error = UploadError(up) });
 
