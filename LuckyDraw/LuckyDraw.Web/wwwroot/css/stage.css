@@ -1709,7 +1709,7 @@ body.idle {
 /* ---------- Nhiều người trúng: tiêu đề sát đầu màn hình, chữ to; lưới thẻ giữa phần còn lại ---------- */
 .congrats.full.multi {
     justify-content: flex-start;
-    padding-top: 3vh;
+    padding-top: 7vh;
 }
 
 .cgf.multi {

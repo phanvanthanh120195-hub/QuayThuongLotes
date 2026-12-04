@@ -131,14 +131,26 @@
 
             <div class="form-section">
                 <h3>@L["Ảnh phần thưởng"]</h3>
-                <p class="hint">@L["Nhập đường dẫn ảnh tính từ thư mục wwwroot (vd: /images/prizes/tivi.png) hoặc URL http(s). Để trống nếu không dùng ảnh. Hiển thị trên màn chiếu khi quay giải này."]</p>
+                <p class="hint">@L["Chọn 1 trong 2 cách: nhập đường dẫn (mặc định thư mục /images/GiaiThuong, chỉ cần gõ tên file) hoặc tải ảnh lên. Để trống nếu không dùng ảnh. Hiển thị trên màn chiếu khi quay giải này."]</p>
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <img id="prizeImg" class="thumb-lg" src="@Model.ImagePath" alt="" hidden="@string.IsNullOrEmpty(Model.ImagePath)" />
-                    <div class="flex-grow-1">
-                        <label asp-for="ImagePath" class="form-label"></label>
-                        <input asp-for="ImagePath" class="form-control" maxlength="300" placeholder="/images/prizes/tivi.png" autocomplete="off" spellcheck="false"
-                               data-image-path data-img="#prizeImg, #pvImg" data-img-empty="#pvMedal" data-img-error="#imgPathErr" />
-                        <span asp-validation-for="ImagePath"></span>
+                    <div class="flex-grow-1" data-image-field data-kind="prize">
+                        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="@L["Ảnh phần thưởng"]">
+                            <button type="button" class="btn btn-light active" data-img-mode="path">@Html.Icon("edit") @L["Đường dẫn"]</button>
+                            <button type="button" class="btn btn-light" data-img-mode="upload">@Html.Icon("upload") @L["Tải ảnh lên"]</button>
+                        </div>
+                        <div data-img-pane="path">
+                            <label asp-for="ImagePath" class="form-label"></label>
+                            <input asp-for="ImagePath" class="form-control" maxlength="300" placeholder="/images/GiaiThuong/tivi.png" autocomplete="off" spellcheck="false"
+                                   data-image-path data-default-folder="@ImagePathInput.PrizeFolder"
+                                   data-img="#prizeImg, #pvImg" data-img-empty="#pvMedal" data-img-error="#imgPathErr" />
+                            <span asp-validation-for="ImagePath"></span>
+                        </div>
+                        <div data-img-pane="upload" hidden>
+                            <input type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" data-image-upload />
+                            <div class="form-text">@L["JPG, PNG hoặc WEBP, tối đa 5 MB. Ảnh được lưu vào {0} và tự điền đường dẫn.", ImagePathInput.PrizeFolder]</div>
+                        </div>
+                        <div class="form-text" data-img-status hidden></div>
                         <div class="form-text text-danger" id="imgPathErr" hidden>@L["Không tải được ảnh từ đường dẫn này. Kiểm tra lại tên file và thư mục."]</div>
                     </div>
                 </div>

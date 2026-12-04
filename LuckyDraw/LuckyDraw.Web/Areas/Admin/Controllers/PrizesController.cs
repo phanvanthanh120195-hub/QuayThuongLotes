@@ -99,6 +99,27 @@ public class PrizesController : AdminControllerBase
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Kéo thả sắp xếp ở danh sách giải (admin.js, data-sortable): nhận toàn bộ id theo thứ tự mới.
+    /// Phải đúng bộ giải của sự kiện đang quản lý (không thiếu, không thừa, không trùng) mới lưu.
+    /// </summary>
+    [HttpPost("/admin/prizes/reorder")]
+    public async Task<IActionResult> Reorder([FromBody] int[]? ids)
+    {
+        var ev = await WorkingEventAsync();
+        if (ev is null) return BadRequest(new { ok = false, error = L["Chưa có sự kiện nào. Hãy tạo sự kiện trước."].Value });
+        var current = (await _prizes.ListByEventAsync(ev.EventId)).Select(p => p.PrizeId).ToList();
+        if (ids is null || ids.Length != current.Count || ids.Distinct().Count() != ids.Length || !ids.All(current.Contains))
+            return BadRequest(new { ok = false, error = L["Danh sách giải đã thay đổi, hãy tải lại trang."].Value });
+        if (!ids.SequenceEqual(current))
+        {
+            await _prizes.ReorderAsync(ev.EventId, ids);
+            await Audit.LogAsync(AuditActions.PrizeReorder, ev.EventId, "prize", null, new { order = ids });
+            await Realtime.ConfigChanged(ev.EventId);
+        }
+        return Ok(new { ok = true });
+    }
+
     [HttpPost]
     public async Task<IActionResult> ToggleActive(int id)
     {
@@ -149,7 +170,7 @@ public class PrizesController : AdminControllerBase
         p.MaxSeniorityMonths = m.MaxSeniorityMonths;
         p.IsActive = m.IsActive;
         // Đường dẫn ảnh nhập tay (nhiều giải có thể dùng chung) nên không tự xoá file khi đổi / xoá giải
-        p.ImagePath = ImagePathInput.Normalize(m.ImagePath);
+        p.ImagePath = ImagePathInput.Normalize(m.ImagePath, ImagePathInput.PrizeFolder);
         static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
         p.RewardVi = Clean(m.RewardVi);
         p.RewardZhTw = Clean(m.RewardZhTw);

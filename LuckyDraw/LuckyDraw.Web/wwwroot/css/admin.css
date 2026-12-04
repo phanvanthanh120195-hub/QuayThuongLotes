@@ -1710,3 +1710,32 @@ a:hover {
     border-radius: 4px;
     text-transform: uppercase;
 }
+/* ---------- Kéo thả sắp xếp dòng (Giải thưởng) – admin.js: tbody[data-sortable] ---------- */
+.drag-handle {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 28px;
+    color: #a3a8b8;
+    cursor: grab;
+    border-radius: 6px;
+}
+
+.drag-handle:hover {
+    color: var(--ld-red, #c8102e);
+    background: rgba(200, 16, 46, .06);
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+.drag-handle svg {
+    width: 16px;
+    height: 16px;
+}
+
+tbody[data-sortable] tr.dragging {
+    opacity: .45;
+    background: #fff7e6;
+}

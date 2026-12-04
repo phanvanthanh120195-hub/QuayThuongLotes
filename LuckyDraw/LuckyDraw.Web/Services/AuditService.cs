@@ -58,6 +58,8 @@ public static class AuditActions
     public const string ParticipantDeleteAll = "PARTICIPANT_DELETE_ALL";
     public const string ParticipantAbsent = "PARTICIPANT_ABSENT";
     public const string ParticipantPhotos = "PARTICIPANT_PHOTOS";
+    /// <summary>Tải ảnh giải thưởng / ảnh chân dung từ form (Admin › Images/Upload).</summary>
+    public const string ImageUpload = "IMAGE_UPLOAD";
     public const string Import = "IMPORT";
     public const string ThemeUpdate = "THEME_UPDATE";
     public const string SoundUpdate = "SOUND_UPDATE";

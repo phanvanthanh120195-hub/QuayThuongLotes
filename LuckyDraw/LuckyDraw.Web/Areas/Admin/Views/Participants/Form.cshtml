@@ -61,12 +61,26 @@
             </div>
             <div class="form-section">
                 <h3>@L["Ảnh chân dung"]</h3>
-                <p class="hint">@L["Nhập đường dẫn ảnh tính từ thư mục wwwroot (vd: /images/photos/VN000123.jpg) hoặc URL http(s). Để trống nếu không dùng ảnh. Nên dùng ảnh vuông, mặt ở giữa."] @L["Hiện trên màn chiếu khi người này trúng giải."]</p>
-                <label asp-for="PhotoPath" class="form-label"></label>
-                <input asp-for="PhotoPath" class="form-control" maxlength="300" placeholder="/images/photos/VN000123.jpg" autocomplete="off" spellcheck="false"
-                       data-image-path data-img="#pvPhoto" data-img-empty="#pvNoPhoto" data-img-error="#photoPathErr" />
-                <span asp-validation-for="PhotoPath"></span>
-                <div class="form-text text-danger" id="photoPathErr" hidden>@L["Không tải được ảnh từ đường dẫn này. Kiểm tra lại tên file và thư mục."]</div>
+                <p class="hint">@L["Chọn 1 trong 2 cách: nhập đường dẫn (mặc định thư mục /images/photos, chỉ cần gõ tên file) hoặc tải ảnh lên. Để trống nếu không dùng ảnh. Nên dùng ảnh vuông, mặt ở giữa."] @L["Hiện trên màn chiếu khi người này trúng giải."]</p>
+                <div data-image-field data-kind="photo">
+                    <div class="btn-group btn-group-sm mb-2" role="group" aria-label="@L["Ảnh chân dung"]">
+                        <button type="button" class="btn btn-light active" data-img-mode="path">@Html.Icon("edit") @L["Đường dẫn"]</button>
+                        <button type="button" class="btn btn-light" data-img-mode="upload">@Html.Icon("upload") @L["Tải ảnh lên"]</button>
+                    </div>
+                    <div data-img-pane="path">
+                        <label asp-for="PhotoPath" class="form-label"></label>
+                        <input asp-for="PhotoPath" class="form-control" maxlength="300" placeholder="/images/photos/VN000123.jpg" autocomplete="off" spellcheck="false"
+                               data-image-path data-default-folder="@ImagePathInput.PhotoFolder"
+                               data-img="#pvPhoto" data-img-empty="#pvNoPhoto" data-img-error="#photoPathErr" />
+                        <span asp-validation-for="PhotoPath"></span>
+                    </div>
+                    <div data-img-pane="upload" hidden>
+                        <input type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" data-image-upload />
+                        <div class="form-text">@L["JPG, PNG hoặc WEBP, tối đa 5 MB. Ảnh được lưu vào {0} và tự điền đường dẫn.", ImagePathInput.PhotoFolder]</div>
+                    </div>
+                    <div class="form-text" data-img-status hidden></div>
+                    <div class="form-text text-danger" id="photoPathErr" hidden>@L["Không tải được ảnh từ đường dẫn này. Kiểm tra lại tên file và thư mục."]</div>
+                </div>
             </div>
             <div class="form-section">
                 <div class="form-check form-switch">

@@ -21,6 +21,25 @@ public static class ImagePathInput
 {
     public const int MaxLength = 300;
 
+    /// <summary>Thư mục ảnh mặc định (trong wwwroot): ảnh giải thưởng và ảnh chân dung người tham dự.</summary>
+    public const string PrizeFolder = "/images/GiaiThuong";
+    public const string PhotoFolder = "/images/photos";
+
+    /// <summary>
+    /// Như <see cref="Normalize(string?)"/>, thêm:
+    ///   - chỉ gõ tên file (không có "/"), vd "g10.jpg" → "{defaultFolder}/g10.jpg";
+    ///   - chỉ còn thư mục, chưa có tên file (vd "/images/GiaiThuong/") → null (không có ảnh).
+    /// Dùng cho form Admin, ảnh tải lên và Import Excel. Phía trình duyệt: admin.js làm y hệt.
+    /// </summary>
+    public static string? Normalize(string? s, string defaultFolder)
+    {
+        var t = s?.Trim().Replace('\\', '/');
+        if (string.IsNullOrEmpty(t)) return null;
+        if (!IsHttp(t) && !t.Contains('/')) t = defaultFolder.TrimEnd('/') + "/" + t;
+        var n = Normalize(t);
+        return n != null && !IsHttp(n) && n.EndsWith('/') ? null : n;
+    }
+
     /// <summary>
     /// Bỏ khoảng trắng, đổi "\" thành "/", bỏ tiền tố "~" / "wwwroot", thêm "/" ở đầu (tính từ wwwroot).
     /// URL http(s) giữ nguyên. Rỗng → null (không có ảnh). Phía trình duyệt: admin.js (data-image-path) làm y hệt.

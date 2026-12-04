@@ -80,6 +80,7 @@
             <table class="table table-ld">
                 <thead>
                     <tr>
+                        <th class="text-center" style="width:56px">@L["STT"]</th>
                         <th>@L["Mã NV"]</th>
                         <th>@L["Họ tên"]</th>
                         <th>@L["Bộ phận"]</th>
@@ -90,10 +91,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                @foreach (var p in Model.Page.Items)
+                @* STT nối tiếp qua các trang: trang 2 (50 dòng/trang) bắt đầu từ 51 *@
+                @for (var i = 0; i < Model.Page.Items.Count; i++)
                 {
+                    var p = Model.Page.Items[i];
+                    var stt = (Model.Page.Page - 1) * Model.Page.PageSize + i + 1;
                     var months = Seniority.Months(p.JoinDate, Model.Event.EventDate);
                     <tr>
+                        <td class="text-center muted fw-semibold">@stt</td>
                         <td class="mono fw-semibold">@p.EmployeeCode</td>
                         <td>
                             <div class="person">

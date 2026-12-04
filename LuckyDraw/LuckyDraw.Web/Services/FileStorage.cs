@@ -14,6 +14,13 @@ public interface IFileStorage
 {
     /// <param name="folder">bg | prize | logo | music | photo</param>
     Task<UploadResult> SaveAsync(IFormFile file, int eventId, string folder, UploadKind kind, long maxBytes);
+
+    /// <summary>
+    /// Lưu ẢNH vào một thư mục web cố định (vd "/images/GiaiThuong", "/images/photos" – chỉ các thư mục cho phép),
+    /// giữ tên file dễ đọc (bỏ dấu, thay khoảng trắng); trùng tên thì thêm -2, -3… (không ghi đè ảnh cũ).
+    /// </summary>
+    Task<UploadResult> SaveImageToWebFolderAsync(IFormFile file, string webFolder, long maxBytes);
+
     void Delete(string? relativePath);
 }
 
@@ -33,11 +40,69 @@ public class LocalFileStorage : IFileStorage
         [".mp3"] = UploadKind.Audio
     };
 
+    /// <summary>Thư mục web được phép lưu ảnh "có tên" (SaveImageToWebFolderAsync).</summary>
+    private static readonly string[] WebImageFolders = { "/images/GiaiThuong", "/images/photos" };
+
     private readonly string _root;
+    private readonly string _webRoot;
 
     public LocalFileStorage(IWebHostEnvironment env)
     {
+        _webRoot = env.WebRootPath;
         _root = Path.Combine(env.WebRootPath, "uploads");
+    }
+
+    public async Task<UploadResult> SaveImageToWebFolderAsync(IFormFile file, string webFolder, long maxBytes)
+    {
+        webFolder = "/" + webFolder.Trim('/');
+        if (!WebImageFolders.Contains(webFolder, StringComparer.OrdinalIgnoreCase))
+            throw new ArgumentException("Invalid folder", nameof(webFolder));
+        var check = await ValidateAsync(file, UploadKind.Image, maxBytes);
+        if (check != null) return check;
+
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var dir = Path.Combine(_webRoot, webFolder.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(dir);
+        var stem = SafeName(Path.GetFileNameWithoutExtension(file.FileName));
+        var name = stem + ext;
+        for (var n = 2; File.Exists(Path.Combine(dir, name)); n++) name = $"{stem}-{n}{ext}";
+        await using (var target = new FileStream(Path.Combine(dir, name), FileMode.CreateNew))
+        {
+            await file.CopyToAsync(target);
+        }
+        return new(true, webFolder + "/" + name, null);
+    }
+
+    /// <summary>"Bao lì xì 1 Triệu.PNG" → "bao-li-xi-1-trieu": bỏ dấu, chỉ giữ a-z 0-9 . _ -</summary>
+    private static string SafeName(string stem)
+    {
+        var folded = VnText.Fold(stem);
+        var sb = new System.Text.StringBuilder(folded.Length);
+        foreach (var ch in folded)
+            sb.Append(ch is >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '.' ? ch : '-');
+        var s = System.Text.RegularExpressions.Regex.Replace(sb.ToString(), "-{2,}", "-").Trim('-', '.');
+        if (s.Length > 80) s = s[..80].TrimEnd('-', '.');
+        return s.Length == 0 ? "anh" : s;
+    }
+
+    /// <summary>Kiểm tra dung lượng, đuôi file và chữ ký đầu file. null = hợp lệ.</summary>
+    private static async Task<UploadResult?> ValidateAsync(IFormFile file, UploadKind kind, long maxBytes)
+    {
+        if (file.Length == 0) return new(false, null, "File rỗng.");
+        if (file.Length > maxBytes) return new(false, null, "File vượt quá {0} MB.", maxBytes / 1024 / 1024);
+        var ext = Path.GetExtension(file.FileName);
+        if (!Allowed.TryGetValue(ext, out var extKind) || extKind != kind)
+        {
+            return new(false, null, kind == UploadKind.Image
+                ? "Chỉ nhận ảnh .jpg, .jpeg, .png, .webp."
+                : "Chỉ nhận file âm thanh .mp3.");
+        }
+        var head = new byte[12];
+        await using (var s = file.OpenReadStream())
+        {
+            _ = await s.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false);
+        }
+        return SignatureMatches(ext, head) ? null : new(false, null, "Nội dung file không đúng định dạng.");
     }
 
     public async Task<UploadResult> SaveAsync(IFormFile file, int eventId, string folder, UploadKind kind, long maxBytes)

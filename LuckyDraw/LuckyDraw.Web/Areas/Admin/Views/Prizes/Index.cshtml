@@ -40,22 +40,24 @@
                         <th></th>
                     </tr>
                 </thead>
-                <tbody>
+                @* Kéo thả dòng (tay nắm ≡) để sắp xếp – admin.js gửi thứ tự mới tới /admin/prizes/reorder *@
+                <tbody data-sortable data-sort-url="/admin/prizes/reorder" data-sort-error="@L["Chưa lưu được thứ tự, hãy tải lại trang."]">
                 @for (var i = 0; i < Model.Count; i++)
                 {
                     var p = Model[i];
                     var pct = Math.Min(100, p.WonCount * 100 / Math.Max(1, p.Quantity));
                     var remaining = Math.Max(0, p.Quantity - p.WonCount);
-                    <tr class="@(p.IsActive ? "" : "opacity-50")">
+                    <tr class="@(p.IsActive ? "" : "opacity-50")" data-id="@p.PrizeId">
                         <td>
                             <div class="d-flex align-items-center gap-1">
-                                <span class="muted fw-semibold" style="width:18px">@(i + 1)</span>
+                                <span class="drag-handle" data-drag-handle title="@L["Kéo để sắp xếp"]">@Html.Icon("menu")</span>
+                                <span class="muted fw-semibold" style="width:18px" data-order-num>@(i + 1)</span>
                                 <div class="d-flex flex-column">
                                     <form method="post" asp-action="Move" asp-route-id="@p.PrizeId" asp-route-direction="-1">
-                                        <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@(i == 0)" title="@L["Lên"]">@Html.Icon("up")</button>
+                                        <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@(i == 0)" title="@L["Lên"]" data-move-up>@Html.Icon("up")</button>
                                     </form>
                                     <form method="post" asp-action="Move" asp-route-id="@p.PrizeId" asp-route-direction="1">
-                                        <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@(i == Model.Count - 1)" title="@L["Xuống"]">@Html.Icon("down")</button>
+                                        <button class="btn btn-ghost p-0" style="height:18px" type="submit" disabled="@(i == Model.Count - 1)" title="@L["Xuống"]" data-move-down>@Html.Icon("down")</button>
                                     </form>
                                 </div>
                             </div>

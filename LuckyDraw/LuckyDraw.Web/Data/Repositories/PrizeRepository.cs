@@ -120,13 +120,13 @@ public class PrizeRepository
         }
         const string sql = @"
             INSERT INTO luckydraw.prize (event_id, sort_order, name_vi, name_zh_tw, name_zh_cn, name_en, quantity, draw_per_turn,
-                                         draw_type, spin_seconds, stop_seconds, min_seniority_months, max_seniority_months)
+                                         draw_type, spin_seconds, stop_seconds, min_seniority_months, max_seniority_months, image_path)
             SELECT @eventId, x.sort_order, x.name_vi, x.name_zh_tw, x.name_zh_cn, x.name_en, x.quantity, x.draw_per_turn,
-                   x.draw_type, x.spin_seconds, x.stop_seconds, x.min_m, x.max_m
+                   x.draw_type, x.spin_seconds, x.stop_seconds, x.min_m, x.max_m, x.img
             FROM unnest(@Sort::int[], @NameVi::text[], @NameZhTw::text[], @NameZhCn::text[], @NameEn::text[], @Quantity::int[],
-                        @PerTurn::int[], @DrawType::smallint[], @Spin::int[], @Stop::int[], @MinM::int[], @MaxM::int[])
+                        @PerTurn::int[], @DrawType::smallint[], @Spin::int[], @Stop::int[], @MinM::int[], @MaxM::int[], @Img::text[])
                  AS x(sort_order, name_vi, name_zh_tw, name_zh_cn, name_en, quantity, draw_per_turn, draw_type,
-                      spin_seconds, stop_seconds, min_m, max_m)";
+                      spin_seconds, stop_seconds, min_m, max_m, img)";
         return await conn.ExecuteAsync(sql, new
         {
             eventId,
@@ -141,7 +141,8 @@ public class PrizeRepository
             Spin = rows.Select(r => r.SpinSeconds).ToArray(),
             Stop = rows.Select(r => r.StopSeconds).ToArray(),
             MinM = rows.Select(r => r.MinSeniorityMonths).ToArray(),
-            MaxM = rows.Select(r => r.MaxSeniorityMonths).ToArray()
+            MaxM = rows.Select(r => r.MaxSeniorityMonths).ToArray(),
+            Img = rows.Select(r => r.ImagePath).ToArray()
         }, tx);
     }
 }

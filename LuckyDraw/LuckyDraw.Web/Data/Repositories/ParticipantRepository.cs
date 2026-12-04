@@ -266,13 +266,13 @@ public class ParticipantRepository
     {
         var sql = $@"
             INSERT INTO luckydraw.participant (event_id, employee_code, full_name, full_name_zh, department_vi,
-                   department_zh, position, department_id, join_date)
-            SELECT @eventId, x.code, x.name, x.name_zh, x.dvi, x.dzh, x.pos, x.dept, x.jd
+                   department_zh, position, department_id, join_date, photo_path)
+            SELECT @eventId, x.code, x.name, x.name_zh, x.dvi, x.dzh, x.pos, x.dept, x.jd, x.photo
             FROM unnest(@Codes::text[], @Names::text[], @NamesZh::text[], @DeptVi::text[], @DeptZh::text[],
-                        @Positions::text[], @Depts::int[], @Dates::date[])
-                 AS x(code, name, name_zh, dvi, dzh, pos, dept, jd)
+                        @Positions::text[], @Depts::int[], @Dates::date[], @Photos::text[])
+                 AS x(code, name, name_zh, dvi, dzh, pos, dept, jd, photo)
             ON CONFLICT (event_id, employee_code) DO {(overwrite
-                ? "UPDATE SET full_name = EXCLUDED.full_name, full_name_zh = EXCLUDED.full_name_zh, department_vi = EXCLUDED.department_vi, department_zh = EXCLUDED.department_zh, position = EXCLUDED.position, department_id = COALESCE(EXCLUDED.department_id, participant.department_id), join_date = EXCLUDED.join_date, updated_at = now()"
+                ? "UPDATE SET full_name = EXCLUDED.full_name, full_name_zh = EXCLUDED.full_name_zh, department_vi = EXCLUDED.department_vi, department_zh = EXCLUDED.department_zh, position = EXCLUDED.position, department_id = COALESCE(EXCLUDED.department_id, participant.department_id), join_date = EXCLUDED.join_date, photo_path = COALESCE(EXCLUDED.photo_path, participant.photo_path), updated_at = now()"
                 : "NOTHING")}
             RETURNING (xmax = 0) AS inserted";
         var result = (await conn.QueryAsync<bool>(sql, new
@@ -285,7 +285,8 @@ public class ParticipantRepository
             DeptZh = rows.Select(r => r.DepartmentZh).ToArray(),
             Positions = rows.Select(r => r.Position).ToArray(),
             Depts = rows.Select(r => r.DepartmentId).ToArray(),
-            Dates = rows.Select(r => r.JoinDate.Date).ToArray()
+            Dates = rows.Select(r => r.JoinDate.Date).ToArray(),
+            Photos = rows.Select(r => r.PhotoPath).ToArray()
         }, tx)).AsList();
         var inserted = result.Count(x => x);
         return (inserted, result.Count - inserted);

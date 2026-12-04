@@ -71,15 +71,22 @@
     // Ô nhập đường dẫn ảnh + xem trước:
     // <input data-image-path data-img="#a, #b" data-img-empty="#khiKhongCoAnh" data-img-error="#baoLoi">
     // Chuẩn hoá giống server (ImagePathInput.Normalize): "\" → "/", bỏ "~" / "wwwroot", thêm "/" ở đầu; URL http(s) giữ nguyên.
-    function normalizeImagePath(s) {
+    // Có thư mục mặc định (data-default-folder): chỉ gõ tên file → thư mục mặc định + tên file;
+    // chỉ còn thư mục (kết thúc bằng "/") → coi như chưa có ảnh.
+    function normalizeImagePath(s, folder) {
         s = (s || '').trim().replace(/\\/g, '/');
         if (!s) return '';
         if (/^https?:\/\//i.test(s)) return s;
+        if (folder && s.indexOf('/') < 0) s = folder.replace(/\/+$/, '') + '/' + s;
         if (s.indexOf('~/') === 0) s = s.slice(1);
         s = s.replace(/^\/?wwwroot\//i, '/');
-        return s.charAt(0) === '/' ? s : '/' + s;
+        s = s.charAt(0) === '/' ? s : '/' + s;
+        return folder && /\/$/.test(s) ? '' : s;
     }
     document.querySelectorAll('input[data-image-path]').forEach(function (input) {
+        var folder = input.getAttribute('data-default-folder') || '';
+        // Ô trống → điền sẵn thư mục mặc định, người dùng chỉ cần gõ tiếp tên file
+        if (folder && !input.value.trim()) input.value = folder.replace(/\/+$/, '') + '/';
         var all = function (attr) { var sel = input.getAttribute(attr); return sel ? Array.prototype.slice.call(document.querySelectorAll(sel)) : []; };
         var imgs = all('data-img'), empty = all('data-img-empty'), err = all('data-img-error');
         if (!imgs.length) return;
@@ -91,7 +98,7 @@
         imgs[0].addEventListener('load', function () { show(true); showErr(false); });
         imgs[0].addEventListener('error', function () { if (imgs[0].getAttribute('src')) { show(false); showErr(true); } });
         var apply = function () {
-            var p = normalizeImagePath(input.value);
+            var p = normalizeImagePath(input.value, folder);
             if (!p) { showErr(false); show(false); imgs.forEach(function (i) { i.removeAttribute('src'); }); return; }
             if (imgs[0].getAttribute('src') === p) return;
             showErr(false);
@@ -102,6 +109,116 @@
         input.addEventListener('change', apply);
         // Ảnh đã lưu nhưng hỏng sẵn từ lúc mở trang
         if (imgs[0].getAttribute('src') && imgs[0].complete && !imgs[0].naturalWidth) { show(false); showErr(true); }
+    });
+
+    // Kéo thả sắp xếp dòng: <tbody data-sortable data-sort-url="…"> với <tr data-id="…">, tay nắm [data-drag-handle].
+    // Chỉ kéo được khi nắm vào tay nắm (bấm nút / chữ trong dòng vẫn bình thường). Thả xong → đánh số lại
+    // ([data-order-num]), bật/tắt nút Lên/Xuống ([data-move-up]/[data-move-down]) và POST mảng id theo thứ tự mới.
+    document.querySelectorAll('tbody[data-sortable]').forEach(function (body) {
+        var dragRow = null, before = '';
+        var rows = function () { return Array.prototype.slice.call(body.querySelectorAll('tr[data-id]')); };
+        var ids = function () { return rows().map(function (r) { return parseInt(r.getAttribute('data-id'), 10); }); };
+        var renumber = function () {
+            var all = rows();
+            all.forEach(function (r, i) {
+                var n = r.querySelector('[data-order-num]');
+                if (n) n.textContent = String(i + 1);
+                var up = r.querySelector('[data-move-up]'), down = r.querySelector('[data-move-down]');
+                if (up) up.disabled = i === 0;
+                if (down) down.disabled = i === all.length - 1;
+            });
+        };
+        var save = function (order) {
+            var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+            var headers = { 'Content-Type': 'application/json' };
+            if (tokenEl) headers.RequestVerificationToken = tokenEl.value;
+            fetch(body.getAttribute('data-sort-url'), { method: 'POST', credentials: 'same-origin', headers: headers, body: JSON.stringify(order) })
+                .then(function (r) { if (!r.ok) throw new Error(); })
+                .catch(function () { alert(body.getAttribute('data-sort-error') || 'Error'); location.reload(); });
+        };
+        body.addEventListener('mousedown', function (e) {
+            var tr = e.target.closest('tr[data-id]');
+            if (tr) tr.draggable = !!e.target.closest('[data-drag-handle]');
+        });
+        body.addEventListener('dragstart', function (e) {
+            dragRow = e.target.closest && e.target.closest('tr[data-id]');
+            if (!dragRow || !dragRow.draggable) { dragRow = null; return; }
+            before = ids().join(',');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', dragRow.getAttribute('data-id'));
+            dragRow.classList.add('dragging');
+        });
+        body.addEventListener('dragover', function (e) {
+            if (!dragRow) return;
+            e.preventDefault();
+            var tr = e.target.closest('tr[data-id]');
+            if (!tr || tr === dragRow) return;
+            var r = tr.getBoundingClientRect();
+            body.insertBefore(dragRow, e.clientY > r.top + r.height / 2 ? tr.nextSibling : tr);
+        });
+        body.addEventListener('drop', function (e) { if (dragRow) e.preventDefault(); });
+        body.addEventListener('dragend', function () {
+            if (!dragRow) return;
+            dragRow.classList.remove('dragging');
+            dragRow.draggable = false;
+            dragRow = null;
+            var order = ids();
+            if (order.join(',') === before) return;
+            renumber();
+            save(order);
+        });
+    });
+
+    // Ô ảnh 2 lựa chọn: [Đường dẫn] | [Tải ảnh lên] (form Giải thưởng / Người tham dự)
+    // <div data-image-field data-kind="prize|photo"> … [data-img-mode] … [data-img-pane="path|upload"]
+    //   … input[data-image-path] … input[type=file][data-image-upload] … [data-img-status]
+    // Tải lên: POST /admin/images/upload (ImagesController) → điền đường dẫn trả về vào ô ảnh, rồi quay về chế độ Đường dẫn.
+    document.querySelectorAll('[data-image-field]').forEach(function (box) {
+        var pathInput = box.querySelector('input[data-image-path]');
+        var fileInput = box.querySelector('input[data-image-upload]');
+        var status = box.querySelector('[data-img-status]');
+        if (!pathInput || !fileInput) return;
+        var setMode = function (mode) {
+            box.querySelectorAll('[data-img-mode]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-img-mode') === mode); });
+            box.querySelectorAll('[data-img-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-img-pane') !== mode; });
+        };
+        var say = function (text, isErr) {
+            if (!status) return;
+            status.textContent = text || '';
+            status.hidden = !text;
+            status.classList.toggle('text-danger', !!isErr);
+            status.classList.toggle('text-success', !!text && !isErr);
+        };
+        box.querySelectorAll('[data-img-mode]').forEach(function (b) {
+            b.addEventListener('click', function () { setMode(b.getAttribute('data-img-mode')); say(''); });
+        });
+        fileInput.addEventListener('change', function () {
+            var file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+            var fd = new FormData();
+            fd.append('file', file);
+            fd.append('kind', box.getAttribute('data-kind') || '');
+            fileInput.disabled = true;
+            say('⏳ ' + file.name);
+            fetch('/admin/images/upload', {
+                method: 'POST', body: fd, credentials: 'same-origin',
+                headers: tokenEl ? { RequestVerificationToken: tokenEl.value } : {}
+            }).then(function (r) {
+                return r.json().catch(function () { return { ok: false, error: 'HTTP ' + r.status }; });
+            }).then(function (res) {
+                if (!res.ok) { say(res.error || 'Upload failed', true); return; }
+                pathInput.value = res.path;
+                pathInput.dispatchEvent(new Event('change'));     // cập nhật xem trước ảnh
+                setMode('path');
+                say('✓ ' + res.path);
+            }).catch(function () {
+                say('Upload failed', true);
+            }).then(function () {
+                fileInput.disabled = false;
+                fileInput.value = '';
+            });
+        });
     });
 
     // Xem trước tên 4 ngôn ngữ: <div data-lang-preview> … <span data-lang="vi|zhTW|zhCN|en">

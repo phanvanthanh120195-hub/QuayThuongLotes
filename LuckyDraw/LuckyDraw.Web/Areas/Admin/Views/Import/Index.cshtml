@@ -36,6 +36,9 @@
                 </div>
                 <div class="card-body flex-grow-1">
                     <p class="small-note">@c.Desc</p>
+                    <p class="small-note">@Html.Icon("image") @(c.Type == ImportType.Participants
+                        ? L["Ảnh chân dung: chỉ cần tên file (vd VN000032.jpg) → tự hiểu là {0}/VN000032.jpg; để trống nếu chưa có ảnh.", ImagePathInput.PhotoFolder]
+                        : L["image_path: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh.", ImagePathInput.PrizeFolder])</p>
                     <label class="form-label">@L["Chọn file .xlsx"]</label>
                     <input type="file" name="file" class="form-control mb-3" accept=".xlsx" required />
                     <label class="form-label">@L["Khi trùng dữ liệu"]</label>

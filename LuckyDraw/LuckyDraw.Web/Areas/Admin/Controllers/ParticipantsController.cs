@@ -342,7 +342,7 @@ public class ParticipantsController : AdminControllerBase
         DepartmentZh = Blank(m.DepartmentZh),
         Position = Blank(m.Position),
         // Đường dẫn ảnh nhập tay (có thể dùng chung) nên không tự xoá file khi đổi / xoá người
-        PhotoPath = ImagePathInput.Normalize(m.PhotoPath),
+        PhotoPath = ImagePathInput.Normalize(m.PhotoPath, ImagePathInput.PhotoFolder),
         DepartmentId = m.DepartmentId,
         JoinDate = m.JoinDate!.Value.Date,
         IsAbsent = m.IsAbsent

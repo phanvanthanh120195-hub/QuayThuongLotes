@@ -764,8 +764,6 @@
         });
     }
 
-    function absentLabel() { return T('absent') + (LD.i18n.absentZh ? ' ' + LD.i18n.absentZh : ''); }
-
     /**
      * Đồng bộ màn "Kết quả vừa quay" với server (sau khi huỷ ở đây hoặc ở màn chiếu khác – ResultChanged):
      * chỉ giữ những người còn kết quả. Không tải lại "lượt mới nhất" vì huỷ hết người thì lượt mới nhất là lượt trước đó.
@@ -1236,7 +1234,7 @@
             if (LD.canDraw) {
                 var act = el('td', 'c');
                 if (state.phase === 'idle') {
-                    var ab = el('button', 'absent-btn', absentLabel());
+                    var ab = el('button', 'absent-btn', T('absent'));
                     ab.type = 'button';
                     ab.title = T('absentTitle');
                     ab.addEventListener('click', function () { markAbsent(r); });

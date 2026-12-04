@@ -4,6 +4,7 @@ using ClosedXML.Excel;
 using LuckyDraw.Web.Data;
 using LuckyDraw.Web.Data.Repositories;
 using LuckyDraw.Web.Models.Entities;
+using LuckyDraw.Web.Models.ViewModels;
 using Microsoft.Extensions.Localization;
 
 namespace LuckyDraw.Web.Services;
@@ -47,7 +48,7 @@ public class ImportService
     public const long MaxFileBytes = 5 * 1024 * 1024;
 
     private static readonly string[] ParticipantCols =
-        { "employee_code*", "join_date*", "full_name*", "full_name_zh", "department_vi", "department_zh" };
+        { "employee_code*", "join_date*", "full_name*", "full_name_zh", "department_vi", "department_zh", "photo_path" };
 
     /// <summary>
     /// Tên tiêu đề được chấp nhận cho từng cột người tham dự – để dùng thẳng file nhân sự song ngữ
@@ -61,16 +62,18 @@ public class ImportService
         ["full_name"] = new[] { "full_name", "họ và tên", "họ tên" },
         ["full_name_zh"] = new[] { "full_name_zh", "姓名" },
         ["department_vi"] = new[] { "department_vi", "bộ phận" },
-        ["department_zh"] = new[] { "department_zh", "現任單位", "现任单位" }
+        ["department_zh"] = new[] { "department_zh", "現任單位", "现任单位" },
+        // Ảnh chân dung (không bắt buộc). Không dùng chữ "ảnh" trơn vì "cảnh"… cũng chứa "ảnh"
+        ["photo_path"] = new[] { "photo_path", "ảnh chân dung", "hình ảnh", "ảnh nhân viên", "photo", "照片" }
     };
 
     /// <summary>Tiêu đề trong file mẫu người tham dự (song ngữ như file nhân sự).</summary>
     private static readonly string[] ParticipantTemplateHeaders =
-        { "工號\nMã số thẻ *", "進廠日期\nNgày vào làm *", "Họ và tên *", "姓名", "Bộ phận", "現任單位" };
+        { "工號\nMã số thẻ *", "進廠日期\nNgày vào làm *", "Họ và tên *", "姓名", "Bộ phận", "現任單位", "Ảnh chân dung" };
     private static readonly string[] PrizeCols =
     {
         "sort_order*", "name_vi*", "name_zh_tw", "name_zh_cn", "name_en", "quantity*", "draw_per_turn",
-        "draw_type", "spin_seconds", "stop_seconds", "min_seniority_months", "max_seniority_months"
+        "draw_type", "spin_seconds", "stop_seconds", "min_seniority_months", "max_seniority_months", "image_path"
     };
     private static readonly string[] DepartmentCols = { "code*", "name_vi*", "name_zh_tw", "name_zh_cn", "name_en" };
     private static readonly string[] DateFormats = { "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy", "yyyy/MM/dd", "dd-MM-yyyy" };
@@ -118,13 +121,13 @@ public class ImportService
         {
             ImportType.Participants => new object[][]
             {
-                new object[] { "VN000032", new DateTime(2021, 4, 12), "Tô Văn Thọ", "蘇文壽", "Phòng Tổng Vụ", "总务课" },
-                new object[] { "VN000034", new DateTime(2021, 5, 3), "Bùi Văn Hiệp", "裴文協", "Bộ phận R&D", "研发部" }
+                new object[] { "VN000032", new DateTime(2021, 4, 12), "Tô Văn Thọ", "蘇文壽", "Phòng Tổng Vụ", "总务课", "VN000032.jpg" },
+                new object[] { "VN000034", new DateTime(2021, 5, 3), "Bùi Văn Hiệp", "裴文協", "Bộ phận R&D", "研发部", "" }
             },
             ImportType.Prizes => new object[][]
             {
-                new object[] { 1, "Giải khuyến khích", "鼓勵獎", "鼓励奖", "Consolation Prize", 10, 5, 2, 5, 2, "", 6 },
-                new object[] { 2, "Giải nhất", "頭獎", "头奖", "First Prize", 2, 1, 1, 8, 3, 6, "" }
+                new object[] { 1, "Giải khuyến khích", "鼓勵獎", "鼓励奖", "Consolation Prize", 10, 5, 2, 5, 2, "", 6, "phong-bi.webp" },
+                new object[] { 2, "Giải nhất", "頭獎", "头奖", "First Prize", 2, 1, 1, 8, 3, 6, "", "/images/GiaiThuong/tivi.png" }
             },
             _ => new object[][]
             {
@@ -158,13 +161,15 @@ public class ImportService
             {
                 L["Mã số thẻ: mã nhân viên, không trùng trong file"].Value,
                 L["Ngày vào làm: ô ngày của Excel, hoặc chữ dạng yyyy-MM-dd / dd/MM/yyyy"].Value,
-                L["姓名, Bộ phận, 現任單位: có thể để trống. Có thể dán thẳng file nhân sự (cột STT, 工齡 sẽ bỏ qua)."].Value
+                L["姓名, Bộ phận, 現任單位: có thể để trống. Có thể dán thẳng file nhân sự (cột STT, 工齡 sẽ bỏ qua)."].Value,
+                L["Ảnh chân dung: chỉ cần tên file (vd VN000032.jpg) → tự hiểu là {0}/VN000032.jpg; để trống nếu chưa có ảnh.", ImagePathInput.PhotoFolder].Value
             },
             ImportType.Prizes => new[]
             {
                 L["draw_type: 1 = Thủ công, 2 = Tự động (mặc định 1)"].Value,
                 L["draw_per_turn: số người mỗi lượt quay (mặc định 1)"].Value,
-                L["min/max_seniority_months: thâm niên tối thiểu / tối đa (tháng), để trống = không giới hạn"].Value
+                L["min/max_seniority_months: thâm niên tối thiểu / tối đa (tháng), để trống = không giới hạn"].Value,
+                L["image_path: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh.", ImagePathInput.PrizeFolder].Value
             },
             _ => new[] { L["code: mã bộ phận, không trùng"].Value }
         };
@@ -330,7 +335,9 @@ public class ImportService
         if (name.Length == 0) pr.Errors.Add(L["Thiếu họ tên"]);
         else if (name.Length > 200) pr.Errors.Add(L["Họ tên tối đa 200 ký tự"]);
 
-        if (v.Skip(3).Any(x => x.Length > 200)) pr.Errors.Add(L["Tên tối đa 200 ký tự"]);
+        if (v.Skip(3).Take(3).Any(x => x.Length > 200)) pr.Errors.Add(L["Tên tối đa 200 ký tự"]);
+        var photo = ImagePathInput.Normalize(v[6], ImagePathInput.PhotoFolder);
+        if (!ImagePathInput.IsValid(photo)) pr.Errors.Add(L["Đường dẫn ảnh không hợp lệ"]);
 
         if (!ParseDate(joinCell, out var joinDate)) pr.Errors.Add(L["Ngày vào làm không hợp lệ (yyyy-MM-dd)"]);
         else if (joinDate.Date > ev.EventDate.Date) pr.Errors.Add(L["Ngày vào làm sau ngày sự kiện"]);
@@ -343,6 +350,7 @@ public class ImportService
             FullNameZh = Blank(v[3]),
             DepartmentVi = Blank(v[4]),
             DepartmentZh = Blank(v[5]),
+            PhotoPath = photo,
             JoinDate = joinDate.Date
         };
     }
@@ -392,6 +400,8 @@ public class ImportService
         var maxM = Int("max_seniority_months", false, 1, 600);
         if (minM.HasValue && maxM.HasValue && maxM <= minM) pr.Errors.Add(L["Thâm niên tối đa phải lớn hơn tối thiểu"]);
         if (qty.HasValue && perTurn > qty) pr.Errors.Add(L["Số người mỗi lượt không được lớn hơn số lượng giải"]);
+        var image = ImagePathInput.Normalize(v[12], ImagePathInput.PrizeFolder);
+        if (!ImagePathInput.IsValid(image)) pr.Errors.Add(L["Đường dẫn ảnh không hợp lệ"]);
 
         return pr.Errors.Count > 0 ? null : new Prize
         {
@@ -406,7 +416,8 @@ public class ImportService
             SpinSeconds = spin,
             StopSeconds = stop,
             MinSeniorityMonths = minM,
-            MaxSeniorityMonths = maxM
+            MaxSeniorityMonths = maxM,
+            ImagePath = image
         };
     }
 
