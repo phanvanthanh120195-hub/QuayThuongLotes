@@ -1,7 +1,7 @@
 @model Event
 @* Bố cục "Hai khung": tiêu đề (như Cổ điển) ở trên; khung trái = thông tin + ảnh giải lớn, khung phải = ô quay số + nút.
    Khung phải (.split-draw, data-fit-root) là vùng draw.js co cỡ ô số cho vừa. CSS: css/layouts/split.css
-   Phần tử tuỳ chọn (draw.js có thì điền): #prizeKicker, #prizeNameZh, #prizeRewardZh, #prizeBar, #prizeBarTxt, #drawHead *@
+   Phần tử tuỳ chọn (draw.js có thì điền): #prizeKicker, #prizeNameZh, #prizeRewardZh, #prizeBar, #prizeBarTxt, #drawHead, #groupTotal (tổng số suất) *@
 <main class="stage-main split-main">
     <partial name="~/Views/Home/Parts/_Title.cshtml" model="Model" />
 
@@ -32,7 +32,10 @@
         </section>
 
         <section class="split-card split-draw" data-fit-root>
-            <div class="split-draw-head" id="drawHead"></div>
+            <div class="split-draw-top">
+                <div class="split-draw-head" id="drawHead"></div>
+                <div class="split-draw-head" id="groupTotal"></div>
+            </div>
             <div class="split-draw-body">
                 <partial name="~/Views/Home/Parts/_Draw.cshtml" />
             </div>

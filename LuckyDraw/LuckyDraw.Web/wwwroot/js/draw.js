@@ -955,6 +955,25 @@
         set('drawHead', p ? T('drawHead', name + (fullNameZh(p) ? '(' + fullNameZh(p) + ')' : '')) : '');   // "Quay giải đặc biệt(特別獎)"
         var bar = document.getElementById('prizeBar');
         if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
+        // Tổng số suất, cùng hàng với dòng "Quay …": giải thường = số suất của giải;
+        // giải nhóm (vd. Giải 7 → xe 1, xe 2) = cộng số suất của mọi giải con trong nhóm
+        var totalQty = 0;
+        if (p && p.groupId) state.prizes.forEach(function (x) { if (x.groupId === p.groupId) totalQty += x.quantity; });
+        else if (p) totalQty = p.quantity;
+        // Con số in to (thẻ <b>) giữa câu "Tổng số giải: 3 suất(總獎數)"
+        var totalEl = document.getElementById('groupTotal');
+        if (totalEl) {
+            totalEl.textContent = '';
+            if (p) {
+                var tTxt = T('groupTotal', totalQty), tNum = String(totalQty), tAt = tTxt.indexOf(tNum);
+                if (tAt < 0) totalEl.textContent = tTxt;
+                else {
+                    totalEl.appendChild(document.createTextNode(tTxt.slice(0, tAt)));
+                    totalEl.appendChild(el('b', null, tNum));
+                    totalEl.appendChild(document.createTextNode(tTxt.slice(tAt + tNum.length)));
+                }
+            }
+        }
     }
 
     function renderPrize() {
@@ -1242,6 +1261,13 @@
         return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
     }
 
+    // Màu riêng của từng giải theo thứ tự giải (sáng, nổi trên nền đỏ sẫm; không dùng đỏ để khỏi lẫn với nền / "Vắng mặt")
+    var PRIZE_COLORS = ['#ffd86b', '#67e8f9', '#86efac', '#c4b5fd', '#fdba74', '#f9a8d4', '#93c5fd', '#bef264', '#5eead4', '#e2e8f0', '#fde047', '#a5b4fc'];
+    function prizeColor(prizeId) {
+        var i = state.prizes.findIndex(function (p) { return p.prizeId === prizeId; });
+        return PRIZE_COLORS[(i < 0 ? 0 : i) % PRIZE_COLORS.length];
+    }
+
     function renderSummary() {
         var q = fold(($('#sumSearch').value || '').trim()), pid = $('#sumPrize').value;
         var prizeCount = {};
@@ -1266,7 +1292,9 @@
             tr.appendChild(who);
             tr.appendChild(el('td')).appendChild(el('span', 'dm-code', r.code));
             tr.appendChild(el('td', 'dm-muted', r.department + (r.departmentNameZhCn != null ? "(" + r.departmentNameZhCn + ")" : '') || ''));
-            tr.appendChild(el('td')).appendChild(el('span', 'dm-tag prize', r.prizeName + (r.prizeNameZhCn != null ? "(" + r.prizeNameZhCn + ")" : "")));
+            var tag = el('span', 'dm-tag prize', r.prizeName + (r.prizeNameZhCn != null ? "(" + r.prizeNameZhCn + ")" : ""));
+            tag.style.setProperty('--tag', prizeColor(r.prizeId));   // mỗi giải một màu cho dễ phân biệt
+            tr.appendChild(el('td')).appendChild(tag);
             if (LD.canDraw) {
                 var act = el('td', 'c');
                 if (state.phase === 'idle') {
@@ -1562,8 +1590,13 @@
         open: false,
         paused: false,
         speed: 1,            // hệ số tốc độ (↑ ↓)
-        y: 0,                // đã cuộn bao nhiêu px
-        hold: 0,             // thời điểm (performance.now) tự đóng khi đang dừng ở lời chúc cuối; 0 = đang chạy
+        y: 0,                // đã cuộn bao nhiêu px trong giải đang chiếu
+        slides: [],          // các giải (+ lời chúc cuối), mỗi lần chiếu 1 cái
+        i: -1,               // đang chiếu slide nào
+        phase: 'show',       // show → (scroll → tail) → out → slide sau
+        el: 0,               // ms đã ở pha hiện tại (nhân tốc độ, không tính lúc tạm dừng)
+        overflow: 0,         // phần giải cao hơn màn hình (px) phải cuộn
+        outTimer: 0,
         raf: 0,
         last: 0,
         show: function () {
@@ -1605,8 +1638,9 @@
                 head.appendChild(txt);
                 sec.appendChild(head);
                 var grid = el('div', 'hp-grid');
-                list.forEach(function (w) {
+                list.forEach(function (w, ci) {
                     var card = el('div', 'hp-card');
+                    card.style.setProperty('--i', Math.min(ci, 30));   // thẻ hiện lần lượt khi vào giải (vinh danh từng giải)
                     var ph = photoEl(w, 'hp-photo'), img = ph.querySelector('img');
                     if (img) img.loading = 'lazy';
                     card.appendChild(ph);
@@ -1625,18 +1659,21 @@
             end.appendChild(el('div', 'he-big gold-text', total ? T('honorThanks') : T('honorEmpty')));
             track.appendChild(end);
         },
+        /**
+         * Vinh danh TỪNG GIẢI: mỗi giải chiếm trọn màn hình (căn giữa), dừng một lúc rồi mờ dần sang giải sau.
+         * Giải đông người cao hơn màn hình → dừng 2,5 giây, cuộn chậm trong giải cho hết danh sách, dừng 3 giây rồi mới sang.
+         * Hết giải → lời chúc cuối HONOR_END_MS rồi tự đóng. Tạm dừng: Space / bấm màn hình; ←/→ (PageUp/PageDown): giải trước / sau.
+         */
         start: function () {
             this.open = true;
             this.paused = false;
-            this.hold = 0;
+            this.slides = $$('#honorTrack > .honor-prize, #honorTrack > .honor-end');
+            this.i = -1;
             $('#honor').hidden = false;
-            this.fit();
-            this.y = -this.viewH * 0.8;             // bắt đầu từ gần đáy màn hình
-            this.apply();
             StageFx.setAmbient('none');             // nền bị che hết → tắt hiệu ứng nền cho nhẹ máy
-            StageFx.burst(state.ev.theme.congratsEffect || 'confetti');
             Sound.duck(false);
             Sound.sfx('congrats');
+            this.goTo(0);
             this.last = performance.now();
             this.raf = requestAnimationFrame(this.frame);
         },
@@ -1644,6 +1681,7 @@
             if (!this.open) return;
             this.open = false;
             cancelAnimationFrame(this.raf);
+            clearTimeout(this.outTimer);
             $('#honor').hidden = true;
             $('#honorTrack').innerHTML = '';
             StageFx.setAmbient(state.ev.theme.stageEffect);
@@ -1651,35 +1689,83 @@
             Sound.stopSfx('congrats');
             if (state.needReload) { state.needReload = false; loadAll(); }
         },
-        /** Đo lại khung nhìn; lời chúc cuối cao bằng khung nhìn để dừng đúng giữa màn hình. */
+        /** Đo lại khung nhìn: mỗi giải cao tối thiểu bằng khung nhìn (để căn giữa); phần dư = đoạn phải cuộn trong giải. */
         fit: function () {
             this.viewH = $('#honorView').clientHeight;
-            var end = $('#honorTrack .honor-end');
-            if (end) end.style.minHeight = this.viewH + 'px';
+            $('#honorTrack').style.setProperty('--honor-h', this.viewH + 'px');
+            var cur = this.slides && this.slides[this.i];
+            this.overflow = cur ? Math.max(0, cur.offsetHeight - this.viewH) : 0;
+            this.y = Math.min(this.y || 0, this.overflow);
+            this.apply();
         },
-        maxY: function () { return Math.max(0, $('#honorTrack').scrollHeight - this.viewH); },
-        apply: function () { $('#honorTrack').style.transform = 'translate3d(0,' + (-this.y).toFixed(1) + 'px,0)'; },
+        apply: function () { $('#honorTrack').style.transform = 'translate3d(0,' + (-(this.y || 0)).toFixed(1) + 'px,0)'; },
+        /** Chuyển hẳn sang slide i (không hiệu ứng ra) */
+        goTo: function (i) {
+            var h = this;
+            clearTimeout(h.outTimer);
+            h.slides.forEach(function (s, k) { s.classList.toggle('is-active', k === i); s.classList.remove('is-leaving'); });
+            h.i = i;
+            h.y = 0;
+            h.phase = 'show';
+            h.el = 0;
+            h.fit();
+            var cur = h.slides[i];
+            // Mỗi giải mới: pháo giấy chúc mừng
+            if (cur && cur.classList.contains('honor-prize')) StageFx.burst(state.ev.theme.congratsEffect || 'confetti');
+        },
+        /** Sang slide i có hiệu ứng mờ dần; i vượt cuối → đóng */
+        change: function (i) {
+            var h = this;
+            if (i >= h.slides.length) { h.close(); return; }
+            if (i < 0 || i === h.i || h.phase === 'out') return;
+            var cur = h.slides[h.i];
+            h.phase = 'out';
+            if (cur) { cur.classList.add('is-leaving'); }
+            h.outTimer = setTimeout(function () { if (h.open) h.goTo(i); }, 520);
+        },
+        /** Thời gian dừng ở 1 giải không cần cuộn: 6–14 giây, đông người dừng lâu hơn */
+        holdMs: function () {
+            var cur = this.slides[this.i];
+            if (!cur || cur.classList.contains('honor-end')) return HONOR_END_MS;
+            var n = cur.querySelectorAll('.hp-card').length;
+            return Math.max(6000, Math.min(14000, 5000 + 700 * n));
+        },
         frame: function (now) {
             var h = Honor, dt = Math.min(100, now - h.last);
             h.last = now;
             if (!h.open) return;
-            if (h.paused && h.hold > 0) h.hold += dt;        // tạm dừng thì hoãn luôn giờ tự đóng
-            if (!h.paused) {
-                if (h.hold > 0) {
-                    // đếm theo đồng hồ thật (không cộng dồn theo khung hình) → đúng 10 giây kể cả máy yếu ít khung hình
-                    if (now >= h.hold) { h.close(); return; }    // dừng ở lời chúc đủ lâu → tự đóng
-                } else {
-                    h.y += h.viewH * 0.06 * h.speed * dt / 1000;   // ~65px/giây ở màn 1080p
-                    var max = h.maxY();
-                    if (h.y >= max) { h.y = max; h.hold = now + HONOR_END_MS; }
+            if (!h.paused && h.phase !== 'out') {
+                var step = dt * h.speed;
+                h.el += step;
+                var isEnd = h.slides[h.i] && h.slides[h.i].classList.contains('honor-end');
+                if (h.phase === 'show') {
+                    if (h.overflow > 4 && h.el >= 2500) { h.phase = 'scroll'; h.el = 0; }
+                    else if (h.overflow <= 4 && h.el >= h.holdMs()) {
+                        if (isEnd) { h.close(); return; }
+                        h.change(h.i + 1);
+                    }
+                } else if (h.phase === 'scroll') {
+                    h.y += h.viewH * 0.07 * step / 1000;           // ~75px/giây ở màn 1080p
+                    if (h.y >= h.overflow) { h.y = h.overflow; h.phase = 'tail'; h.el = 0; }
+                    h.apply();
+                } else if (h.phase === 'tail' && h.el >= 3000) {
+                    h.change(h.i + 1);
                 }
-                h.apply();
             }
             h.raf = requestAnimationFrame(h.frame);
         },
+        /** Lăn chuột: cuộn trong giải đang chiếu; hết đoạn cuộn thì sang giải trước / sau */
         scrollBy: function (dy) {
-            this.y = Math.max(-this.viewH * 0.8, Math.min(this.maxY(), this.y + dy));
-            this.hold = 0;
+            var now = performance.now();
+            if ((dy > 0 && this.y >= this.overflow) || (dy < 0 && this.y <= 0)) {
+                if (now - (this.wheelAt || 0) < 700) return;     // 1 lần lăn = 1 giải
+                this.wheelAt = now;
+                this.change(this.i + (dy > 0 ? 1 : -1));
+                return;
+            }
+            this.y = Math.max(0, Math.min(this.overflow, this.y + dy));
+            this.phase = 'tail';
+            this.el = 0;
             this.apply();
         },
         key: function (e) {
@@ -1688,8 +1774,8 @@
             else if (isStartKey(e)) { if (!e.repeat) this.paused = !this.paused; }
             else if (k === 'ArrowUp') this.speed = Math.min(4, this.speed * 1.25);
             else if (k === 'ArrowDown') this.speed = Math.max(0.25, this.speed / 1.25);
-            else if (k === 'PageDown') this.scrollBy(this.viewH * 0.8);
-            else if (k === 'PageUp') this.scrollBy(-this.viewH * 0.8);
+            else if (k === 'ArrowRight' || k === 'PageDown') this.change(this.i + 1);
+            else if (k === 'ArrowLeft' || k === 'PageUp') this.change(this.i - 1);
             else if (k === 'f' || k === 'F') { toggleFullscreen(); return; }
             else if (k === 'm' || k === 'M') { Sound.toggle(); return; }
             else return;

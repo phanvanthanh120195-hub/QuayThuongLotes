@@ -118,6 +118,31 @@ body.layout-split .split-draw-head {
     color: rgba(255, 226, 166, .8);
 }
 
+/* Hàng tiêu đề khung phải: "Quay …" bên trái, "Tổng số giải: N" (giải nhóm) bên phải */
+body.layout-split .split-draw-top {
+    align-self: stretch;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1vw;
+    margin-bottom: clamp(12px, 2.6vh, 32px);
+}
+
+body.layout-split .split-draw-top .split-draw-head {
+    margin-bottom: 0;
+    align-self: baseline;   /* bỏ flex-start kế thừa → 2 dòng chữ cùng đường chân chữ, chỉ con số to nhô lên */
+    line-height: 1.2;
+}
+
+/* Số suất trong "Tổng số giải: 3 suất" in to, sáng */
+body.layout-split #groupTotal b {
+    font-size: 2em;
+    line-height: 1;
+    margin: 0 .12em;
+    color: #ffe08a;
+    text-shadow: 0 0 14px rgba(255, 200, 80, .55);
+}
+
 body.layout-split .split-draw-head {
     text-transform: uppercase;
     letter-spacing: .02em;

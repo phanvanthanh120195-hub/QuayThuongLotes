@@ -2386,11 +2386,18 @@ body.idle {
     white-space: nowrap;
 }
 
-.dm-tag.prize,
 .dm-tag.won {
     background: rgba(255, 216, 107, .14);
     border-color: rgba(255, 216, 107, .35);
     color: #ffd86b;
+}
+
+/* Nhãn giải trong bảng kết quả: màu riêng mỗi giải (draw.js đặt --tag), mặc định vàng */
+.dm-tag.prize {
+    --tag: #ffd86b;
+    background: color-mix(in srgb, var(--tag) 16%, transparent);
+    border-color: color-mix(in srgb, var(--tag) 50%, transparent);
+    color: var(--tag);
 }
 
 .dm-tag.waiting {
@@ -3183,8 +3190,55 @@ body.light .honor::before {
     will-change: transform;
 }
 
-.honor-prize {
-    margin-bottom: 8vh;
+/* Vinh danh từng giải: mỗi lần chỉ hiện 1 giải (hoặc lời chúc cuối), cao tối thiểu bằng khung nhìn → căn giữa màn hình */
+.honor-track > .honor-prize,
+.honor-track > .honor-end {
+    display: none;
+    min-height: var(--honor-h, 70vh);
+    padding: 4vh 0;
+    box-sizing: border-box;
+}
+
+.honor-track > .honor-prize.is-active,
+.honor-track > .honor-prize.is-leaving {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.honor-track > .honor-end.is-active,
+.honor-track > .honor-end.is-leaving {
+    display: grid;
+}
+
+.honor-track > .is-active { animation: honorIn .8s cubic-bezier(.2, .8, .2, 1) both; }
+.honor-track > .is-leaving { animation: honorOut .5s ease both; }
+
+/* Thẻ người trúng hiện lần lượt (--i do draw.js đặt) */
+.honor-track > .is-active .hp-card { animation: honorCard .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * 70ms); }
+
+/* Một giải chiếm cả màn hình → ảnh và tên giải to hơn */
+.honor-track > .honor-prize .hp-img { height: clamp(110px, 22vh, 300px); max-width: 30vw; }
+.honor-track > .honor-prize .hp-name { font-size: clamp(40px, 8vh, 120px); }
+
+@keyframes honorIn {
+    from { opacity: 0; transform: scale(.94) translateY(3vh); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes honorOut {
+    to { opacity: 0; transform: scale(1.04); }
+}
+
+@keyframes honorCard {
+    from { opacity: 0; transform: translateY(2.4vh) scale(.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .honor-track > .is-active,
+    .honor-track > .is-leaving,
+    .honor-track > .is-active .hp-card { animation: none; }
 }
 
 .hp-head {
@@ -3525,6 +3579,20 @@ body.idle .honor-x {
 .dm-table tr.dm-child + tr:not(.dm-child) td,
 .dm-table tr.dm-group-row td {
     border-top: 1px solid rgba(255, 216, 107, .18);
+}
+
+/* Dòng giải chính (giải nhóm): ô "còn lại" = tổng số suất của cả nhóm → nền vàng đặc, chữ đỏ đậm, to hơn cho dễ nhìn */
+.dm-table tr.dm-group-row .dm-code {
+    min-width: 2.4em;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #ffe9a3, #f4bd3f 55%, #d9940f);
+    border-color: #ffe08a;
+    color: #5a0710;
+    font-size: 16px;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: 0 0 14px rgba(255, 200, 80, .45), inset 0 1px 0 rgba(255, 255, 255, .6);
 }
 
 .dm-table tr.dm-child td .dm-prize b {

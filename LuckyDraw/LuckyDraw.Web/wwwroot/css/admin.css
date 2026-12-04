@@ -1767,9 +1767,16 @@ tbody[data-sortable] tr.dragging {
 }
 
 /* Thẻ giải con trong form giải nhóm */
-.sub-card { border: 1px solid #e6e8ef; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: #fafbfd; }
+.sub-card { --sub: #2563eb; border: 1px solid color-mix(in srgb, var(--sub) 28%, #e6e8ef); border-left: 5px solid var(--sub); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: color-mix(in srgb, var(--sub) 5%, #fff); }
 .sub-card .sub-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.sub-card .sub-title { font-weight: 700; }
+.sub-card .sub-title { font-weight: 800; color: var(--sub); display: inline-flex; align-items: center; gap: 8px; }
+.sub-card .sub-title::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sub); }
+/* Màu theo thứ tự thẻ: 1 xanh dương · 2 xanh lá · 3 cam · 4 tím · 5 xanh ngọc · 6 hồng, rồi lặp lại */
+#subList > .sub-card:nth-child(6n+2) { --sub: #16a34a; }
+#subList > .sub-card:nth-child(6n+3) { --sub: #ea580c; }
+#subList > .sub-card:nth-child(6n+4) { --sub: #7c3aed; }
+#subList > .sub-card:nth-child(6n+5) { --sub: #0d9488; }
+#subList > .sub-card:nth-child(6n+6) { --sub: #db2777; }
 
 /* Giải con thụt vào, có đường nối với giải nhóm phía trên cho dễ nhìn */
 .prize-table tr.child-row > td:first-child {
