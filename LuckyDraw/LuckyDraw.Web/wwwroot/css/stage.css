@@ -3669,3 +3669,15 @@ body.idle .honor-x {
     line-height: 1.28;
     text-wrap: balance;
 }
+
+/* Bảng Kết quả quay số: cột Bộ phận chữ to, sáng hơn cho dễ đọc */
+#sumModal td.dm-dept {
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffe9c7;
+}
+
+/* Vinh danh chạy chữ từ dưới lên, từng giải một (draw.js → Honor): giải cao đúng theo nội dung, không hiệu ứng vào / ra riêng */
+.honor-track > .honor-prize { min-height: 0; }
+.honor-track > .is-active,
+.honor-track > .is-active .hp-card { animation: none; }
