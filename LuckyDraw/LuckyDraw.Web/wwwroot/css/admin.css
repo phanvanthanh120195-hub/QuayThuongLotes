@@ -1753,6 +1753,19 @@ tbody[data-sortable] tr.dragging {
     background: #fff8ec;
 }
 
+/* Nút thu gọn / mở rộng giải nhóm: ▾ đang mở · ▸ đã thu gọn (admin.js → data-group-toggle) */
+.prize-table tbody.collapsed tr.child-row {
+    display: none;
+}
+
+.group-toggle .ic {
+    transition: transform .2s;
+}
+
+.prize-table tbody.collapsed .group-toggle .ic {
+    transform: rotate(-90deg);
+}
+
 .prize-table tr.child-row > td {
     background: #fcfcfe;
 }

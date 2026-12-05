@@ -112,6 +112,38 @@
     }
     document.querySelectorAll('input[data-image-path]').forEach(initImagePath);
 
+    // Giải nhóm (Admin › Giải thưởng): nút [data-group-toggle] ẩn / hiện các dòng giải con trong cùng <tbody data-id>.
+    // Nhớ các nhóm đang thu gọn trong localStorage → tải lại trang / sửa giải xong quay về vẫn giữ nguyên.
+    (function () {
+        var toggles = document.querySelectorAll('[data-group-toggle]');
+        if (!toggles.length) return;
+        var KEY = 'ld.prizes.collapsed';
+        var load = function () {
+            try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+        };
+        var save = function (list) {
+            try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* trình duyệt chặn lưu → chỉ không nhớ */ }
+        };
+        var set = function (btn, collapsed) {
+            var body = btn.closest('tbody[data-id]');
+            if (!body) return;
+            body.classList.toggle('collapsed', collapsed);
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        };
+        var saved = load();
+        toggles.forEach(function (btn) {
+            var body = btn.closest('tbody[data-id]');
+            if (body && saved.indexOf(body.getAttribute('data-id')) >= 0) set(btn, true);
+            btn.addEventListener('click', function () {
+                var id = body.getAttribute('data-id'), list = load().filter(function (x) { return x !== id; });
+                var collapse = !body.classList.contains('collapsed');
+                set(btn, collapse);
+                if (collapse) list.push(id);
+                save(list);
+            });
+        });
+    })();
+
     // Kéo thả sắp xếp: khung [data-sortable data-sort-url="…"] (tbody, hoặc table chứa nhiều tbody) với các mục con trực tiếp
     // có data-id (tr, hoặc tbody gồm giải nhóm + các dòng giải con đi kèm), tay nắm [data-drag-handle].
     // Chỉ kéo được khi nắm vào tay nắm (bấm nút / chữ trong dòng vẫn bình thường). Thả xong → đánh số lại

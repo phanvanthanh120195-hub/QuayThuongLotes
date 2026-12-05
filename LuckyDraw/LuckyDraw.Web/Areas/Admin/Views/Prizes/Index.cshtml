@@ -37,6 +37,12 @@
             </td>
             <td>
                 <div class="d-flex align-items-center gap-2">
+                    @if (p.IsGroup && p.Children.Count > 0)
+                    {
+                        @* Ẩn / hiện các giải con của nhóm (admin.js nhớ lựa chọn trong localStorage) *@
+                        <button type="button" class="btn btn-ghost btn-icon group-toggle" data-group-toggle aria-expanded="true"
+                                title="@L["Thu gọn / mở rộng giải con"]">@Html.Icon("down")</button>
+                    }
                     @if (p.ImagePath != null)
                     {
                         <img class="thumb" src="@p.ImagePath" alt="" />
