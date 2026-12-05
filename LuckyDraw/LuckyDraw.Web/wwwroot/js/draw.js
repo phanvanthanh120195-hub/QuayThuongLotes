@@ -1623,6 +1623,9 @@
             var track = $('#honorTrack'), total = 0, by = {};
             track.innerHTML = '';
             $('#honorTitle').textContent = state.ev.name;
+            var evZh = state.ev.nameZh && state.ev.nameZh !== state.ev.name ? state.ev.nameZh : '';
+            $('#honorTitleZh').textContent = evZh;
+            $('#honorTitleZh').hidden = !evZh;
             state.results.forEach(function (r) { (by[r.prizeId] = by[r.prizeId] || []).push(r); });
             state.prizes.forEach(function (p) {
                 var list = by[p.prizeId];
@@ -1640,6 +1643,8 @@
                 }
                 var txt = el('div', 'hp-text');
                 txt.appendChild(el('h3', 'hp-name gold-text', fullName(p)));
+                var pZh = fullNameZh(p);
+                if (pZh && pZh !== fullName(p)) txt.appendChild(el('div', 'hp-name-zh', pZh));   // tên giải tiếng Trung, dòng dưới
                 txt.appendChild(el('div', 'hp-count', T('honorCount', list.length)));
                 head.appendChild(txt);
                 sec.appendChild(head);
@@ -1651,7 +1656,7 @@
                     if (img) img.loading = 'lazy';
                     card.appendChild(ph);
                     var info = el('div', 'hp-info');
-                    info.appendChild(el('div', 'hp-person', w.name));
+                    info.appendChild(el('div', 'hp-person', w.name + (w.fullNameZh != null && w.fullNameZh !== w.name ? '(' + w.fullNameZh + ')' : '')));
                     var meta = w.department || '';
                     if (meta) info.appendChild(el('div', 'hp-meta', meta));
                     info.appendChild(el('div', 'hp-code', w.code));
@@ -1663,6 +1668,7 @@
             });
             var end = el('div', 'honor-end');
             end.appendChild(el('div', 'he-big gold-text', total ? T('honorThanks') : T('honorEmpty')));
+            if (total && T('honorThanksZh')) end.appendChild(el('div', 'honor-zh he-zh', T('honorThanksZh')));
             track.appendChild(end);
         },
         /**
@@ -1729,12 +1735,12 @@
             if (cur) { cur.classList.add('is-leaving'); }
             h.outTimer = setTimeout(function () { if (h.open) h.goTo(i); }, 520);
         },
-        /** Thời gian dừng ở 1 giải không cần cuộn: 6–14 giây, đông người dừng lâu hơn */
+        /** Thời gian dừng ở 1 giải không cần cuộn: 12–14 giây, đông người dừng lâu hơn */
         holdMs: function () {
             var cur = this.slides[this.i];
             if (!cur || cur.classList.contains('honor-end')) return HONOR_END_MS;
             var n = cur.querySelectorAll('.hp-card').length;
-            return Math.max(6000, Math.min(14000, 5000 + 700 * n));
+            return Math.max(12000, Math.min(14000, 5000 + 700 * n));
         },
         frame: function (now) {
             var h = Honor, dt = Math.min(100, now - h.last);

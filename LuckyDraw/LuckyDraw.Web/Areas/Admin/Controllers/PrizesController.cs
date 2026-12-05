@@ -92,16 +92,21 @@ public class PrizesController : AdminControllerBase
         ModelState.Clear();
         TryValidateModel(model);
         PrepareSubs(model, oldSubs);
-        if (!model.IsGroup && oldSubs.Count > 0)
-            ModelState.AddModelError(nameof(model.IsGroup), L["Giải này đang có giải con. Hãy xoá hết giải con trước khi chuyển về Một giải."]);
+        // Chuyển giải nhóm về Một giải: xoá luôn các giải con (form đã hỏi xác nhận), trừ khi giải con đã có người trúng
+        if (!model.IsGroup)
+            foreach (var won in oldSubs.Where(c => c.WonCount > 0))
+                ModelState.AddModelError(nameof(model.IsGroup), L["Giải con “{0}” đã có người trúng nên không chuyển về Một giải được.", won.NameVi]);
         if (!prize.IsGroup && model.IsGroup && prize.WonCount > 0)
             ModelState.AddModelError(nameof(model.IsGroup), L["Giải đã có người trúng nên không chuyển thành giải nhóm được."]);
         if (!ModelState.IsValid) return View("Form", model);
 
-        Apply(model, prize);
-        await _prizes.UpdateAsync(prize);
         try
         {
+            if (!model.IsGroup)
+                foreach (var sub in oldSubs)
+                    await _prizes.DeleteAsync(ev.EventId, sub.PrizeId);
+            Apply(model, prize);
+            await _prizes.UpdateAsync(prize);
             await SaveSubsAsync(model, prize, oldSubs);
         }
         catch (Exception ex) when (PgErrors.Is(ex, PgErrors.ForeignKeyViolation))

@@ -371,10 +371,15 @@
             // ---- Cách chia giải: Một giải / Nhiều giải con → ẩn hiện các phần tương ứng
             var form = document.getElementById('prizeForm');
             var isGroup = function () { return (document.querySelector('[name="IsGroup"]:checked') || {}).value === 'true'; };
+            // Số giải con đã lưu trong DB (lúc mở form): chuyển về Một giải thì Lưu sẽ xoá chúng → hỏi lại (data-confirm, admin.js)
+            var savedSubs = Array.prototype.filter.call(document.querySelectorAll('#subList [name$=".PrizeId"]'), function (i) { return i.value && i.value !== '0'; }).length;
+            var dropMsg = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Chuyển về Một giải sẽ xoá {0} giải con đã lưu của giải này. Tiếp tục?"].Value));
             function syncMode() {
                 var g = isGroup();
                 document.querySelectorAll('[data-single-only]').forEach(function (e) { e.hidden = g; });
                 document.querySelectorAll('[data-group-only]').forEach(function (e) { e.hidden = !g; });
+                if (!g && savedSubs > 0) form.setAttribute('data-confirm', f(dropMsg, savedSubs));
+                else form.removeAttribute('data-confirm');
             }
             document.querySelectorAll('[name="IsGroup"]').forEach(function (e) { e.addEventListener('change', syncMode); });
             syncMode();

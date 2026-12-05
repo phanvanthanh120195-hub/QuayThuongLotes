@@ -720,4 +720,6 @@
   <data name="Giải con không có ảnh riêng sẽ dùng ảnh này." xml:space="preserve"><value>没有图片的子奖项会使用此图片。</value></data>
   <data name="Giải này đang có giải con. Hãy xoá hết giải con trước khi chuyển về Một giải." xml:space="preserve"><value>此奖项仍有子奖项，请先全部删除再改为单一奖项。</value></data>
   <data name="Nhập tên giải (vd. Giải 7), rồi thêm các giải con ở phần “Giải con” bên dưới. Giải con dùng chung điều kiện thâm niên và kiểu quay của giải này." xml:space="preserve"><value>输入奖项名称（例：第 7 奖），再于下方“子奖项”新增子奖项。子奖项共用此奖项的年资条件与抽奖方式。</value></data>
+  <data name="Giải con “{0}” đã có người trúng nên không chuyển về Một giải được." xml:space="preserve"><value>子奖项“{0}”已有得奖者，无法改为单一奖项。</value></data>
+  <data name="Chuyển về Một giải sẽ xoá {0} giải con đã lưu của giải này. Tiếp tục?" xml:space="preserve"><value>改为单一奖项将删除此奖项已保存的 {0} 个子奖项。是否继续？</value></data>
 </root>

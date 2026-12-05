@@ -7,6 +7,9 @@
 @{
     Layout = null;
     var culture = CultureInfo.CurrentUICulture.Name;
+    // Màn Vinh danh: giao diện không phải tiếng Trung thì kèm tiếng Trung (giản thể) trong ngoặc / dòng dưới
+    var withZh = !culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+    string Zh(string vi, string zh) => withZh ? L[vi] + "(" + zh + ")" : L[vi];
     var canDraw = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Operator);
     var isAdmin = User.IsInRole(Roles.Admin);
     var signedIn = User.Identity?.IsAuthenticated == true;
@@ -64,9 +67,10 @@
         ["soundOn"] = L["Bật âm thanh"],
         ["soundOff"] = L["Tắt âm thanh"],
         ["networkError"] = L["Mất kết nối máy chủ, vui lòng thử lại."],
-        ["honorCount"] = L["{0} người"],
+        ["honorCount"] = Zh("{0} người", "{0} 人"),
         ["honorThanks"] = L["Chúc mừng tất cả các bạn!"],
-        ["honorEmpty"] = L["Chưa có người trúng thưởng."],
+        ["honorThanksZh"] = withZh ? "恭喜所有得奖者！" : "",
+        ["honorEmpty"] = Zh("Chưa có người trúng thưởng.", "尚无得奖者"),
         ["connServer"] = L["Mất kết nối máy chủ – đang thử kết nối lại…"],
         ["connDb"] = L["Mất kết nối database – đang thử kết nối lại…"],
         ["connRetry"] = L["Mạng chập chờn – đang thử quay lại…"],
@@ -148,8 +152,9 @@
         @* Màn vinh danh cuối chương trình: danh sách người trúng chạy dần lên theo từng giải (draw.js → Honor) *@
         <div class="honor" id="honor" hidden role="dialog" aria-labelledby="honorTitle">
             <div class="honor-head">
-                <div class="honor-kicker">@L["Vinh danh người trúng thưởng"]</div>
+                <div class="honor-kicker">@Zh("Vinh danh người trúng thưởng", "得奖者荣耀榜")</div>
                 <h2 class="honor-title gold-text" id="honorTitle"></h2>
+                <div class="honor-zh" id="honorTitleZh" hidden></div>
             </div>
             <div class="honor-view" id="honorView"><div class="honor-track" id="honorTrack"></div></div>
          @*    <div class="honor-hint">@L["Space: tạm dừng · ↑↓: tốc độ · lăn chuột: cuộn · Esc: đóng"]</div> *@

@@ -3607,3 +3607,21 @@ body.idle .honor-x {
 .prize-sub-name {
     display: block;
 }
+
+/* Màn Vinh danh: dòng tiếng Trung dưới tên sự kiện / tên giải / lời chúc cuối */
+.honor-zh {
+    color: var(--accent);
+    font-family: var(--cjk), sans-serif;
+    font-weight: 700;
+    font-size: clamp(18px, 2.8vh, 40px);
+    letter-spacing: .08em;
+}
+.he-zh { margin-top: 1.2vh; font-size: clamp(24px, 4.4vh, 64px); }
+.hp-name-zh {
+    margin-top: .4vh;
+    color: var(--accent);
+    font-family: var(--cjk), sans-serif;
+    font-weight: 700;
+    font-size: clamp(22px, 3.6vh, 54px);
+    letter-spacing: .06em;
+}
