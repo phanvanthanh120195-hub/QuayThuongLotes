@@ -1,11 +1,11 @@
 @* Thanh công cụ (cố định ở đáy màn hình) – dùng chung cho mọi bố cục, Index.cshtml chèn *@
 @functions {
-    // Chữ Trung sau chữ Việt (vd. "Giải thưởng 獎項"); màn chiếu không dùng tiếng Việt thì không thêm
+    // Chữ Trung sau chữ Việt (vd. "Giải thưởng 奖项"); màn chiếu không dùng tiếng Việt thì không thêm
     private Microsoft.AspNetCore.Html.IHtmlContent Zh(string key)
     {
         var zh = ZhLabel.Get(L, key);
         return zh.Length == 0 ? Microsoft.AspNetCore.Html.HtmlString.Empty
-            : new Microsoft.AspNetCore.Html.HtmlString($" <span class=\"lbl-zh\" lang=\"zh-Hant\">{System.Net.WebUtility.HtmlEncode(zh)}</span>");
+            : new Microsoft.AspNetCore.Html.HtmlString($" <span class=\"lbl-zh\" lang=\"zh-Hans\">{System.Net.WebUtility.HtmlEncode(zh)}</span>");
     }
 }
 <nav class="pill" aria-label="@L["Công cụ"]">

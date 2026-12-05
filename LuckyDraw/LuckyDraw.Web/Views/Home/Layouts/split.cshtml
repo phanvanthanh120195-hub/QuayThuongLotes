@@ -12,7 +12,7 @@
                 <button class="nav-btn split-nav" id="prev" type="button" aria-label="@L["Giải trước"]"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
                 <div class="split-prize-title">
                     <div class="prize-name gold-text" id="prizeName"></div>
-                    <div class="split-prize-zh" id="prizeNameZh" lang="zh-Hant"></div>
+                    <div class="split-prize-zh" id="prizeNameZh" lang="zh-Hans"></div>
                 </div>
                 <button class="nav-btn split-nav" id="next" type="button" aria-label="@L["Giải sau"]"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
@@ -20,11 +20,11 @@
                 <partial name="~/Views/Home/Parts/_PrizeBadge.cshtml" />
             </div>
             <div class="split-reward" id="prizeReward"></div>
-            <div class="split-reward-zh" id="prizeRewardZh" lang="zh-Hant"></div>
+            <div class="split-reward-zh" id="prizeRewardZh" lang="zh-Hans"></div>
             <div class="split-progress">
                 @{ var zhAwarded = ZhLabel.Get(L, "Đã trao"); }
                 <div class="split-progress-row">
-                    <span class="split-progress-lbl">@L["Đã trao"]@if (zhAwarded.Length > 0) {<small lang="zh-Hant">@zhAwarded</small>}</span>
+                    <span class="split-progress-lbl">@L["Đã trao"]@if (zhAwarded.Length > 0) {<small lang="zh-Hans">@zhAwarded</small>}</span>
                     <b id="prizeBarTxt"></b>
                 </div>
                 <div class="split-bar"><i id="prizeBar"></i></div>

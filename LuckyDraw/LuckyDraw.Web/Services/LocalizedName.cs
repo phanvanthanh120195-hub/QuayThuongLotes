@@ -27,13 +27,13 @@ public static class LocalizedName
     public static string Get(IMultiLangName x) => Get(x.NameVi, x.NameZhTw, x.NameZhCn, x.NameEn);
 
     /// <summary>
-    /// Dòng phụ tiếng Trung hiện dưới tên chính trên màn chiếu (tiêu đề sự kiện, tên giải): 繁體 → 简体.
+    /// Dòng phụ tiếng Trung hiện dưới tên chính trên màn chiếu (tiêu đề sự kiện, tên giải): ưu tiên 简体, chưa nhập thì 繁體.
     /// Người xem đang chọn tiếng Trung (tên chính đã là tiếng Trung) hoặc chưa nhập → null (không hiện).
     /// </summary>
     public static string? Zh(string? zhTw, string? zhCn, CultureInfo? culture = null)
     {
         if ((culture ?? CultureInfo.CurrentUICulture).Name.StartsWith("zh")) return null;
-        return !string.IsNullOrWhiteSpace(zhTw) ? zhTw.Trim() : !string.IsNullOrWhiteSpace(zhCn) ? zhCn.Trim() : null;
+        return !string.IsNullOrWhiteSpace(zhCn) ? zhCn.Trim() : !string.IsNullOrWhiteSpace(zhTw) ? zhTw.Trim() : null;
     }
 
     public static string? Zh(IMultiLangName x) => Zh(x.NameZhTw, x.NameZhCn);
@@ -102,20 +102,22 @@ public static class VnTime
         => utc is null ? "" : From(utc.Value).ToString(format, CultureInfo.InvariantCulture);
 }
 
-/// <summary>Chữ Trung (phồn thể) ghi thêm sau chữ Việt trên màn chiếu, lấy từ bản dịch zh-TW có sẵn.</summary>
+/// <summary>Chữ Trung (giản thể) ghi thêm sau chữ Việt trên màn chiếu, lấy từ bản dịch zh-CN có sẵn (thiếu thì zh-TW).</summary>
 public static class ZhLabel
 {
+    private static readonly CultureInfo ZhCn = CultureInfo.GetCultureInfo("zh-CN");
     private static readonly CultureInfo ZhTw = CultureInfo.GetCultureInfo("zh-TW");
 
-    /// <summary>Bản dịch zh-TW của <paramref name="key"/>; trả "" khi màn chiếu không dùng tiếng Việt (tránh lặp chữ).</summary>
+    /// <summary>Bản dịch zh-CN (thiếu thì zh-TW) của <paramref name="key"/>; trả "" khi màn chiếu không dùng tiếng Việt (tránh lặp chữ).</summary>
     public static string Get(IStringLocalizer L, string key)
     {
         if (!CultureInfo.CurrentUICulture.Name.StartsWith("vi", StringComparison.OrdinalIgnoreCase)) return "";
         var old = CultureInfo.CurrentUICulture;
         try
         {
-            CultureInfo.CurrentUICulture = ZhTw;
+            CultureInfo.CurrentUICulture = ZhCn;
             var s = L[key];
+            if (s.ResourceNotFound) { CultureInfo.CurrentUICulture = ZhTw; s = L[key]; }
             return s.ResourceNotFound ? "" : s.Value;
         }
         finally

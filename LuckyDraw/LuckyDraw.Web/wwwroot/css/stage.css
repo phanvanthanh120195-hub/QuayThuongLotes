@@ -3581,8 +3581,9 @@ body.idle .honor-x {
     border-top: 1px solid rgba(255, 216, 107, .18);
 }
 
-/* Dòng giải chính (giải nhóm): ô "còn lại" = tổng số suất của cả nhóm → nền vàng đặc, chữ đỏ đậm, to hơn cho dễ nhìn */
-.dm-table tr.dm-group-row .dm-code {
+/* Dòng giải chính (giải thường hoặc giải nhóm – mọi dòng có số thứ tự): ô "còn lại" = tổng số suất của giải
+   (giải nhóm: cộng các giải con) → nền vàng đặc, chữ đỏ đậm, to hơn cho dễ nhìn. Giải con giữ ô nhỏ màu nhạt. */
+#prizeModal .dm-table tr:not(.dm-child) .dm-code {
     min-width: 2.4em;
     padding: 6px 12px;
     border-radius: 8px;
@@ -3624,4 +3625,47 @@ body.idle .honor-x {
     font-weight: 700;
     font-size: clamp(22px, 3.6vh, 54px);
     letter-spacing: .06em;
+}
+
+/* Màn chúc mừng – giải con: dòng 1 tên nhóm ("Giải bảy"), dòng 2 tên giải con / phần thưởng (draw.js → cgPrizeEl) */
+.cgf-prize-group,
+.cgf-prize-sub {
+    display: block;
+}
+/* Tên giải (dòng 1) nhỏ, phần thưởng / giải con (dòng 2) to và nổi bật hơn */
+.cgf-prize-group {
+    font-size: .62em;
+    letter-spacing: .06em;
+    line-height: 1.35;
+}
+.cgf-prize-sub {
+    margin-top: .18em;
+    font-size: .8em;
+    letter-spacing: .02em;
+    line-height: 1.28;
+    text-wrap: balance;
+}
+.cgf.multi .cgf-prize:has(.cgf-prize-sub) {
+    font-size: clamp(40px, 4.4vw, 92px);
+}
+.cgf.multi.dense .cgf-prize:has(.cgf-prize-sub) {
+    font-size: clamp(32px, 3.6vw, 74px);
+}
+
+/* Vinh danh – 2 dòng như màn chúc mừng: tên giải / nhóm nhỏ ở trên, giải con / phần thưởng to ở dưới (draw.js → Honor.render) */
+.hp-name.two .hp-name-top,
+.hp-name.two .hp-name-big {
+    display: block;
+}
+.hp-name.two .hp-name-top {
+    font-size: .55em;
+    letter-spacing: .04em;
+    line-height: 1.35;
+}
+/* chừa chỗ cho dấu chồng của chữ Việt (ẩ, ấ, ổ…) để không chạm chân chữ dòng trên (g, y) */
+.hp-name.two .hp-name-big {
+    margin-top: .18em;
+    font-size: .9em;
+    line-height: 1.28;
+    text-wrap: balance;
 }
