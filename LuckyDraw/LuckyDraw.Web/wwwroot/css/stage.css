@@ -3602,3 +3602,8 @@ body.idle .honor-x {
 .dm-table tr.dm-child-last td:nth-child(2)::before {
     bottom: 50%;
 }
+
+/* Giải con: tên giải con xuống dòng dưới tên nhóm */
+.prize-sub-name {
+    display: block;
+}

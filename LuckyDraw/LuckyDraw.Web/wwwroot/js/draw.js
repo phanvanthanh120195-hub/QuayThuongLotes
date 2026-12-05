@@ -932,8 +932,6 @@
     // Chi tiết tuỳ chọn của bố cục (Hai khung…): phần tử nào không có trong bố cục thì bỏ qua
     function renderLayoutExtras(p) {
         function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text || ''; }
-        var name = fullName(p);
-        if (name && (LD.culture || '').indexOf('vi') === 0) name = name.charAt(0).toLowerCase() + name.slice(1);   // "Quay giải đặc biệt"
         var vi = (LD.culture || '').indexOf('vi') === 0;   // chữ Trung ghi thêm sau chữ Việt (đang tiếng Trung thì không lặp)
         set('prizeKicker', p ? T('nowDrawing') + (vi ? '(獎品正在抽取中)' : '') + ' · ' + (state.idx + 1) + '/' + state.prizes.length : '');
         set('prizeNameZh', fullNameZh(p));
@@ -952,7 +950,10 @@
                 }
             }
         }
-        set('drawHead', p ? T('drawHead', name + (fullNameZh(p) ? '(' + fullNameZh(p) + ')' : '')) : '');   // "Quay giải đặc biệt(特別獎)"
+        // Giải con chỉ ghi tên nhóm ("Quay giải bảy(七等獎)") – tên giải con đã hiện ngay bên cạnh
+        var head = p ? (p.groupName || p.name) : '', headZh = p ? (p.groupName ? p.groupNameZh : p.nameZh) : null;
+        if (head && vi) head = head.charAt(0).toLowerCase() + head.slice(1);
+        set('drawHead', p ? T('drawHead', head + (headZh ? '(' + headZh + ')' : '')) : '');   // "Quay giải đặc biệt(特別獎)"
         var bar = document.getElementById('prizeBar');
         if (bar) bar.style.width = (p && p.quantity ? Math.min(100, p.won / p.quantity * 100) : 0) + '%';
         // Tổng số suất, cùng hàng với dòng "Quay …": giải thường = số suất của giải;
@@ -983,6 +984,7 @@
         var img = $('#prizeImg'), medal = $('#medal');
         if (!p) {
             $('#prizeName').textContent = T('noPrizes');
+            $('#prizeName').removeAttribute('data-full');
             $('#prizeReward').textContent = '';
             renderLayoutExtras(null);
             img.hidden = true;
@@ -991,7 +993,11 @@
             $('#warn').style.visibility = 'hidden';
             return;
         }
-        $('#prizeName').textContent = fullName(p);
+        // Giải con: tên nhóm 1 dòng, tên giải con xuống dòng – "Giải tám" / "Quạt điều hòa…"
+        var pn = $('#prizeName');
+        pn.textContent = p.groupName || p.name;
+        if (p.groupName) pn.appendChild(el('span', 'prize-sub-name', p.name));
+        pn.setAttribute('data-full', fullName(p));
         $('#prizeReward').textContent = rewardOf(p);         // phần thưởng thật (vd. Xe máy Wave)
         renderLayoutExtras(p);
         // Có ảnh phần thưởng thì hiện ảnh, không thì hiện huy hiệu ghi số suất của giải
@@ -1085,7 +1091,7 @@
             t.appendChild(el('span', 'n', p.won + '/' + p.quantity));
             t.addEventListener('click', function () {
                 if (state.phase !== 'idle') return;
-                var curName = ($('#prizeName') && $('#prizeName').textContent || '').trim();
+                var curName = ($('#prizeName') && $('#prizeName').getAttribute('data-full') || '').trim();
                 var curIdx = state.prizes.findIndex(function (x) { return fullName(x).trim() === curName; });
                 var targetIdx = state.prizes.findIndex(function (x) { return x.prizeId === p.prizeId; });
 
