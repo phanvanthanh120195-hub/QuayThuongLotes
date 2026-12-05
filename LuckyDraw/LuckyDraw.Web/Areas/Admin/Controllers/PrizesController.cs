@@ -171,6 +171,12 @@ public class PrizesController : AdminControllerBase
         if (ev is null) return NoEvent();
         var p = await _prizes.GetAsync(ev.EventId, id);
         if (p is null) return NotFound();
+        // Giải con của nhóm đang tắt: không cho bật / tắt riêng (nút đã khoá ở danh sách)
+        if (p.ParentId is int gid && await _prizes.GetAsync(ev.EventId, gid) is { IsActive: false })
+        {
+            Error(L["Nhóm giải đang tắt. Bật nhóm trước rồi mới bật / tắt giải con."]);
+            return RedirectToAction(nameof(Index));
+        }
         await _prizes.SetActiveAsync(ev.EventId, id, !p.IsActive);
         await Audit.LogAsync(AuditActions.PrizeUpdate, ev.EventId, "prize", id, new { isActive = !p.IsActive });
         await Realtime.ConfigChanged(ev.EventId);

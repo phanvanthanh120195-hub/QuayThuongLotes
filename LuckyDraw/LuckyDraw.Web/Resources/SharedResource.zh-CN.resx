@@ -723,4 +723,5 @@
   <data name="Giải con “{0}” đã có người trúng nên không chuyển về Một giải được." xml:space="preserve"><value>子奖项“{0}”已有得奖者，无法改为单一奖项。</value></data>
   <data name="Chuyển về Một giải sẽ xoá {0} giải con đã lưu của giải này. Tiếp tục?" xml:space="preserve"><value>改为单一奖项将删除此奖项已保存的 {0} 个子奖项。是否继续？</value></data>
   <data name="Thu gọn / mở rộng giải con" xml:space="preserve"><value>收起／展开子奖项</value></data>
+  <data name="Nhóm giải đang tắt. Bật nhóm trước rồi mới bật / tắt giải con." xml:space="preserve"><value>此奖项分组已停用。请先启用分组，再启用／停用子奖项。</value></data>
 </root>

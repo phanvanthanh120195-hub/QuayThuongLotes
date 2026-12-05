@@ -121,7 +121,15 @@
             </td>
             <td class="actions-cell">
                 <form method="post" asp-action="ToggleActive" asp-route-id="@p.PrizeId">
-                    <button class="btn btn-light btn-sm" type="submit">@(p.IsActive ? L["Tắt"] : L["Bật"])</button>
+                    @* Giải nhóm đang tắt → cả nhóm không quay: khoá nút Bật / Tắt của giải con (bật lại nhóm trước) *@
+                    @if (p.Parent is { IsActive: false })
+                    {
+                        <button class="btn btn-light btn-sm" type="button" disabled title="@L["Nhóm giải đang tắt. Bật nhóm trước rồi mới bật / tắt giải con."]">@(p.IsActive ? L["Tắt"] : L["Bật"])</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-light btn-sm" type="submit">@(p.IsActive ? L["Tắt"] : L["Bật"])</button>
+                    }
                 </form>
                 <a class="btn btn-ghost btn-icon" asp-action="Edit" asp-route-id="@(p.ParentId ?? p.PrizeId)" asp-fragment="@(isChild ? "subs" : null)" title="@L["Sửa"]">@Html.Icon("edit")</a>
                 <form method="post" asp-action="Delete" asp-route-id="@p.PrizeId"

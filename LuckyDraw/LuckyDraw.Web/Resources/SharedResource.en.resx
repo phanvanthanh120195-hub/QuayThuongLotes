@@ -723,4 +723,5 @@
   <data name="Giải con “{0}” đã có người trúng nên không chuyển về Một giải được." xml:space="preserve"><value>Sub-prize “{0}” already has winners, so this prize cannot be switched to Single prize.</value></data>
   <data name="Chuyển về Một giải sẽ xoá {0} giải con đã lưu của giải này. Tiếp tục?" xml:space="preserve"><value>Switching to Single prize will delete the {0} saved sub-prize(s) of this prize. Continue?</value></data>
   <data name="Thu gọn / mở rộng giải con" xml:space="preserve"><value>Collapse / expand sub-prizes</value></data>
+  <data name="Nhóm giải đang tắt. Bật nhóm trước rồi mới bật / tắt giải con." xml:space="preserve"><value>This prize group is off. Turn the group on before turning its sub-prizes on or off.</value></data>
 </root>
