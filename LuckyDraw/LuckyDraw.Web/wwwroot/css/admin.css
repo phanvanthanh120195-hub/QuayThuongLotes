@@ -825,7 +825,7 @@ a:hover {
     width: 44px;
     height: 44px;
     border-radius: 10px;
-    object-fit: cover;
+    object-fit: contain;
     background: #f1f2f6;
     border: 1px solid var(--ld-line);
 }
@@ -913,7 +913,7 @@ a:hover {
     width: 120px;
     height: 120px;
     border-radius: 14px;
-    object-fit: cover;
+    object-fit: contain;
     border: 1px solid var(--ld-line);
 }
 
@@ -1532,7 +1532,7 @@ a:hover {
 .stage-preview .prize-mini-img {
     width: 13%;
     aspect-ratio: 1;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 10px;
     border: 2px solid #ffd86b;
 }
