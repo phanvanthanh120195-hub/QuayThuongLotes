@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>LOTES LuckyDraw</title>
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b52132"/>
+      <stop offset="1" stop-color="#750d1a"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="url(#red)"/>
+  <path d="M17 14h12v27h19v10H21a4 4 0 0 1-4-4z" fill="#ffe39a"/>
+</svg>

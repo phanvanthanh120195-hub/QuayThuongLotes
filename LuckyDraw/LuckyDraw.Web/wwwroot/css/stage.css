@@ -2545,7 +2545,7 @@ body.idle {
 
 .dm-prize b {
     font-weight: 800;
-    color: #fff;
+    color: #ffd86b;
 }
 
 .dm-prize-text {
@@ -2565,7 +2565,7 @@ body.idle {
 .dm-reward {
     font-size: .88em;
     font-weight: 600;
-    color: #ffd86b;
+    color: #fff;
     line-height: 1.3;
 }
 
@@ -3743,6 +3743,7 @@ body.idle .honor-x {
 
 .dm-table tr.dm-child td .dm-prize b {
     font-weight: 700;
+    color: #fff;
 }
 
 .dm-table tr.dm-child-last td:nth-child(2)::before {
