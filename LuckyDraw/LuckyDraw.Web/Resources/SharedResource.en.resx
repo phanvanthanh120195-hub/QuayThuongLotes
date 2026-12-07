@@ -655,8 +655,8 @@
   <data name="Phần thưởng (简体中文)" xml:space="preserve"><value>Reward (Simplified Chinese)</value></data>
   <data name="Phần thưởng (English)" xml:space="preserve"><value>Reward (English)</value></data>
   <data name="Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {0} phút." xml:space="preserve"><value>Too many failed sign-in attempts. Please try again in {0} minute(s).</value></data>
-  <data name="Làm mờ khi không di chuột" xml:space="preserve"><value>Dim when the mouse is idle</value></data>
-  <data name="Để yên chuột 10 giây thì nút bắt đầu, ô quay số, ảnh giải và thanh công cụ mờ đi; động chuột là rõ lại. Tắt = luôn hiện rõ." xml:space="preserve"><value>After 10 seconds without mouse movement, the start button, number boxes, prize image and toolbar fade; moving the mouse restores them. Off = always fully visible.</value></data>
+  <data name="Tự ẩn khi không di chuột" xml:space="preserve"><value>Auto-hide when the mouse is idle</value></data>
+  <data name="Sau 10 giây không di chuột, màn chiếu đang chờ sẽ ẩn cả khung giải thưởng và khung quay số ở bố cục Hai khung. Bố cục Cổ điển sẽ làm mờ các điều khiển. Di chuột để hiện lại." xml:space="preserve"><value>After 10 seconds without mouse movement, the Split layout hides the prize and draw panels while waiting. The Classic layout dims its controls. Move the mouse to restore them.</value></data>
   <data name="Đã trao" xml:space="preserve"><value>Awarded</value></data>
   <data name="Hiệu ứng ảnh giải" xml:space="preserve"><value>Prize image effects</value></data>
   <data name="Tia sáng xoay sau ảnh" xml:space="preserve"><value>Rotating light rays behind image</value></data>

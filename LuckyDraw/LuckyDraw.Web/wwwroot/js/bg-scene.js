@@ -111,7 +111,7 @@
      */
     function apply(bgCss) {
         var m = bgCss && /url\(['"]?([^'")]+)['"]?\)/.exec(bgCss);
-        var path = m ? m[1] : '', file = path.split('/').pop();
+        var path = m ? m[1] : '', file = path.split(/[?#]/, 1)[0].split('/').pop();
         var next = SCENES[file] || null;
         if (next === scene && path === url) return;
         scene = next;

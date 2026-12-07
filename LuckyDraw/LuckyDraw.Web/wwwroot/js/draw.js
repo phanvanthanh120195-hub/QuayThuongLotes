@@ -224,7 +224,7 @@
         body.classList.add('pos-bottom');
         applyCursor(t.cursor, t.cursorSize);
         if (window.CursorFx) CursorFx.setButtonSparkler(!t.startButton || t.startButton.sparkler !== false);
-        // Tắt "Làm mờ khi không di chuột" (Admin › Giao diện) → thanh công cụ và nút góc luôn rõ, kể cả khi toàn màn hình
+        // Tắt tự ẩn thì thanh công cụ và nút góc luôn hiện rõ, kể cả khi toàn màn hình.
         body.classList.toggle('no-dim', !t.dimOnIdle);
         if (!t.dimOnIdle) body.classList.remove('btn-idle');
         $('#btnStart').classList.remove('s1', 's2', 's3', 's4', 's5', 's6');
@@ -253,7 +253,7 @@
         // Admin › Giao diện › Mật độ pháo hoa khi quay: 0 (mặc định) = lúc quay giống lúc chờ, không che dãy số
         if (StageFx.setSpinDensity) StageFx.setSpinDensity(t.spinFireworksDensity || 0);
         StageFx.setAmbient(t.stageEffect);
-        poke();   // bật / tắt "Làm mờ khi không di chuột" có tác dụng ngay
+        poke();   // áp dụng tùy chọn tự ẩn ngay khi cập nhật giao diện
     }
 
     // ------------------------------------------------------------------ Dữ liệu
@@ -855,7 +855,7 @@
             this.timer = 0;
             if (!this.active()) return;
             var box = document.querySelector('.split-image');
-            if (box) {
+            if (box && getComputedStyle(box).visibility === 'visible') {
                 // Điểm nổ ngẫu nhiên quanh viền khung ảnh (lấn ra ngoài / vào trong một chút)
                 var r = box.getBoundingClientRect(), side = Math.floor(Math.random() * 4), t = Math.random(), pad = 0.08;
                 var x = side === 0 ? r.left + r.width * (pad * (Math.random() * 2 - 1))
@@ -1907,8 +1907,7 @@
         document.body.classList.remove('idle', 'btn-idle');
         clearTimeout(idleTimer);
         if (document.fullscreenElement) idleTimer = setTimeout(function () { document.body.classList.add('idle'); }, 2800);
-        // nút Bắt đầu, ô quay…: không động chuột 10 giây thì mờ đi (cả khi không toàn màn hình)
-        // – chỉ khi bật "Làm mờ khi không di chuột" (Admin › Giao diện)
+        // Đếm 10 giây không di chuột để áp dụng trạng thái chờ cho bố cục hiện tại.
         clearTimeout(btnIdleTimer);
         if (state.ev && state.ev.theme.dimOnIdle) btnIdleTimer = setTimeout(function () { document.body.classList.add('btn-idle'); }, 10000);
     }

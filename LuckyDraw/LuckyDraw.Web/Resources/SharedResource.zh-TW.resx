@@ -655,8 +655,8 @@
   <data name="Phần thưởng (简体中文)" xml:space="preserve"><value>獎品（簡體中文）</value></data>
   <data name="Phần thưởng (English)" xml:space="preserve"><value>獎品（英文）</value></data>
   <data name="Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {0} phút." xml:space="preserve"><value>登入失敗次數過多，請於 {0} 分鐘後再試。</value></data>
-  <data name="Làm mờ khi không di chuột" xml:space="preserve"><value>滑鼠靜止時變暗</value></data>
-  <data name="Để yên chuột 10 giây thì nút bắt đầu, ô quay số, ảnh giải và thanh công cụ mờ đi; động chuột là rõ lại. Tắt = luôn hiện rõ." xml:space="preserve"><value>滑鼠靜止 10 秒後，開始按鈕、抽獎格、獎品圖片和工具列會變淡；移動滑鼠即恢復。關閉 = 一直清楚顯示。</value></data>
+  <data name="Tự ẩn khi không di chuột" xml:space="preserve"><value>滑鼠靜止時自動隱藏</value></data>
+  <data name="Sau 10 giây không di chuột, màn chiếu đang chờ sẽ ẩn cả khung giải thưởng và khung quay số ở bố cục Hai khung. Bố cục Cổ điển sẽ làm mờ các điều khiển. Di chuột để hiện lại." xml:space="preserve"><value>等待抽獎時，若滑鼠靜止 10 秒，雙欄版面會隱藏獎品和抽獎面板。經典版面會淡化操作控制項。移動滑鼠即可恢復顯示。</value></data>
   <data name="Đã trao" xml:space="preserve"><value>獲獎</value></data>
   <data name="Hiệu ứng ảnh giải" xml:space="preserve"><value>獎品圖片效果</value></data>
   <data name="Tia sáng xoay sau ảnh" xml:space="preserve"><value>圖片後方旋轉光芒</value></data>

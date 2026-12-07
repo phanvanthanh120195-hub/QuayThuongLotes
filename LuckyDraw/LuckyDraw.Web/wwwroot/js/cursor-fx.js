@@ -268,7 +268,7 @@
     // ------------------------------------------------------------ Pháo bông chạy quanh viền nút Bắt đầu
     // 2 đốm lửa (đối diện nhau) chạy vòng theo đúng dáng nút: đọc clip-path polygon (Kiểu 2/6 lục giác) hoặc
     // border-radius (viên thuốc / bo góc) → đường viền gấp khúc, mỗi đốm toé tia lửa như que pháo bông, hướng ra ngoài.
-    // Tạm dừng khi nút ẩn, để yên chuột 10 giây (nút đang mờ), có màn chúc mừng hoặc popup. Bật/tắt: Admin → Nút bắt đầu.
+    // Tạm dừng khi nút ẩn hoặc bị che bởi màn chúc mừng hay popup. Bật/tắt: Admin → Nút bắt đầu.
     var btnSpark = false, btnLap = 0, btnPath = null, btnKey = '';
 
     function cssLen(v, total) { return /%$/.test(v) ? parseFloat(v) / 100 * total : parseFloat(v) || 0; }
@@ -314,8 +314,7 @@
     function btnVisible() {
         if (!btnSpark || document.hidden) return null;
         var b = document.getElementById('btnStart');
-        // Luôn chạy khi nút đang hiện (không tắt khi để yên chuột) – bật / tắt ở Admin › Giao diện › Nút bắt đầu
-        if (!b || b.hidden || !b.offsetParent) return null;
+        if (!b || b.hidden || !b.offsetParent || getComputedStyle(b).visibility !== 'visible') return null;
         // Nút bị che bởi lớp phủ toàn màn hình (chúc mừng / xác nhận / vinh danh) → không vẽ pháo bông quanh nút
         var overlays = ['congrats', 'confirmModal', 'honor'];
         for (var j = 0; j < overlays.length; j++) {

@@ -1,6 +1,6 @@
 /* =====================================================================
    Bố cục "Hai khung" (body.layout-split) – Views/Home/Layouts/split.cshtml
-   Tiêu đề chữ phẳng có gạch vàng hai bên ở trên; khung trái = thông tin + ảnh giải lớn; khung phải = ô quay số + nút.
+   Tiêu đề chữ nổi 3D có gạch vàng hai bên ở trên; khung trái = thông tin + ảnh giải lớn; khung phải = ô quay số + nút.
    Chỉ ghi đè phần khác với stage.css. Mọi quy tắc bắt đầu bằng body.layout-split.
    Biến từ draw.js: --split-left (độ rộng khung trái, Admin), --pill-top (mép trên thanh công cụ).
    ===================================================================== */
@@ -19,7 +19,7 @@ body.layout-split .split-main {
     gap: 1.6vh;
 }
 
-/* ---------- Tiêu đề: chữ vàng phẳng + gạch mảnh hai bên (không bảng hiệu → nhường chỗ cho hai khung) ---------- */
+/* ---------- Tiêu đề: hiệu ứng chữ 3D từ stage.css và hai vạch trang trí ---------- */
 body.layout-split .title-banner {
     padding: 0;
     margin: 0;
@@ -33,41 +33,21 @@ body.layout-split .title-banner::after {
 }
 
 body.layout-split .title-banner .event-title {
-    position: relative;
-    margin: 0;
-    padding: .04em .1em .1em;
+    margin: -.2em 0 -.14em;   /* bù đệm cho dấu và chân chữ để giữ chiều cao tiêu đề */
     max-width: calc(96vw - 7em);
     line-height: 1.15;
-    background: none;
-    color: var(--title-color);
-    filter: none;
-    text-shadow: 0 2px 0 rgba(60, 0, 6, .55), 0 0 .5em color-mix(in srgb, var(--title-color) 30%, transparent);
-}
-
-body.light.layout-split .title-banner .event-title {
-    text-shadow: none;
-}
-
-body.layout-split .title-banner .event-title::before,
-body.layout-split .title-banner .event-title::after {
-    content: "";
-    position: absolute;
-    inset: auto;
-    top: 50%;
-    width: 2.6em;
-    height: max(1px, .03em);
-    padding: 0;
-    -webkit-text-stroke: 0;
 }
 
 body.layout-split .title-banner .event-title::before {
-    right: calc(100% + .55em);
-    background: linear-gradient(90deg, transparent, var(--title-color));
-}
-
-body.layout-split .title-banner .event-title::after {
-    left: calc(100% + .55em);
-    background: linear-gradient(270deg, transparent, var(--title-color));
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline: -3.15em;
+    height: max(1px, .03em);
+    background:
+        linear-gradient(90deg, transparent, var(--title-color)) left center / 2.6em 100% no-repeat,
+        linear-gradient(270deg, transparent, var(--title-color)) right center / 2.6em 100% no-repeat;
+    pointer-events: none;
 }
 
 body.layout-split .title-zh {
@@ -79,6 +59,7 @@ body.layout-split .title-zh {
 
 /* ---------- Thanh công cụ: hạ xuống đáy, căn giữa màn hình (left/transform giữ như stage.css) ---------- */
 body.layout-split .pill {
+    opacity: 1;
     bottom: 14px;
     max-width: calc(100vw - 200px);      /* chừa hai bên: nút toàn màn hình (trái) và nút âm thanh (phải) */
 }
@@ -90,6 +71,11 @@ body.layout-split .split-body {
     display: grid;
     grid-template-columns: var(--split-left, 36%) minmax(0, 1fr);
     gap: 1.6vw;
+}
+
+/* Giữ nguyên kích thước để vẫn đo được các ô quay trong lúc hai khung ẩn. */
+body.layout-split.btn-idle:not(.drawing) .split-body {
+    visibility: hidden;
 }
 
 /* ---------- Khung (thẻ kính tối viền vàng nhạt) ---------- */

@@ -50,7 +50,7 @@ public class ThemeSettings
     public string Cursor { get; set; } = "gold";
     /// <summary>Cỡ con trỏ chuột (%): 100 = cỡ gốc (32px); hiệu ứng đi kèm (tia lửa, hào quang, rồng) to theo.</summary>
     public int CursorSize { get; set; } = 100;
-    /// <summary>Không di chuột 10 giây thì làm mờ nút Bắt đầu, ô quay số, ảnh giải và thanh công cụ. Mặc định tắt (luôn rõ).</summary>
+    /// <summary>Tự ẩn bố cục Hai khung hoặc làm mờ điều khiển của bố cục Cổ điển sau 10 giây không di chuột.</summary>
     public bool DimOnIdle { get; set; }
 }
 
