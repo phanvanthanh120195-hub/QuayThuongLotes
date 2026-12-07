@@ -10,7 +10,7 @@
        Số sau url = điểm bấm. */
     --cur-default: url('/images/cursor/gold.svg') 3 2, default;
     --cur-pointer: url('/images/cursor/gold-hover.svg') 3 2, pointer;
-    --bg: url('/images/themes/tet-dinh-mui.jpg?v=05962b2200c7') center / cover no-repeat, #8b0000;
+    --bg: url('/images/themes/tet-dinh-mui-v2.jpg?v=517231720199') center / cover no-repeat, #8b0000;
     --accent: #ffd86b;
     --ink: #ffffff;
     --ink-soft: rgba(255, 255, 255, .78);
@@ -962,7 +962,8 @@ body.light .warn {
 /* ---------- Thanh công cụ dạng viên thuốc ---------- */
 .pill {
     display: flex;
-    flex-wrap: nowrap;                 /* luôn 1 dòng; màn hẹp thì bỏ chữ Trung / chữ (media bên dưới) */
+    flex-wrap: nowrap;
+    /* luôn 1 dòng; màn hẹp thì bỏ chữ Trung / chữ (media bên dưới) */
     justify-content: center;
     gap: 2px;
     padding: 4px;
@@ -2030,8 +2031,7 @@ body.idle {
     }
 }
 
-/* Lưới thẻ nhiều người trúng: co theo khung (không tràn mép), thẻ rộng tối đa 300px,
-   các hàng (kể cả hàng cuối lẻ) đều căn giữa */
+/* Lưới thẻ nhiều người trúng: thẻ rộng theo màn hình, các hàng đều căn giữa */
 .cgf-grid {
     display: flex;
     flex-wrap: wrap;
@@ -2039,13 +2039,14 @@ body.idle {
     gap: clamp(10px, 1.4vw, 24px);
     margin: 3.5vh auto 0;
     width: 100%;
-    max-width: 1500px;
+    max-width: 1760px;
     /* Không giới hạn chiều cao / không cuộn riêng ở đây (từng làm thẻ hàng dưới bị cắt mất).
        Quá nhiều người thì cả màn chúc mừng cuộn (.congrats.full), lượt đông người thì thẻ nhỏ lại (.dense). */
 }
 
 /* Lượt quay nhiều người (> 8): thẻ nhỏ hơn để vừa 1 màn hình */
 .cgf-grid.dense {
+    max-width: 1500px;
     gap: clamp(8px, 1vw, 16px);
     margin-top: 2.4vh;
 }
@@ -2068,7 +2069,7 @@ body.idle {
 .cgf-card {
     container-type: inline-size;
     /* để mã tự co theo độ rộng thẻ (đơn vị cqw) */
-    flex: 0 1 300px;
+    flex: 0 1 clamp(300px, 20.9vw, 420px);
     min-width: min(100%, 230px);
     padding: 2vh 14px;
     border-radius: 18px;
@@ -2262,6 +2263,7 @@ body.idle {
 
 .dm-search {
     flex: 1;
+    min-width: 0;
 }
 
 .dm-search input,
@@ -2278,17 +2280,117 @@ body.idle {
 }
 
 .dm-select {
-    width: 240px;
-    flex: 0 0 240px;
+    width: clamp(240px, 27vw, 410px);
+    flex: 0 0 auto;
+    color-scheme: dark;
+    border-color: rgba(255, 216, 107, .4);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    cursor: var(--cur-pointer);
 }
 
 .dm-select option {
-    color: #111;
+    color: #fff1da;
+    background-color: #390b12;
 }
 
 .dm-search input:focus,
 .dm-select:focus {
     border-color: rgba(255, 216, 107, .65);
+}
+
+.dm-select:focus-visible {
+    outline: 2px solid #ffd86b;
+    outline-offset: 2px;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+
+    .dm-select,
+    .dm-select::picker(select) {
+        appearance: base-select;
+    }
+
+    .dm-select {
+        align-items: center;
+    }
+
+    .dm-select:open {
+        border-color: #d69a48;
+    }
+
+    .dm-select::picker-icon {
+        color: #ffdb8c;
+    }
+
+    .dm-select:open::picker-icon {
+        rotate: 180deg;
+    }
+
+    .dm-select::picker(select) {
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block;
+        inline-size: min(450px, calc(100vw - 40px));
+        max-block-size: min(360px, 50dvh);
+        margin-block: 6px;
+        padding: 5px;
+        border: 1px solid #a47245;
+        border-radius: 12px;
+        background: #390b12;
+        box-shadow: 0 14px 36px rgba(20, 0, 4, .58);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-color: #a47245 #390b12;
+    }
+
+    .dm-select option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 38px;
+        padding: 7px 9px;
+        border-radius: 7px;
+        background-color: transparent;
+        font: 500 14px/1.35 var(--ui);
+        cursor: var(--cur-pointer);
+    }
+
+    .dm-select option::checkmark {
+        flex: 0 0 14px;
+        color: #ffd86b;
+    }
+
+    .dm-select option:hover {
+        background-color: #541922;
+    }
+
+    .dm-select option:checked {
+        background-color: #674028;
+        color: #fff3d6;
+    }
+
+    .dm-select option:focus-visible {
+        outline: 2px solid #ffd86b;
+        outline-offset: -2px;
+    }
+
+    .dm-select option .dm-select-name {
+        flex: 1;
+        min-inline-size: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .dm-select option .dm-select-count {
+        flex: none;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: rgba(255, 216, 107, .12);
+        color: #ffdc96;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
 }
 
 .dm-search input::placeholder {
@@ -2725,6 +2827,10 @@ body.idle {
     .dm-select {
         width: 100%;
         flex: none;
+    }
+
+    .dm-select::picker(select) {
+        inline-size: anchor-size(width);
     }
 
     .dm-head,
@@ -3191,54 +3297,88 @@ body.light .honor::before {
 }
 
 /* Vinh danh từng giải: mỗi lần chỉ hiện 1 giải (hoặc lời chúc cuối), cao tối thiểu bằng khung nhìn → căn giữa màn hình */
-.honor-track > .honor-prize,
-.honor-track > .honor-end {
+.honor-track>.honor-prize,
+.honor-track>.honor-end {
     display: none;
     min-height: var(--honor-h, 70vh);
     padding: 4vh 0;
     box-sizing: border-box;
 }
 
-.honor-track > .honor-prize.is-active,
-.honor-track > .honor-prize.is-leaving {
+.honor-track>.honor-prize.is-active,
+.honor-track>.honor-prize.is-leaving {
     display: flex;
     flex-direction: column;
     justify-content: center;
 }
 
-.honor-track > .honor-end.is-active,
-.honor-track > .honor-end.is-leaving {
+.honor-track>.honor-end.is-active,
+.honor-track>.honor-end.is-leaving {
     display: grid;
 }
 
-.honor-track > .is-active { animation: honorIn .8s cubic-bezier(.2, .8, .2, 1) both; }
-.honor-track > .is-leaving { animation: honorOut .5s ease both; }
+.honor-track>.is-active {
+    animation: honorIn .8s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.honor-track>.is-leaving {
+    animation: honorOut .5s ease both;
+}
 
 /* Thẻ người trúng hiện lần lượt (--i do draw.js đặt) */
-.honor-track > .is-active .hp-card { animation: honorCard .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * 70ms); }
+.honor-track>.is-active .hp-card {
+    animation: honorCard .55s cubic-bezier(.2, .8, .2, 1) both;
+    animation-delay: calc(.35s + var(--i, 0) * 70ms);
+}
 
 /* Một giải chiếm cả màn hình → ảnh và tên giải to hơn */
-.honor-track > .honor-prize .hp-img { height: clamp(110px, 22vh, 300px); max-width: 30vw; }
-.honor-track > .honor-prize .hp-name { font-size: clamp(40px, 8vh, 120px); }
+.honor-track>.honor-prize .hp-img {
+    height: clamp(110px, 22vh, 300px);
+    max-width: 30vw;
+}
+
+.honor-track>.honor-prize .hp-name {
+    font-size: clamp(40px, 8vh, 120px);
+}
 
 @keyframes honorIn {
-    from { opacity: 0; transform: scale(.94) translateY(3vh); }
-    to { opacity: 1; transform: none; }
+    from {
+        opacity: 0;
+        transform: scale(.94) translateY(3vh);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 @keyframes honorOut {
-    to { opacity: 0; transform: scale(1.04); }
+    to {
+        opacity: 0;
+        transform: scale(1.04);
+    }
 }
 
 @keyframes honorCard {
-    from { opacity: 0; transform: translateY(2.4vh) scale(.96); }
-    to { opacity: 1; transform: none; }
+    from {
+        opacity: 0;
+        transform: translateY(2.4vh) scale(.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .honor-track > .is-active,
-    .honor-track > .is-leaving,
-    .honor-track > .is-active .hp-card { animation: none; }
+
+    .honor-track>.is-active,
+    .honor-track>.is-leaving,
+    .honor-track>.is-active .hp-card {
+        animation: none;
+    }
 }
 
 .hp-head {
@@ -3274,17 +3414,21 @@ body.light .honor::before {
 }
 
 .hp-grid {
+    --hp-column-gap: 1.2vw;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 1.6vh 1.2vw;
+    align-self: center;
+    width: min(2080px, 92vw);
+    gap: 1.6vh var(--hp-column-gap);
 }
 
 .hp-card {
     display: flex;
     align-items: center;
     gap: 14px;
-    width: clamp(250px, 19vw, 360px);
+    width: max(300px, calc((100% - 3 * var(--hp-column-gap)) / 4));
+    max-width: 100%;
     padding: 1.3vh 1.1vw;
     border-radius: 16px;
     background: var(--panel);
@@ -3538,6 +3682,7 @@ body.idle .honor-x {
         animation: none;
     }
 }
+
 /* Popup Thông tin giải thưởng: tên nhóm (vd. "Giải 7") phía trên tên giải con */
 .dm-group {
     display: block;
@@ -3576,7 +3721,7 @@ body.idle .honor-x {
     border-top: 2px solid rgba(255, 216, 107, .35);
 }
 
-.dm-table tr.dm-child + tr:not(.dm-child) td,
+.dm-table tr.dm-child+tr:not(.dm-child) td,
 .dm-table tr.dm-group-row td {
     border-top: 1px solid rgba(255, 216, 107, .18);
 }
@@ -3617,7 +3762,12 @@ body.idle .honor-x {
     font-size: clamp(18px, 2.8vh, 40px);
     letter-spacing: .08em;
 }
-.he-zh { margin-top: 1.2vh; font-size: clamp(24px, 4.4vh, 64px); }
+
+.he-zh {
+    margin-top: 1.2vh;
+    font-size: clamp(24px, 4.4vh, 64px);
+}
+
 .hp-name-zh {
     margin-top: .4vh;
     color: var(--accent);
@@ -3627,47 +3777,72 @@ body.idle .honor-x {
     letter-spacing: .06em;
 }
 
-/* Màn chúc mừng – giải con: dòng 1 tên nhóm ("Giải bảy"), dòng 2 tên giải con / phần thưởng (draw.js → cgPrizeEl) */
+/* Màn chúc mừng: tên hạng giải ở trên, phần thưởng ở dưới (draw.js → cgPrizeEl) */
 .cgf-prize-group,
 .cgf-prize-sub {
     display: block;
 }
+
 /* Tên giải (dòng 1) nhỏ, phần thưởng / giải con (dòng 2) to và nổi bật hơn */
 .cgf-prize-group {
     font-size: .62em;
     letter-spacing: .06em;
     line-height: 1.35;
 }
+
 .cgf-prize-sub {
     margin-top: .18em;
     font-size: .8em;
-    letter-spacing: .02em;
     line-height: 1.28;
-    text-wrap: balance;
 }
+
+.cgf-prize-sub .prize-reward-line {
+    letter-spacing: .02em;
+}
+
+.congrats.last-results .cgf-prize-sub .prize-reward-line {
+    color: #fff4df;
+}
+
+.congrats.last-results .cgf-prize-sub .prize-reward-line[lang="zh"] {
+    color: #91e7df;
+}
+
 .cgf.multi .cgf-prize:has(.cgf-prize-sub) {
     font-size: clamp(40px, 4.4vw, 92px);
 }
+
 .cgf.multi.dense .cgf-prize:has(.cgf-prize-sub) {
     font-size: clamp(32px, 3.6vw, 74px);
 }
 
-/* Vinh danh – 2 dòng như màn chúc mừng: tên giải / nhóm nhỏ ở trên, giải con / phần thưởng to ở dưới (draw.js → Honor.render) */
+/* Vinh danh: tên hạng giải nhỏ ở trên, phần thưởng to ở dưới (draw.js → Honor.render) */
 .hp-name.two .hp-name-top,
 .hp-name.two .hp-name-big {
     display: block;
 }
+
 .hp-name.two .hp-name-top {
-    font-size: .55em;
+    font-size: .75em;
     letter-spacing: .04em;
     line-height: 1.35;
 }
+
 /* chừa chỗ cho dấu chồng của chữ Việt (ẩ, ấ, ổ…) để không chạm chân chữ dòng trên (g, y) */
 .hp-name.two .hp-name-big {
     margin-top: .18em;
     font-size: .9em;
     line-height: 1.28;
-    text-wrap: balance;
+}
+
+/* Mỗi ngôn ngữ chiếm một dòng. draw.js co chữ khi phần thưởng dài hơn vùng hiển thị. */
+.prize-reward-line {
+    display: block;
+    white-space: nowrap;
+}
+
+.hp-text:has(.prize-reward-line) {
+    min-width: 0;
 }
 
 /* Bảng Kết quả quay số: cột Bộ phận chữ to, sáng hơn cho dễ đọc */
@@ -3678,6 +3853,11 @@ body.idle .honor-x {
 }
 
 /* Vinh danh chạy chữ từ dưới lên, từng giải một (draw.js → Honor): giải cao đúng theo nội dung, không hiệu ứng vào / ra riêng */
-.honor-track > .honor-prize { min-height: 0; }
-.honor-track > .is-active,
-.honor-track > .is-active .hp-card { animation: none; }
+.honor-track>.honor-prize {
+    min-height: 0;
+}
+
+.honor-track>.is-active,
+.honor-track>.is-active .hp-card {
+    animation: none;
+}

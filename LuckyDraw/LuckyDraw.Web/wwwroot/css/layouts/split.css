@@ -51,7 +51,7 @@ body.layout-split .title-banner .event-title::before {
 }
 
 body.layout-split .title-zh {
-    font: 700 clamp(12px, min(1.05vw, 2.2vh), 22px) var(--ui);
+    font: 700 calc(1.1 * clamp(12px, min(1.05vw, 2.2vh), 22px)) var(--ui);
     letter-spacing: .3em;
     margin: .4vh -.3em 0 0;              /* bù khoảng giãn chữ cuối cho cân giữa */
     text-transform: uppercase;

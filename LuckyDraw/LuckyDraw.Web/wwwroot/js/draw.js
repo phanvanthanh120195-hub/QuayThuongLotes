@@ -1251,12 +1251,15 @@
     function openSummary() {
         var sel = $('#sumPrize'), keep = sel.value;
         sel.innerHTML = '';
-        var all = el('option', null, T('allPrizes'));
+        var all = el('option');
         all.value = '';
+        all.appendChild(el('span', 'dm-select-name', T('allPrizes')));
         sel.appendChild(all);
         state.prizes.forEach(function (p) {
-            var o = el('option', null, fullName(p) + ' (' + p.won + '/' + p.quantity + ')');
+            var o = el('option');
             o.value = String(p.prizeId);
+            o.appendChild(el('span', 'dm-select-name', fullName(p)));
+            o.appendChild(el('span', 'dm-select-count', ' ' + p.won + '/' + p.quantity));
             sel.appendChild(o);
         });
         sel.value = keep && state.prizes.some(function (p) { return String(p.prizeId) === keep; }) ? keep : '';
@@ -1277,7 +1280,8 @@
     }
 
     function renderSummary() {
-        var q = fold(($('#sumSearch').value || '').trim()), pid = $('#sumPrize').value;
+        var sel = $('#sumPrize'), q = fold(($('#sumSearch').value || '').trim()), pid = sel.value;
+        sel.title = sel.selectedOptions.length ? sel.selectedOptions[0].textContent : '';
         var prizeCount = {};
         state.results.forEach(function (r) { prizeCount[r.prizeId] = 1; });
         $('#sumTotal').innerHTML = '';
@@ -1335,24 +1339,46 @@
      * mode 'draw': ngay sau lượt quay – [Xác nhận] giữ kết quả, [Bỏ qua] huỷ kết quả (người vắng mặt) để quay người khác.
      * mode 'last': mở lại từ nút "Kết quả vừa quay" – [Xem tất cả] [Đóng].
      */
-    /**
-     * Tên giải trên màn chúc mừng. Giải con ("Giải bảy · Đồng hồ…") tách 2 dòng: tên nhóm, rồi giải con (nhỏ hơn);
-     * giải thường: tên giải, rồi phần thưởng (nếu có). Mỗi dòng kèm tiếng Trung của nó.
-     */
+    function appendPrizeRewardLines(box, className, name, zh) {
+        var reward = el('span', className);
+        reward.appendChild(el('span', 'prize-reward-line', name));
+        if (zh && zh !== name) {
+            var translation = el('span', 'prize-reward-line', zh);
+            translation.lang = 'zh';
+            reward.appendChild(translation);
+        }
+        box.appendChild(reward);
+    }
+
+    function fitPrizeRewardLines(box) {
+        if (!box) return;
+        var text = document.createRange();
+        box.querySelectorAll('.prize-reward-line').forEach(function (line) {
+            line.style.removeProperty('font-size');
+            var available = line.getBoundingClientRect().width;
+            text.selectNodeContents(line);
+            var natural = text.getBoundingClientRect().width;
+            if (available > 0 && natural > available) {
+                var size = parseFloat(getComputedStyle(line).fontSize);
+                line.style.fontSize = (size * (available - 1) / natural) + 'px';
+            }
+        });
+    }
+
+    // Màn chúc mừng: tên hạng giải ở trên, tên phần thưởng và bản dịch ở hai dòng riêng bên dưới.
     function cgPrizeEl(w) {
         var box = el('div', 'cgf-prize'), name = w.prizeName || '', zh = w.prizeNameZhCn;
         var p = state.prizes.filter(function (x) { return x.prizeId === w.prizeId; })[0];
         var cut = p && p.groupName && name.indexOf(p.groupName + ' · ') === 0 ? p.groupName.length : -1;
         if (cut < 0) {
-            // Giải thường: dòng 1 tên giải, dòng 2 phần thưởng nếu có (vd. "Giải mười bốn" / "Dầu ăn 5L(5L 食用油)")
             var line1 = name + (zh != null ? '(' + zh + ')' : '');
             if (!p || !p.reward) { box.textContent = line1; return box; }
             box.appendChild(el('span', 'cgf-prize-group', line1));
-            box.appendChild(el('span', 'cgf-prize-sub', p.reward + (p.rewardZh ? '(' + p.rewardZh + ')' : '')));
+            appendPrizeRewardLines(box, 'cgf-prize-sub', p.reward, p.rewardZh);
             return box;
         }
         box.appendChild(el('span', 'cgf-prize-group', p.groupName + (p.groupNameZh ? '(' + p.groupNameZh + ')' : '')));
-        box.appendChild(el('span', 'cgf-prize-sub', name.slice(cut + 3) + (zh != null ? '(' + zh + ')' : '')));
+        appendPrizeRewardLines(box, 'cgf-prize-sub', name.slice(cut + 3), p.nameZh || zh);
         return box;
     }
 
@@ -1413,9 +1439,11 @@
         }
         box.innerHTML = '';
         box.className = 'congrats full' + (winners.length > 1 ? ' multi' : '');
+        box.classList.toggle('last-results', mode === 'last');
         box.appendChild(wrap);
         box.appendChild(actions);
         box.hidden = false;
+        fitPrizeRewardLines(box);
     }
 
     var toastTimer = 0;
@@ -1682,14 +1710,13 @@
                     head.appendChild(im);
                 }
                 var txt = el('div', 'hp-text');
-                // Giống màn chúc mừng: dòng 1 tên giải / tên nhóm (nhỏ), dòng 2 giải con / phần thưởng (to), mỗi dòng kèm tiếng Trung
+                // Giống màn chúc mừng: tên hạng giải ở trên, phần thưởng và bản dịch ở hai dòng riêng bên dưới.
                 var zhOf = function (s, zh) { return s + (zh && zh !== s ? '(' + zh + ')' : ''); };
                 var top = p.groupName ? zhOf(p.groupName, p.groupNameZh) : p.reward ? zhOf(p.name, p.nameZh) : null;
-                var big = p.groupName ? zhOf(p.name, p.nameZh) : p.reward ? zhOf(p.reward, p.rewardZh) : null;
                 if (top) {
                     var h = el('h3', 'hp-name gold-text two');
                     h.appendChild(el('span', 'hp-name-top', top));
-                    h.appendChild(el('span', 'hp-name-big', big));
+                    appendPrizeRewardLines(h, 'hp-name-big', p.groupName ? p.name : p.reward, p.groupName ? p.nameZh : p.rewardZh);
                     txt.appendChild(h);
                 } else {
                     txt.appendChild(el('h3', 'hp-name gold-text', fullName(p)));
@@ -1760,6 +1787,7 @@
         fit: function () {
             this.viewH = $('#honorView').clientHeight;
             var cur = this.slides && this.slides[this.i];
+            fitPrizeRewardLines(cur);
             this.slideH = cur ? cur.offsetHeight : 0;
             this.isEnd = !!(cur && cur.classList.contains('honor-end'));
             this.stopY = this.isEnd ? (this.slideH - this.viewH) / 2 : this.slideH;
@@ -1990,7 +2018,12 @@
             var t = e.target;
             var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.offsetParent !== null;
             var modalOpen = $$('.modal').some(function (m) { return !m.hidden; });
-            if (e.key === 'Escape') { $$('.modal').forEach(function (m) { m.hidden = true; }); if (state.phase === 'congrats') closeCongrats(); return; }
+            if (e.key === 'Escape') {
+                if (CSS.supports('selector(select:open)') && $('#sumPrize:open')) return;
+                $$('.modal').forEach(function (m) { m.hidden = true; });
+                if (state.phase === 'congrats') closeCongrats();
+                return;
+            }
             if (typing || modalOpen) return;
             if (isStartKey(e)) {
                 e.preventDefault();
@@ -2025,9 +2058,14 @@
         });
 
         var rt = 0;
+        function fitResultTitles() {
+            fitPrizeRewardLines($('#congrats:not([hidden])'));
+            if (Honor.open) Honor.fit();
+        }
+        if (document.fonts) document.fonts.addEventListener('loadingdone', fitResultTitles);
         window.addEventListener('resize', function () {
             clearTimeout(rt);
-            rt = setTimeout(function () { sizeSlots(); if (Honor.open) Honor.fit(); }, 120);
+            rt = setTimeout(function () { sizeSlots(); fitResultTitles(); }, 120);
         });
         if (/[?&]keys=1\b/.test(location.search)) keyDebug();
     }

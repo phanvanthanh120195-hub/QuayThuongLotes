@@ -7,7 +7,7 @@
     'use strict';
 
     var SCENES = {
-        'tet-dinh-mui.jpg': {
+        'tet-dinh-mui-v2.jpg': {
             w: 2752, h: 1536,
             // tâm mắt, kích thước mí (px ảnh gốc), góc nghiêng theo dáng mắt
             eyes: [
@@ -106,7 +106,7 @@
     }
 
     /**
-     * Gọi mỗi khi đổi giao diện. bgCss: giá trị background của chủ đề (vd. "url('/images/themes/tet-dinh-mui.jpg') …"),
+     * Gọi mỗi khi đổi giao diện. bgCss: giá trị background của chủ đề.
      * null khi admin dùng ảnh nền tải lên → tắt hiệu ứng.
      */
     function apply(bgCss) {
