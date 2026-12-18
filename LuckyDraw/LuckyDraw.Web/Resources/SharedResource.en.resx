@@ -501,14 +501,14 @@
   <data name="Xác nhận import {0} dòng" xml:space="preserve"><value>Confirm import of {0} rows</value></data>
   <data name="Xác nhận vắng mặt" xml:space="preserve"><value>Confirm absence</value></data>
   <data name="Xác nhận {0} vắng mặt? Kết quả của người này bị huỷ và họ không được quay nữa." xml:space="preserve"><value>Confirm {0} is absent? Their result will be cancelled and they will not be drawn again.</value></data>
-  <data name="code: mã bộ phận, không trùng" xml:space="preserve"><value>code: department code, must be unique</value></data>
+  <data name="Mã bộ phận: không trùng" xml:space="preserve"><value>Department code: must be unique</value></data>
   <data name="department_code: mã bộ phận đã có trong mục Bộ phận (có thể để trống)" xml:space="preserve"><value>department_code: an existing department code (optional)</value></data>
-  <data name="draw_per_turn: số người mỗi lượt quay (mặc định 1)" xml:space="preserve"><value>draw_per_turn: winners per draw (default 1)</value></data>
-  <data name="draw_type: 1 = Thủ công, 2 = Tự động (mặc định 1)" xml:space="preserve"><value>draw_type: 1 = Manual, 2 = Automatic (default 1)</value></data>
+  <data name="Số người mỗi lượt: mặc định 1" xml:space="preserve"><value>Winners per draw: default 1</value></data>
+  <data name="Kiểu quay: 1 = Thủ công, 2 = Tự động (mặc định 1)" xml:space="preserve"><value>Draw mode: 1 = Manual, 2 = Automatic (default 1)</value></data>
   <data name="dừng {0}s" xml:space="preserve"><value>stop {0}s</value></data>
   <data name="employee_code: mã nhân viên, không trùng trong file" xml:space="preserve"><value>employee_code: employee code, unique within the file</value></data>
   <data name="join_date: ngày vào làm, dạng yyyy-MM-dd hoặc dd/MM/yyyy" xml:space="preserve"><value>join_date: join date, as yyyy-MM-dd or dd/MM/yyyy</value></data>
-  <data name="min/max_seniority_months: thâm niên tối thiểu / tối đa (tháng), để trống = không giới hạn" xml:space="preserve"><value>min/max_seniority_months: minimum / maximum seniority (months), empty = no limit</value></data>
+  <data name="Thâm niên tối thiểu / tối đa (tháng): để trống = không giới hạn" xml:space="preserve"><value>Min / max seniority (months): empty = no limit</value></data>
   <data name="{0} chỉ gồm chữ, số và ký tự . _ -" xml:space="preserve"><value>{0} may contain only letters, digits and . _ -</value></data>
   <data name="{0} dài từ {2} đến {1} ký tự." xml:space="preserve"><value>{0} must be {2} to {1} characters long.</value></data>
   <data name="{0} lượt" xml:space="preserve"><value>{0} draws</value></data>
@@ -678,7 +678,7 @@
   <data name="Kéo để sắp xếp" xml:space="preserve"><value>Drag to reorder</value></data>
   <data name="Loại ảnh không hợp lệ." xml:space="preserve"><value>Invalid image type.</value></data>
   <data name="Tải ảnh lên" xml:space="preserve"><value>Upload image</value></data>
-  <data name="image_path: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh." xml:space="preserve"><value>image_path: just the file name (e.g. tivi.png) → read as {0}/tivi.png; leave empty for no image.</value></data>
+  <data name="Ảnh giải: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh." xml:space="preserve"><value>Prize image: just the file name (e.g. tivi.png) → read as {0}/tivi.png; leave empty for no image.</value></data>
   <data name="Đường dẫn ảnh không hợp lệ" xml:space="preserve"><value>Invalid image path</value></data>
   <data name="Đường dẫn" xml:space="preserve"><value>Path</value></data>
   <data name="Ảnh chân dung: chỉ cần tên file (vd VN000032.jpg) → tự hiểu là {0}/VN000032.jpg; để trống nếu chưa có ảnh." xml:space="preserve"><value>Ảnh chân dung (photo): just the file name (e.g. VN000032.jpg) → read as {0}/VN000032.jpg; leave empty if there is no photo yet.</value></data>
@@ -704,8 +704,8 @@
   <data name="Thêm giải con" xml:space="preserve"><value>Add sub-prize</value></data>
   <data name="Ví dụ: Giải nhất, Giải đặc biệt. Giải con: đặt theo phần quà, vd. Xe máy điện – màn chiếu hiện “Giải 7 · Xe máy điện”." xml:space="preserve"><value>e.g. First Prize, Special Prize. Sub-prize: name it after the gift, e.g. Electric scooter – the stage shows “Prize 7 · Electric scooter”.</value></data>
   <data name="Xoá nhóm {0} và {1} giải con? Thao tác không thể hoàn tác." xml:space="preserve"><value>Delete group {0} and its {1} sub-prizes? This cannot be undone.</value></data>
-  <data name="group_name không được trùng tên chính giải này" xml:space="preserve"><value>group_name cannot be this prize's own name</value></data>
-  <data name="group_name: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, sort_order là thứ tự quay trong nhóm." xml:space="preserve"><value>group_name: empty = normal prize. Name another prize in the file (e.g. Giải ba) = sub-prize of that prize; the named prize becomes a group prize (not drawn). Sub-prizes share the group's seniority; sort_order is the drawing order inside the group.</value></data>
+  <data name="Tên giải nhóm không được trùng tên chính giải này" xml:space="preserve"><value>Group prize name cannot be this prize's own name</value></data>
+  <data name="Thuộc giải nhóm: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, cột Thứ tự là thứ tự quay trong nhóm." xml:space="preserve"><value>Group prize: empty = normal prize. Name another prize in the file (e.g. Giải ba) = sub-prize of that prize; the named prize becomes a group prize (not drawn). Sub-prizes share the group's seniority; the Order column is the drawing order inside the group.</value></data>
   <data name="— Không thuộc nhóm —" xml:space="preserve"><value>— No group —</value></data>
   <data name="Thêm ít nhất 1 giải con." xml:space="preserve"><value>Add at least 1 sub-prize.</value></data>
   <data name="Giải con “{0}” đã có người trúng nên không xoá được. Hãy tắt giải con thay vì xoá." xml:space="preserve"><value>Sub-prize “{0}” already has winners and cannot be deleted. Turn it off instead.</value></data>
@@ -724,4 +724,17 @@
   <data name="Chuyển về Một giải sẽ xoá {0} giải con đã lưu của giải này. Tiếp tục?" xml:space="preserve"><value>Switching to Single prize will delete the {0} saved sub-prize(s) of this prize. Continue?</value></data>
   <data name="Thu gọn / mở rộng giải con" xml:space="preserve"><value>Collapse / expand sub-prizes</value></data>
   <data name="Nhóm giải đang tắt. Bật nhóm trước rồi mới bật / tắt giải con." xml:space="preserve"><value>This prize group is off. Turn the group on before turning its sub-prizes on or off.</value></data>
+  <data name="Mã số thẻ" xml:space="preserve"><value>Employee code</value></data>
+  <data name="Bộ phận (tiếng Trung)" xml:space="preserve"><value>Department (Chinese)</value></data>
+  <data name="Tên giải (tiếng Việt)" xml:space="preserve"><value>Prize name (Vietnamese)</value></data>
+  <data name="Tên giải (Phồn thể)" xml:space="preserve"><value>Prize name (Traditional Chinese)</value></data>
+  <data name="Tên giải (Giản thể)" xml:space="preserve"><value>Prize name (Simplified Chinese)</value></data>
+  <data name="Tên giải (tiếng Anh)" xml:space="preserve"><value>Prize name (English)</value></data>
+  <data name="Số người mỗi lượt" xml:space="preserve"><value>Winners per draw</value></data>
+  <data name="Ảnh giải" xml:space="preserve"><value>Prize image</value></data>
+  <data name="Thuộc giải nhóm" xml:space="preserve"><value>Group prize</value></data>
+  <data name="Tên bộ phận (tiếng Việt)" xml:space="preserve"><value>Department name (Vietnamese)</value></data>
+  <data name="Tên bộ phận (Phồn thể)" xml:space="preserve"><value>Department name (Traditional Chinese)</value></data>
+  <data name="Tên bộ phận (Giản thể)" xml:space="preserve"><value>Department name (Simplified Chinese)</value></data>
+  <data name="Tên bộ phận (tiếng Anh)" xml:space="preserve"><value>Department name (English)</value></data>
 </root>

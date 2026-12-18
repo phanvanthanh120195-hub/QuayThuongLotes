@@ -501,14 +501,14 @@
   <data name="Xác nhận import {0} dòng" xml:space="preserve"><value>確認匯入 {0} 列</value></data>
   <data name="Xác nhận vắng mặt" xml:space="preserve"><value>確認缺席</value></data>
   <data name="Xác nhận {0} vắng mặt? Kết quả của người này bị huỷ và họ không được quay nữa." xml:space="preserve"><value>確認 {0} 缺席？此人的結果將被取消，且不會再被抽中。</value></data>
-  <data name="code: mã bộ phận, không trùng" xml:space="preserve"><value>code：部門代碼，不可重複</value></data>
+  <data name="Mã bộ phận: không trùng" xml:space="preserve"><value>部門代碼：不可重複</value></data>
   <data name="department_code: mã bộ phận đã có trong mục Bộ phận (có thể để trống)" xml:space="preserve"><value>department_code：已存在於「部門」的代碼（可留空）</value></data>
-  <data name="draw_per_turn: số người mỗi lượt quay (mặc định 1)" xml:space="preserve"><value>draw_per_turn：每次抽出人數（預設 1）</value></data>
-  <data name="draw_type: 1 = Thủ công, 2 = Tự động (mặc định 1)" xml:space="preserve"><value>draw_type：1 = 手動，2 = 自動（預設 1）</value></data>
+  <data name="Số người mỗi lượt: mặc định 1" xml:space="preserve"><value>每次抽出人數：預設 1</value></data>
+  <data name="Kiểu quay: 1 = Thủ công, 2 = Tự động (mặc định 1)" xml:space="preserve"><value>抽獎方式：1 = 手動，2 = 自動（預設 1）</value></data>
   <data name="dừng {0}s" xml:space="preserve"><value>停止 {0} 秒</value></data>
   <data name="employee_code: mã nhân viên, không trùng trong file" xml:space="preserve"><value>employee_code：工號，檔案內不可重複</value></data>
   <data name="join_date: ngày vào làm, dạng yyyy-MM-dd hoặc dd/MM/yyyy" xml:space="preserve"><value>join_date：到職日，格式 yyyy-MM-dd 或 dd/MM/yyyy</value></data>
-  <data name="min/max_seniority_months: thâm niên tối thiểu / tối đa (tháng), để trống = không giới hạn" xml:space="preserve"><value>min/max_seniority_months：最低／最高年資（月），留空 = 不限</value></data>
+  <data name="Thâm niên tối thiểu / tối đa (tháng): để trống = không giới hạn" xml:space="preserve"><value>最低／最高年資（月）：留空 = 不限</value></data>
   <data name="{0} chỉ gồm chữ, số và ký tự . _ -" xml:space="preserve"><value>{0} 只能包含字母、數字及 . _ -</value></data>
   <data name="{0} dài từ {2} đến {1} ký tự." xml:space="preserve"><value>{0} 長度須為 {2} 至 {1} 個字元。</value></data>
   <data name="{0} lượt" xml:space="preserve"><value>{0} 次</value></data>
@@ -678,7 +678,7 @@
   <data name="Kéo để sắp xếp" xml:space="preserve"><value>拖曳以排序</value></data>
   <data name="Loại ảnh không hợp lệ." xml:space="preserve"><value>圖片類型無效。</value></data>
   <data name="Tải ảnh lên" xml:space="preserve"><value>上傳圖片</value></data>
-  <data name="image_path: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh." xml:space="preserve"><value>image_path：只需檔名（例 tivi.png）→ 自動視為 {0}/tivi.png；不使用圖片請留空。</value></data>
+  <data name="Ảnh giải: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh." xml:space="preserve"><value>獎項圖片：只需檔名（例 tivi.png）→ 自動視為 {0}/tivi.png；不使用圖片請留空。</value></data>
   <data name="Đường dẫn ảnh không hợp lệ" xml:space="preserve"><value>圖片路徑無效</value></data>
   <data name="Đường dẫn" xml:space="preserve"><value>路徑</value></data>
   <data name="Ảnh chân dung: chỉ cần tên file (vd VN000032.jpg) → tự hiểu là {0}/VN000032.jpg; để trống nếu chưa có ảnh." xml:space="preserve"><value>Ảnh chân dung（照片）：只需檔名（例 VN000032.jpg）→ 自動視為 {0}/VN000032.jpg；尚無照片請留空。</value></data>
@@ -704,8 +704,8 @@
   <data name="Thêm giải con" xml:space="preserve"><value>新增子獎項</value></data>
   <data name="Ví dụ: Giải nhất, Giải đặc biệt. Giải con: đặt theo phần quà, vd. Xe máy điện – màn chiếu hiện “Giải 7 · Xe máy điện”." xml:space="preserve"><value>例：頭獎、特別獎。子獎項：以獎品命名，例如電動機車——投影畫面顯示「第 7 獎 · 電動機車」。</value></data>
   <data name="Xoá nhóm {0} và {1} giải con? Thao tác không thể hoàn tác." xml:space="preserve"><value>刪除群組 {0} 及其 {1} 個子獎項？此操作無法復原。</value></data>
-  <data name="group_name không được trùng tên chính giải này" xml:space="preserve"><value>group_name 不能與本獎項名稱相同</value></data>
-  <data name="group_name: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, sort_order là thứ tự quay trong nhóm." xml:space="preserve"><value>group_name：留空 = 一般獎項。填寫檔案中另一個獎項名稱（例 Giải ba）= 該獎項的子獎項；被填寫的獎項自動成為群組獎項（不抽）。子獎項共用群組的年資條件，sort_order 為群組內抽獎順序。</value></data>
+  <data name="Tên giải nhóm không được trùng tên chính giải này" xml:space="preserve"><value>群組獎項名稱不能與本獎項名稱相同</value></data>
+  <data name="Thuộc giải nhóm: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, cột Thứ tự là thứ tự quay trong nhóm." xml:space="preserve"><value>所屬群組獎項：留空 = 一般獎項。填寫檔案中另一個獎項名稱（例 Giải ba）= 該獎項的子獎項；被填寫的獎項自動成為群組獎項（不抽）。子獎項共用群組的年資條件，「順序」欄為群組內抽獎順序。</value></data>
   <data name="— Không thuộc nhóm —" xml:space="preserve"><value>— 不屬於群組 —</value></data>
   <data name="Thêm ít nhất 1 giải con." xml:space="preserve"><value>請至少新增 1 個子獎項。</value></data>
   <data name="Giải con “{0}” đã có người trúng nên không xoá được. Hãy tắt giải con thay vì xoá." xml:space="preserve"><value>子獎項「{0}」已有得獎者，無法刪除，請改為停用。</value></data>
@@ -724,4 +724,17 @@
   <data name="Chuyển về Một giải sẽ xoá {0} giải con đã lưu của giải này. Tiếp tục?" xml:space="preserve"><value>改為單一獎項將刪除此獎項已儲存的 {0} 個子獎項。是否繼續？</value></data>
   <data name="Thu gọn / mở rộng giải con" xml:space="preserve"><value>收合／展開子獎項</value></data>
   <data name="Nhóm giải đang tắt. Bật nhóm trước rồi mới bật / tắt giải con." xml:space="preserve"><value>此獎項群組已停用。請先啟用群組，再啟用／停用子獎項。</value></data>
+  <data name="Mã số thẻ" xml:space="preserve"><value>工號</value></data>
+  <data name="Bộ phận (tiếng Trung)" xml:space="preserve"><value>部門（中文）</value></data>
+  <data name="Tên giải (tiếng Việt)" xml:space="preserve"><value>獎項名稱（越南文）</value></data>
+  <data name="Tên giải (Phồn thể)" xml:space="preserve"><value>獎項名稱（繁體）</value></data>
+  <data name="Tên giải (Giản thể)" xml:space="preserve"><value>獎項名稱（簡體）</value></data>
+  <data name="Tên giải (tiếng Anh)" xml:space="preserve"><value>獎項名稱（英文）</value></data>
+  <data name="Số người mỗi lượt" xml:space="preserve"><value>每次抽出人數</value></data>
+  <data name="Ảnh giải" xml:space="preserve"><value>獎項圖片</value></data>
+  <data name="Thuộc giải nhóm" xml:space="preserve"><value>所屬群組獎項</value></data>
+  <data name="Tên bộ phận (tiếng Việt)" xml:space="preserve"><value>部門名稱（越南文）</value></data>
+  <data name="Tên bộ phận (Phồn thể)" xml:space="preserve"><value>部門名稱（繁體）</value></data>
+  <data name="Tên bộ phận (Giản thể)" xml:space="preserve"><value>部門名稱（簡體）</value></data>
+  <data name="Tên bộ phận (tiếng Anh)" xml:space="preserve"><value>部門名稱（英文）</value></data>
 </root>

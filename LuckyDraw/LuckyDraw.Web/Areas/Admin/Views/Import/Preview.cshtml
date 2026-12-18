@@ -63,7 +63,7 @@
                 <thead style="position:sticky;top:0;z-index:1">
                     <tr>
                         <th>@L["Dòng"]</th>
-                        @foreach (var c in p.Columns) { <th class="mono" style="text-transform:none">@c</th> }
+                        @foreach (var c in p.Columns) { <th style="text-transform:none">@L[ImportService.LabelOf(p.Type, c)]</th> }
                         <th>@L["Kiểm tra"]</th>
                     </tr>
                 </thead>

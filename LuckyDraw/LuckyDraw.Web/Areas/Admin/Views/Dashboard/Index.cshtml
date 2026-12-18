@@ -108,16 +108,25 @@
                             var p = Model.Prizes[i];
                             var pct = p.Quantity == 0 ? 0 : Math.Min(100, p.WonCount * 100 / p.Quantity);
                             var remaining = Math.Max(0, p.Quantity - p.WonCount);
-                            <tr class="@(p.IsActive ? "" : "opacity-50")">
+                            @* Giải con của nhóm đã tắt cũng không quay được → hiện "Đã tắt" và mờ như giải tắt *@
+                            <tr class="@(p.EffectiveActive ? "" : "opacity-50")">
                                 <td class="muted">@(i + 1)</td>
                                 <td>
-                                    <div class="fw-semibold">@(p.Parent != null ? "↳ " : "")@LocalizedName.FullName(p)</div>
-                                    @if (!p.IsActive) { <span class="tag">@L["Đã tắt"]</span> }
+                                    @* Giải chính (giải thường / giải nhóm) in đậm, to hơn; giải con chữ thường, lùi vào *@
+                                    @if (p.Parent == null)
+                                    {
+                                        <div class="fw-bold" style="font-size:1.08rem;color:#1f1a24">@LocalizedName.FullName(p)</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="fw-normal" style="padding-left:.25rem">↳ @LocalizedName.FullName(p)</div>
+                                    }
+                                    @if (!p.EffectiveActive) { <span class="tag">@L["Đã tắt"]</span> }
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="progress-ld flex-grow-1 @(pct >= 100 ? "done" : "")"><span style="width:@pct%"></span></div>
-                                        <span class="small fw-semibold" style="min-width:52px;text-align:right">@p.WonCount/@p.Quantity</span>
+                                        <span class="small @(p.Parent == null ? "fw-bold" : "fw-semibold")" style="min-width:52px;text-align:right">@p.WonCount/@p.Quantity</span>
                                     </div>
                                 </td>
                                 <td class="text-end">

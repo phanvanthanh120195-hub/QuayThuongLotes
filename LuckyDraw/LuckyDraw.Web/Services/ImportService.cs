@@ -76,6 +76,60 @@ public class ImportService
         "draw_type", "spin_seconds", "stop_seconds", "min_seniority_months", "max_seniority_months", "image_path", "group_name"
     };
     private static readonly string[] DepartmentCols = { "code*", "name_vi*", "name_zh_tw", "name_zh_cn", "name_en" };
+
+    /// <summary>
+    /// Tên cột tiếng Việt: dùng làm tiêu đề file mẫu, tiêu đề bảng xem trước và trong câu báo lỗi.
+    /// Khi đọc file, cột giải thưởng / bộ phận nhận cả tên tiếng Việt lẫn tên cũ (sort_order…) để file mẫu cũ vẫn nhập được.
+    /// </summary>
+    private static readonly Dictionary<string, string> ParticipantLabels = new()
+    {
+        ["employee_code"] = "Mã số thẻ",
+        ["join_date"] = "Ngày vào làm",
+        ["full_name"] = "Họ và tên",
+        ["full_name_zh"] = "Tên tiếng Trung",
+        ["department_vi"] = "Bộ phận",
+        ["department_zh"] = "Bộ phận (tiếng Trung)",
+        ["photo_path"] = "Ảnh chân dung"
+    };
+    private static readonly Dictionary<string, string> PrizeLabels = new()
+    {
+        ["sort_order"] = "Thứ tự",
+        ["name_vi"] = "Tên giải (tiếng Việt)",
+        ["name_zh_tw"] = "Tên giải (Phồn thể)",
+        ["name_zh_cn"] = "Tên giải (Giản thể)",
+        ["name_en"] = "Tên giải (tiếng Anh)",
+        ["quantity"] = "Số lượng",
+        ["draw_per_turn"] = "Số người mỗi lượt",
+        ["draw_type"] = "Kiểu quay",
+        ["spin_seconds"] = "Thời gian quay (giây)",
+        ["stop_seconds"] = "Thời gian dừng (giây)",
+        ["min_seniority_months"] = "Thâm niên tối thiểu (tháng)",
+        ["max_seniority_months"] = "Thâm niên tối đa (tháng)",
+        ["image_path"] = "Ảnh giải",
+        ["group_name"] = "Thuộc giải nhóm"
+    };
+    private static readonly Dictionary<string, string> DepartmentLabels = new()
+    {
+        ["code"] = "Mã bộ phận",
+        ["name_vi"] = "Tên bộ phận (tiếng Việt)",
+        ["name_zh_tw"] = "Tên bộ phận (Phồn thể)",
+        ["name_zh_cn"] = "Tên bộ phận (Giản thể)",
+        ["name_en"] = "Tên bộ phận (tiếng Anh)"
+    };
+
+    private static Dictionary<string, string> LabelsOf(ImportType type) => type switch
+    {
+        ImportType.Participants => ParticipantLabels,
+        ImportType.Prizes => PrizeLabels,
+        _ => DepartmentLabels
+    };
+
+    /// <summary>"sort_order*" → "Thứ tự" (tên tiếng Việt, chưa dịch – dịch bằng L[...] khi hiển thị).</summary>
+    public static string LabelOf(ImportType type, string column)
+    {
+        var key = column.TrimEnd('*');
+        return LabelsOf(type).TryGetValue(key, out var label) ? label : key;
+    }
     private static readonly string[] DateFormats = { "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy", "yyyy/MM/dd", "dd-MM-yyyy" };
 
     private readonly DbConnectionFactory _db;
@@ -114,7 +168,10 @@ public class ImportService
         using var wb = new XLWorkbook();
         var ws = wb.AddWorksheet("Data");
         var cols = ColumnsOf(type);
-        var headers = type == ImportType.Participants ? ParticipantTemplateHeaders : cols;
+        // Tiêu đề tiếng Việt, cột bắt buộc có dấu " *"
+        var headers = type == ImportType.Participants
+            ? ParticipantTemplateHeaders
+            : cols.Select(c => LabelOf(type, c) + (c.EndsWith('*') ? " *" : "")).ToArray();
         for (var i = 0; i < headers.Length; i++) ws.Cell(1, i + 1).Value = headers[i];
 
         object[][] samples = type switch
@@ -171,13 +228,13 @@ public class ImportService
             },
             ImportType.Prizes => new[]
             {
-                L["draw_type: 1 = Thủ công, 2 = Tự động (mặc định 1)"].Value,
-                L["draw_per_turn: số người mỗi lượt quay (mặc định 1)"].Value,
-                L["min/max_seniority_months: thâm niên tối thiểu / tối đa (tháng), để trống = không giới hạn"].Value,
-                L["image_path: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh.", ImagePathInput.PrizeFolder].Value,
-                L["group_name: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, sort_order là thứ tự quay trong nhóm."].Value
+                L["Kiểu quay: 1 = Thủ công, 2 = Tự động (mặc định 1)"].Value,
+                L["Số người mỗi lượt: mặc định 1"].Value,
+                L["Thâm niên tối thiểu / tối đa (tháng): để trống = không giới hạn"].Value,
+                L["Ảnh giải: chỉ cần tên file (vd tivi.png) → tự hiểu là {0}/tivi.png; để trống nếu không dùng ảnh.", ImagePathInput.PrizeFolder].Value,
+                L["Thuộc giải nhóm: để trống = giải thường. Ghi tên một giải khác trong file (vd Giải ba) = giải con của giải đó; giải được nhắc tới tự thành giải nhóm (không quay). Giải con dùng chung thâm niên của nhóm, cột Thứ tự là thứ tự quay trong nhóm."].Value
             },
-            _ => new[] { L["code: mã bộ phận, không trùng"].Value }
+            _ => new[] { L["Mã bộ phận: không trùng"].Value }
         };
         for (var i = 0; i < notes.Length; i++) help.Cell(i + 3, 1).Value = notes[i];
         help.Column(1).Width = 100;
@@ -256,7 +313,7 @@ public class ImportService
             }
             foreach (var c in required)
             {
-                if (!map.ContainsKey(c)) preview.FileErrors.Add(L["Thiếu cột bắt buộc: {0}", c]);
+                if (!map.ContainsKey(c)) preview.FileErrors.Add(L["Thiếu cột bắt buộc: {0}", L[LabelOf(type, c)].Value]);
             }
             if (preview.FileErrors.Count > 0) return preview;
 
@@ -315,7 +372,7 @@ public class ImportService
         {
             if (prize.ImportGroupName is not string gname) continue;
             if (string.Equals(gname, prize.NameVi, StringComparison.OrdinalIgnoreCase))
-                row.Errors.Add(L["group_name không được trùng tên chính giải này"]);
+                row.Errors.Add(L["Tên giải nhóm không được trùng tên chính giải này"]);
             else if (!byName.TryGetValue(gname, out var group))
                 row.Errors.Add(L["Không tìm thấy giải nhóm “{0}” trong file", gname]);
             else if (group.ImportGroupName != null)
@@ -342,7 +399,9 @@ public class ImportService
             }
             else
             {
-                map.TryAdd(text, cell.Address.ColumnNumber);
+                // Khớp đúng tên tiếng Việt ("Thứ tự *") hoặc tên cũ ("sort_order*")
+                var key = LabelsOf(type).FirstOrDefault(kv => text == Normalize(kv.Key) || text == Normalize(kv.Value)).Key;
+                if (key != null) map.TryAdd(key, cell.Address.ColumnNumber);
             }
         }
         return map;
@@ -395,7 +454,7 @@ public class ImportService
             var s = c.GetFormattedString().Trim();
             if (s.Length == 0)
             {
-                if (required) pr.Errors.Add(L["Thiếu {0}", col]);
+                if (required) pr.Errors.Add(L["Thiếu {0}", L[LabelOf(ImportType.Prizes, col)].Value]);
                 return null;
             }
             int n;
@@ -412,7 +471,7 @@ public class ImportService
             }
             if (!ok || n < min || n > max)
             {
-                pr.Errors.Add(L["{0} phải là số nguyên từ {1} đến {2}", col, min, max]);
+                pr.Errors.Add(L["{0} phải là số nguyên từ {1} đến {2}", L[LabelOf(ImportType.Prizes, col)].Value, min, max]);
                 return null;
             }
             return n;
