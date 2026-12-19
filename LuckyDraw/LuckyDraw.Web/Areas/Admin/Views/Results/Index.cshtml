@@ -65,10 +65,10 @@
             <table class="table table-ld">
                 <thead>
                     <tr>
-                        <th>@L["Giải thưởng"]</th>
                         <th>@L["Mã NV"]</th>
                         <th>@L["Họ tên"]</th>
                         <th>@L["Bộ phận"]</th>
+                        <th>@L["Giải thưởng"]</th>
                         <th>@L["Thời gian quay"]</th>
                         @if (Model.Removed) { <th>@L["Lý do xoá"]</th> }
                         <th></th>
@@ -78,10 +78,10 @@
                 @foreach (var r in Model.Page.Items)
                 {
                     <tr>
-                        <td><span class="tag gold">@LocalizedName.Prize(r)</span></td>
                         <td class="mono fw-semibold">@r.EmployeeCode</td>
                         <td><div class="fw-semibold">@r.FullName</div>@if (r.FullNameZh != null) { <div class="small-note">@r.FullNameZh</div> }</td>
                         <td>@LocalizedName.Department(r)</td>
+                        <td><span class="tag gold">@Html.Icon("trophy") @LocalizedName.Prize(r)</span></td>
                         <td class="small text-nowrap">@VnTime.Format(r.DrawnAt, "dd/MM HH:mm:ss")<div class="small-note">@r.DrawnBy</div></td>
                         @if (Model.Removed)
                         {
