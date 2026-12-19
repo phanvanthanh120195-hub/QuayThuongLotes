@@ -1678,11 +1678,13 @@
             var self = this;
             state.honorPending = false;          // mở bằng tay (phím V) thì không tự mở lại nữa
             clearTimeout(state.honorTimer);
-            $$('.modal').forEach(function (m) { m.hidden = true; });
             refreshData(false).then(function () {
                 state.honorPending = false;
                 clearTimeout(state.honorTimer);
                 if (self.open || state.phase !== 'idle') return;
+                // Chưa ai trúng: chỉ báo một dòng như "Kết quả vừa quay", không mở màn vinh danh trống
+                if (!state.results || !state.results.length) { toast(T('honorEmpty')); return; }
+                $$('.modal').forEach(function (m) { m.hidden = true; });
                 self.render();
                 self.start();
             });

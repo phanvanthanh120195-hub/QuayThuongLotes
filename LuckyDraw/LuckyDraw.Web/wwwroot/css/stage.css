@@ -3801,11 +3801,15 @@ body.idle .honor-x {
     letter-spacing: .02em;
 }
 
-.congrats.last-results .cgf-prize-sub .prize-reward-line {
+/* Phần thưởng: dòng chính màu kem, dòng tiếng Trung màu ngọc – dùng chung cho màn chúc mừng
+   (sau lượt quay và "Kết quả vừa quay") và màn Vinh danh */
+.cgf-prize-sub .prize-reward-line,
+.hp-name-big .prize-reward-line {
     color: #fff4df;
 }
 
-.congrats.last-results .cgf-prize-sub .prize-reward-line[lang="zh"] {
+.cgf-prize-sub .prize-reward-line[lang="zh"],
+.hp-name-big .prize-reward-line[lang="zh"] {
     color: #91e7df;
 }
 
