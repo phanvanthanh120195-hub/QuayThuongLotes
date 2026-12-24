@@ -548,6 +548,7 @@ body.light .event-title.title-3d {
     place-items: center;
     font-family: var(--digit-font), var(--cjk);
     font-size: calc(var(--box) * .66);
+    font-weight: 700;          /* chữ / số trong ô in đậm cho dễ đọc từ xa */
     line-height: 1;
     position: relative;
     overflow: hidden;
