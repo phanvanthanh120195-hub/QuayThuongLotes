@@ -100,6 +100,10 @@
     <link rel="stylesheet" href="~/css/stage.css" asp-append-version="true" />
     @* CSS riêng của bố cục – nạp sau stage.css (phần chung) *@
     <link rel="stylesheet" href="~/css/layouts/@(layout).css" asp-append-version="true" />
+    @if (Model != null && !layoutPreview)
+    {
+        <link rel="stylesheet" href="~/css/heaven.css" asp-append-version="true" />
+    }
 </head>
 <body class="stage pos-bottom layout-@layout">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -327,6 +331,10 @@
     else
     {
         <script>window.LD = @Html.Raw(JsonSerializer.Serialize(cfg));</script>
+        @if (!layoutPreview)
+        {
+            <partial name="~/Views/Home/Parts/_Heaven.cshtml" />
+        }
         <script src="~/js/stage-effects.js" asp-append-version="true"></script>
         <script src="~/js/bg-scene.js" asp-append-version="true"></script>
         <script src="~/js/cursor-fx.js" asp-append-version="true"></script>

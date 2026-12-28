@@ -351,6 +351,11 @@
 
     // ------------------------------------------------------------ vòng vẽ
     function frame(t) {
+        if (document.body.classList.contains('heaven-covered')) {
+            last = t;
+            raf = requestAnimationFrame(frame);
+            return;
+        }
         raf = 0;
         var dt = last ? Math.min(3, (t - last) / 16.67) : 1, on = active();
         last = t;

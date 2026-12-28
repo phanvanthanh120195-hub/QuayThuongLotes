@@ -57,6 +57,7 @@
     };
 
     // ------------------------------------------------------------------ API
+    var stageRequests = 0;
     function api(url, opts) {
         opts = opts || {};
         var init = { method: opts.method || 'GET', headers: { Accept: 'application/json' }, credentials: 'same-origin' };
@@ -74,6 +75,8 @@
             err.network = true;     // không tới được máy chủ (rớt mạng / quá thời gian)
             throw err;
         }
+        var stageRequest = url !== '/api/health';
+        if (stageRequest) stageRequests++;
         return fetch(url, init).then(function (r) {
             return r.text().then(function (t) {
                 clearTimeout(tm);
@@ -87,7 +90,9 @@
                 }
                 return data;
             }, netErr);
-        }, netErr);
+        }, netErr).finally(function () {
+            if (stageRequest) stageRequests--;
+        });
     }
 
     /** Lỗi tạm thời đáng thử lại: rớt mạng tới máy chủ, hoặc máy chủ không tới được database (503). */
@@ -855,7 +860,7 @@
             this.timer = 0;
             if (!this.active()) return;
             var box = document.querySelector('.split-image');
-            if (box && getComputedStyle(box).visibility === 'visible') {
+            if (box && !document.body.classList.contains('heaven-covered') && getComputedStyle(box).visibility === 'visible') {
                 // Điểm nổ ngẫu nhiên quanh viền khung ảnh (lấn ra ngoài / vào trong một chút)
                 var r = box.getBoundingClientRect(), side = Math.floor(Math.random() * 4), t = Math.random(), pad = 0.08;
                 var x = side === 0 ? r.left + r.width * (pad * (Math.random() * 2 - 1))
@@ -1933,13 +1938,22 @@
     }
     var idleTimer = 0;
     var btnIdleTimer = 0;
+    var screensaver;
+    function mainStageIdle() {
+        return state.ev && state.allDone !== null && state.phase === 'idle'
+            && !state.lastShown && !state.honorPending && !Honor.open && !stageRequests
+            && !state.needReload && !cfm.resolve && !document.hidden
+            && !$('.modal:not([hidden]), .cfm:not([hidden]), #congrats:not([hidden]), #honor:not([hidden]), #toast:not([hidden]), details[open], [aria-expanded="true"]');
+    }
     function poke() {
         document.body.classList.remove('idle', 'btn-idle');
         clearTimeout(idleTimer);
         if (document.fullscreenElement) idleTimer = setTimeout(function () { document.body.classList.add('idle'); }, 2800);
         // Đếm 10 giây không di chuột để áp dụng trạng thái chờ cho bố cục hiện tại.
         clearTimeout(btnIdleTimer);
-        if (state.ev && state.ev.theme.dimOnIdle) btnIdleTimer = setTimeout(function () { document.body.classList.add('btn-idle'); }, 10000);
+        if (state.ev && state.ev.theme.dimOnIdle) btnIdleTimer = setTimeout(function () {
+            if (!screensaver || !screensaver.handlesIdle) document.body.classList.add('btn-idle');
+        }, 10000);
     }
 
     // ------------------------------------------------------------------ Realtime (SignalR)
@@ -1968,6 +1982,11 @@
 
     // ------------------------------------------------------------------ Khởi động
     function bind() {
+        if (window.HeavenlyGate && window.HeavenlyGate.install && !LD.layoutPreview && !/[?&]keys=1\b/.test(location.search)) {
+            // Màn chờ là lớp trang trí. Lỗi canvas không được ngăn gắn các nút quay.
+            try { screensaver = window.HeavenlyGate.install(mainStageIdle, poke); }
+            catch (error) { console.error('Heavenly Gate', error); }
+        }
         $('#btnStart').addEventListener('click', onStart);
         $('#prev').addEventListener('click', function () { selectPrize(state.idx - 1); });
         $('#next').addEventListener('click', function () { selectPrize(state.idx + 1); });

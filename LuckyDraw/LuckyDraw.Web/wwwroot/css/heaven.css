@@ -1,0 +1,92 @@
+/* A separate stacking context keeps the 3D hinges independent of either stage layout. */
+#heaven {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    isolation: isolate;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+}
+#heaven, #heaven * { cursor: none !important; }
+/* Stop compositing the glass cards and animated controls once fully obscured. */
+.heaven-covered > :not(#heaven) { visibility: hidden; }
+.heaven-covered > :not(#heaven) * { animation-play-state: paused !important; }
+#heaven > *, #heaven .hg-land, #heaven .hg-festival, #heaven .hg-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+#heaven .hg-world {
+    background: linear-gradient(#59bfda, #fff3d9 50%, #62c8bb);
+    overflow: hidden;
+}
+#heaven .hg-land {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+}
+#heaven .hg-gate {
+    inset: 50% auto auto 50%;
+    width: 1672px;
+    height: 941px;
+    perspective: 1300px;
+    perspective-origin: 50% 58%;
+}
+.hg-frame {
+    clip-path: polygon(0 0,100% 0,100% 100%,78.9% 100%,78.9% 29.7%,21.1% 29.7%,21.1% 100%,0 100%);
+}
+.hg-door {
+    position: absolute;
+    top: 278px;
+    height: 664px;
+    width: 485px;
+    background-image: var(--hg-wood);
+    background-size: 1672px 941px;
+    background-position-y: -278px;
+}
+.hg-left {
+    left: 352px;
+    background-position-x: -352px;
+    transform-origin: left center;
+}
+.hg-right {
+    right: 352px;
+    background-position-x: -835px;
+    transform-origin: right center;
+}
+.hg-door::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #30000cbd, #66061e55 70%, #ffcd65a8 98%, #fff8c5);
+    opacity: var(--hg-shade);
+}
+.hg-right::after { transform: scaleX(-1); }
+
+@media (max-aspect-ratio: 4/3), (min-aspect-ratio: 21/9) {
+    /* Extend the color around the painting on unusually tall or wide screens. */
+    .hg-world::before {
+        content: "";
+        position: absolute;
+        inset: -8%;
+        background: var(--hg-sky) center / cover;
+        filter: blur(30px);
+    }
+    #heaven .hg-land {
+        width: min(109vw, 215vh);
+        height: min(71vw, 114vh);
+        mask-image: radial-gradient(ellipse 68% 65%, #000 68%, transparent 99%);
+    }
+}
+
+@media (max-aspect-ratio: 4/3) {
+    #heaven .hg-world {
+        background: linear-gradient(#43b4da, #a9ebee 25%, #fff3d9 52%, #72c7be 78%, #14777f);
+    }
+    .hg-world::before { display: none; }
+    #heaven .hg-land {
+        mask-image: linear-gradient(transparent, #000 13% 87%, transparent);
+    }
+}

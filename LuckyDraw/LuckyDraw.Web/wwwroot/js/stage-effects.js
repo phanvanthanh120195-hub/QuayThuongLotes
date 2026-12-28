@@ -557,6 +557,11 @@
     }
 
     function loop(t) {
+        if (document.body.classList.contains('heaven-covered')) {
+            last = t;
+            requestAnimationFrame(loop);
+            return;
+        }
         var frameTime = Math.min(68, Math.max(1, t - last || 16.7));
         last = t;
         var dt = frameTime / 1000, lag = frameTime / 16.6667;

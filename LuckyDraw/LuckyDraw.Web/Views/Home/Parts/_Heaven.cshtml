@@ -1,0 +1,21 @@
+@* Tất cả tranh được tải và giải mã trước khi màn chờ chạy. *@
+<div id="heaven" aria-hidden="true" hidden>
+    <canvas class="hg-veil" width="480" height="270"></canvas>
+    <div class="hg-world">
+        <div class="hg-land">
+            <img hidden class="hg-plate" src="~/images/heaven/plate.png" asp-append-version="true" alt="" />
+            <canvas class="hg-festival"></canvas>
+        </div>
+    </div>
+    <div class="hg-gate">
+        <div class="hg-door hg-left"></div>
+        <div class="hg-door hg-right"></div>
+        <img class="hg-frame" src="~/images/heaven/gate.png" asp-append-version="true" alt="" />
+    </div>
+    <canvas class="hg-light"></canvas>
+    <img hidden class="hg-costumes" src="~/images/heaven/costumes.png" asp-append-version="true" alt="" />
+    <img hidden class="hg-decor" src="~/images/heaven/festival.png" asp-append-version="true" alt="" />
+</div>
+<script src="~/js/heaven/ensemble.js" asp-append-version="true"></script>
+<script src="~/js/heaven/festival.js" asp-append-version="true"></script>
+<script src="~/js/heaven/idle.js" asp-append-version="true"></script>
