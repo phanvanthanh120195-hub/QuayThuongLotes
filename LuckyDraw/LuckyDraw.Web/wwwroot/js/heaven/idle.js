@@ -11,7 +11,8 @@
     function position(seconds) {
         return {
             dissolve: clamp(seconds / 2),
-            gate: clamp((seconds - 2) / 2),
+            // The first beam and the music start with the dissolve at 10 s.
+            gate: clamp(seconds / 4),
             open: smooth(4, 8, seconds),
             travel: smooth(8, 12, seconds)
         };
@@ -299,7 +300,7 @@
                 const radius = draw * 188;
                 gate.style.maskImage = draw < 1 ? 'radial-gradient(ellipse closest-side, black '
                     + Math.max(0, radius - 45) + '%, transparent ' + (radius + 43) + '%)' : '';
-                gate.style.opacity = smooth(0.14, 0.85, draw);
+                gate.style.opacity = smooth(0, 0.85, draw);
                 gate.style.setProperty('--hg-shade', String(smooth(0, 0.8, open)));
                 left.style.transform = 'rotateY(' + (open * 111) + 'deg)';
                 right.style.transform = 'rotateY(' + (-open * 111) + 'deg)';
@@ -321,7 +322,7 @@
         return { prepare, start, paint, resize };
     }
 
-    function install(allowed, restore) {
+    function install(allowed, restore, setMusicLevel) {
         const root = document.getElementById('heaven');
         const render = renderer(root);
         const keys = new Set(), wakeKeys = new Set(), pointers = new Set();
@@ -343,6 +344,7 @@
             active = false;
             root.hidden = true;
             document.body.classList.remove('heaven-covered');
+            setMusicLevel(0);
             restore();
             reset();
         }
@@ -353,6 +355,7 @@
                 const elapsed = Math.max(0, now - started) / 1000;
                 const back = Math.max(0, now - leaving) / 1000;
                 if (before && back >= RETURN) { finish(); return; }
+                if (before) setMusicLevel(1 - smooth(0, RETURN, back));
                 render.paint(before ? retreat(before, back) : position(elapsed), elapsed, !!before);
                 frame = requestAnimationFrame(animate);
             } catch (error) {
@@ -375,8 +378,9 @@
                 active = true;
                 before = null;
                 started = performance.now();
+                setMusicLevel(1);
                 render.start();
-                animate(started);
+                animate(performance.now());
             } catch (error) {
                 ready = false;
                 finish();

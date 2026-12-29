@@ -124,7 +124,7 @@ public static class BuiltInSounds
 {
     public const string Prefix = "sys-";
     /// <summary>Nhạc nền chung có sẵn – phát khi bật nhạc nền mà chưa tải bài riêng.</summary>
-    public const string DefaultMainPath = "/mp3/nhacnen.mp3";
+    public const string DefaultMainPath = "/mp3/NhacBackGround.m4a";
     public const string Bet = "sys-bet";
     public const string RollerLoop = "sys-roller-loop";
     public const string DotKich = "sys-dot-kich";

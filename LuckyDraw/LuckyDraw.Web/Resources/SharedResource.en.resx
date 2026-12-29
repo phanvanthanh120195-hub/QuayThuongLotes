@@ -645,6 +645,7 @@
   <data name="Đang tắt “Phát nhạc nền” (mục Âm lượng) nên nhạc nền sẽ không phát." xml:space="preserve"><value>“Play background music” is off (Volume section), so background music will not play.</value></data>
   <data name="Bật nhạc nền chung" xml:space="preserve"><value>Enable event background music</value></data>
   <data name="Nhạc nền có sẵn" xml:space="preserve"><value>Built-in background music</value></data>
+  <data name="Nhạc có sẵn phát lặp khi Cổng Trời xuất hiện sau 10 giây không thao tác. Danh sách phát và nhạc riêng của giải được ưu tiên." xml:space="preserve"><value>The built-in track loops when the Heavenly Gate appears after 10 seconds of inactivity. Playlists and prize tracks take priority.</value></data>
   <data name="Tải lên bài khác bên dưới để thay nhạc nền có sẵn." xml:space="preserve"><value>Upload another track below to replace the built-in music.</value></data>
   <data name="Phần thưởng" xml:space="preserve"><value>Reward</value></data>
   <data name="Mô tả phần thưởng của giải, ví dụ: 20 triệu đồng tiền mặt. Hiện trong bảng giải thưởng trên màn chiếu. Để trống nếu không cần." xml:space="preserve"><value>Describe the prize reward, e.g. 20,000,000 VND cash. Shown in the prize table on the stage screen. Leave blank if not needed.</value></data>

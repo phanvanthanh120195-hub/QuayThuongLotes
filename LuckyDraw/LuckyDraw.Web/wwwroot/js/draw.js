@@ -1462,6 +1462,7 @@
     }
 
     // ------------------------------------------------------------------ Âm thanh
+    var GATE_TRACK = '/mp3/NhacBackGround.m4a';
     var BG_RESUME_MS = 6000, BG_FADE_MS = 4000;   // nhạc nền phát lại sau 6 giây, to dần từ nhỏ lên trong 4 giây
     var Sound = {
         fade: 1,             // hệ số âm lượng nhạc nền khi đang to dần (0 → 1)
@@ -1471,6 +1472,7 @@
         unlocked: false,
         ducked: false,
         bg: new Audio(),
+        gateLevel: 0,
         current: null,
         pi: 0,
         loops: {},
@@ -1490,9 +1492,24 @@
             this.renderButton();
         },
         base: function () { return this.muted || !this.cfg ? 0 : Math.max(0, Math.min(1, this.cfg.volume / 100)); },
+        isGateTrack: function () { return !!screensaver && this.current === GATE_TRACK; },
+        canPlayBg: function () {
+            return this.current && !this.muted && !this.hold && (!this.isGateTrack() || this.gateLevel > 0);
+        },
+        setGateLevel: function (level) {
+            var starting = !this.gateLevel && level > 0;
+            this.gateLevel = level;
+            if (!this.isGateTrack()) return;
+            if (!level) {
+                this.bg.pause();
+                this.bg.currentTime = 0;
+            } else if (starting) this.play();
+            else this.applyVolume();
+        },
         applyVolume: function () {
             var v = this.base();
-            this.bg.volume = v * (this.ducked && this.cfg && this.cfg.duckOnSpin ? 0.25 : 1) * this.fade;
+            var level = this.isGateTrack() ? this.gateLevel : this.fade;
+            this.bg.volume = v * (this.ducked && this.cfg && this.cfg.duckOnSpin ? 0.25 : 1) * level;
             for (var k in this.loops) this.loops[k].volume = v;
         },
         pickSrc: function () {
@@ -1500,6 +1517,8 @@
             if (!c || c.mode === 'none') return null;
             // Nhạc nền chung của sự kiện: dùng khi giải chưa có nhạc riêng / danh sách phát trống
             var main = c.main || null;
+            // Máy chủ đang chạy có thể vẫn trả về đường dẫn mặc định cũ trước khi khởi động lại.
+            if (main === '/mp3/nhacnen.mp3') main = GATE_TRACK;
             if (c.mode === 'perPrize') { this.bg.loop = true; return (p && (c.prizeTracks[String(p.prizeId)] || (p.groupId && c.prizeTracks[String(p.groupId)]))) || main; }   // giải con chưa chọn nhạc → nhạc của nhóm
             if (!c.playlist.length) { this.bg.loop = true; return main; }
             this.bg.loop = c.playlist.length === 1;
@@ -1509,12 +1528,15 @@
             var src = this.pickSrc();
             if (src !== this.current) {
                 this.current = src;
-                if (src) { this.bg.src = src; if (!this.muted) this.tryPlay(); }
+                if (src) {
+                    this.bg.preload = 'auto';
+                    this.bg.src = src;
+                    this.play();
+                }
                 else { this.bg.pause(); this.bg.removeAttribute('src'); }
             }
             $('#soundHint').hidden = !(src && !this.unlocked && !this.muted);
         },
-        // Vừa mở trang đã thử phát nhạc nền; trình duyệt chặn tự phát thì chờ lần bấm/phím đầu tiên (unlock)
         // Tạm dừng nhạc nền khi quay; quay xong hẹn giờ phát tiếp (đúng chỗ đang dừng). Quay tiếp trước khi hết giờ → huỷ hẹn.
         hold: false,
         resumeTimer: 0,
@@ -1530,7 +1552,7 @@
             clearTimeout(this.resumeTimer);
             this.resumeTimer = setTimeout(function () {
                 self.hold = false;
-                if (self.current && !self.muted && self.unlocked) { self.fade = 0.05; self.play(); self.fadeIn(BG_FADE_MS); }
+                if (self.canPlayBg() && self.unlocked) { self.fade = 0.05; self.play(); self.fadeIn(BG_FADE_MS); }
             }, ms);
         },
         /** Nhạc nền to dần từ rất nhỏ lên âm lượng cài đặt trong ms (dùng khi phát lại sau lượt quay) */
@@ -1544,19 +1566,17 @@
                 if (k < 1) self.fadeRaf = requestAnimationFrame(step);
             })();
         },
-        tryPlay: function () {
-            if (this.hold) return;
-            if (this.unlocked) { this.play(); return; }
+        play: function () {
+            if (!this.canPlayBg()) return;
             var self = this;
             this.applyVolume();
             var pr = this.bg.play();
-            if (pr && pr.then) pr.then(function () { self.unlocked = true; $('#soundHint').hidden = true; }, function () { });
-        },
-        play: function () {
-            if (this.hold) return;                        // đang quay: giữ im nhạc nền
-            this.applyVolume();
-            var pr = this.bg.play();
-            if (pr && pr.catch) pr.catch(function () { /* trình duyệt chặn tự phát */ });
+            if (pr && pr.then) pr.then(function () {
+                self.unlocked = true;
+                $('#soundHint').hidden = true;
+            }, function (error) {
+                if (error.name === 'NotAllowedError' && !self.muted) $('#soundHint').hidden = false;
+            });
         },
         next: function () {
             var c = this.cfg;
@@ -1984,7 +2004,7 @@
     function bind() {
         if (window.HeavenlyGate && window.HeavenlyGate.install && !LD.layoutPreview && !/[?&]keys=1\b/.test(location.search)) {
             // Màn chờ là lớp trang trí. Lỗi canvas không được ngăn gắn các nút quay.
-            try { screensaver = window.HeavenlyGate.install(mainStageIdle, poke); }
+            try { screensaver = window.HeavenlyGate.install(mainStageIdle, poke, Sound.setGateLevel.bind(Sound)); }
             catch (error) { console.error('Heavenly Gate', error); }
         }
         $('#btnStart').addEventListener('click', onStart);

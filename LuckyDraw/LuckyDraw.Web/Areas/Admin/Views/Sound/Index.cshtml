@@ -89,13 +89,13 @@
                 <h2>@Html.Icon("music") @L["Nhạc nền chung của sự kiện"]</h2>
             </div>
             <div class="card-body">
-                <p class="small-note">@L["Phát lặp lại suốt chương trình (vd. nhạc xuân). Nếu có danh sách phát hoặc nhạc riêng cho giải thì các bài đó được ưu tiên."]</p>
                 @if (s.MainTrack is null)
                 {
+                    <p class="small-note">@L["Nhạc có sẵn phát lặp khi Cổng Trời xuất hiện sau 10 giây không thao tác. Danh sách phát và nhạc riêng của giải được ưu tiên."]</p>
                     <div class="track-row">
                         <span class="stat-icon gold" style="width:34px;height:34px;border-radius:9px">@Html.Icon("music")</span>
                         <div class="flex-grow-1 min-w-0">
-                            <div class="fw-semibold text-truncate">@L["Nhạc nền có sẵn"] <span class="small-note">(nhacnen.mp3)</span></div>
+                            <div class="fw-semibold text-truncate">@L["Nhạc nền có sẵn"] <span class="small-note">(@System.IO.Path.GetFileName(BuiltInSounds.DefaultMainPath))</span></div>
                             <audio controls preload="none" src="@BuiltInSounds.DefaultMainPath"></audio>
                         </div>
                     </div>
@@ -103,6 +103,7 @@
                 }
                 @if (s.MainTrack is { } main)
                 {
+                    <p class="small-note">@L["Phát lặp lại suốt chương trình (vd. nhạc xuân). Nếu có danh sách phát hoặc nhạc riêng cho giải thì các bài đó được ưu tiên."]</p>
                     <div class="track-row">
                         <span class="stat-icon gold" style="width:34px;height:34px;border-radius:9px">@Html.Icon("music")</span>
                         <div class="flex-grow-1 min-w-0">
